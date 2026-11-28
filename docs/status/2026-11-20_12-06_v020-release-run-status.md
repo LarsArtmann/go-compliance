@@ -52,44 +52,44 @@
 
 ## a) FULLY DONE
 
-| #  | Item                                                                                          | Evidence                                                           |
-| -- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| ~~1~~ done — stayed fixed: the css-freshness gate is green on CI run 46105857772 (2026-11-28), tool derived from flake.lock | ~~CSS-freshness gate repaired (regenerated `app.min.css` + `library-custom.css`)~~ | ~~committed 199d349; regen rerun byte-stable~~ |
-| ~~2~~ done — shipped as v0.2.0: `git tag -l` shows v0.2.0 (verified 2026-11-28) | ~~Version determination: **v0.2.0 MINOR**~~ | ~~62-commit delta reviewed; core API 15→15 exported symbols verified~~ |
-| ~~3~~ done — `## [0.2.0] - 2026-11-20` is CHANGELOG.md:83 today, with the three in-window rows added | ~~CHANGELOG `[0.2.0] - 2026-11-20` cut, `[Unreleased]` reset with placeholders~~ | ~~committed 69bc125~~ |
-| ~~4~~ done — hub/go.mod requires v0.2.0 (the replace was then dropped entirely, §f14) | ~~hub require → `go-compliance v0.2.0` via `go mod edit`~~ | ~~committed 69bc125; tidy zero-diff~~ |
-| ~~5~~ done — hash re-bootstrapped again at the replace-drop (1kgpZQVp…, CHANGELOG.md:36) | ~~Hub vendorHash bootstrapped (both build passes + convergence)~~ | ~~`nix build` green; hash `t1Kx9BVB…` in flake.nix, committed~~ |
-| ~~6~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:12) | ~~`nix flake check` ALL PASSED (hub package + core-build + templ-gen + devShell)~~ | ~~command output this session~~ |
-| ~~7~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:13,96) | ~~Full test battery: core+hub build/vet/test `-race -count=1`~~ | ~~all ok, sequential~~ |
-| ~~8~~ done — golangci 0+0 stands; the canonical buildflow gate went green round 3 (docs/status/2026-11-20_18-12_v020-release-completion-status.md:47) | ~~Lint: golangci 0 issues both modules; templ fmt -fail; art-dupl no new clones; docs-gates 5/5~~ | ~~all run this session~~ |
-| ~~9~~ done — the job works on CI: brandid-lint green on runs 44776039902 + 44776935858 (docs/status/2026-11-20_18-12_v020-release-completion-status.md:50) | ~~BD003 brandid gate pre-verified for the parallel session's new CI job~~ | ~~`go run …brandid-lint@linter/v0.5.1 -rules BD003 .` exit 0~~ |
-| ~~10~~ done — landed in-repo as docs/notes/v0.2.0-release-notes.md, matching the live release body | ~~GitHub release notes drafted~~ | ~~`/tmp/release-notes.md`~~ |
-| ~~11~~ done — fix landed (325c012 + ee20610 + 596d21b); the gate re-verified stale=0 (2026-11-28) | ~~Citation drift root-caused and fix dispatched~~ | ~~subagent `roberto-citation-adjudicator`, stale 30→15 and falling~~ |
-| ~~12~~ done — superseded by the shipped release: the proxy now serves v0.1.0 and v0.2.0 (fetched 2026-11-28) | ~~Proxy baseline established~~ | ~~`@v/list` = v0.1.0 only~~ |
+| #                                                                                                                                                          | Item                                                                                              | Evidence                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| ~~1~~ done — stayed fixed: the css-freshness gate is green on CI run 46105857772 (2026-11-28), tool derived from flake.lock                                | ~~CSS-freshness gate repaired (regenerated `app.min.css` + `library-custom.css`)~~                | ~~committed 199d349; regen rerun byte-stable~~                         |
+| ~~2~~ done — shipped as v0.2.0: `git tag -l` shows v0.2.0 (verified 2026-11-28)                                                                            | ~~Version determination: **v0.2.0 MINOR**~~                                                       | ~~62-commit delta reviewed; core API 15→15 exported symbols verified~~ |
+| ~~3~~ done — `## [0.2.0] - 2026-11-20` is CHANGELOG.md:83 today, with the three in-window rows added                                                       | ~~CHANGELOG `[0.2.0] - 2026-11-20` cut, `[Unreleased]` reset with placeholders~~                  | ~~committed 69bc125~~                                                  |
+| ~~4~~ done — hub/go.mod requires v0.2.0 (the replace was then dropped entirely, §f14)                                                                      | ~~hub require → `go-compliance v0.2.0` via `go mod edit`~~                                        | ~~committed 69bc125; tidy zero-diff~~                                  |
+| ~~5~~ done — hash re-bootstrapped again at the replace-drop (1kgpZQVp…, CHANGELOG.md:36)                                                                   | ~~Hub vendorHash bootstrapped (both build passes + convergence)~~                                 | ~~`nix build` green; hash `t1Kx9BVB…` in flake.nix, committed~~        |
+| ~~6~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:12)                                                | ~~`nix flake check` ALL PASSED (hub package + core-build + templ-gen + devShell)~~                | ~~command output this session~~                                        |
+| ~~7~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:13,96)                                             | ~~Full test battery: core+hub build/vet/test `-race -count=1`~~                                   | ~~all ok, sequential~~                                                 |
+| ~~8~~ done — golangci 0+0 stands; the canonical buildflow gate went green round 3 (docs/status/2026-11-20_18-12_v020-release-completion-status.md:47)      | ~~Lint: golangci 0 issues both modules; templ fmt -fail; art-dupl no new clones; docs-gates 5/5~~ | ~~all run this session~~                                               |
+| ~~9~~ done — the job works on CI: brandid-lint green on runs 44776039902 + 44776935858 (docs/status/2026-11-20_18-12_v020-release-completion-status.md:50) | ~~BD003 brandid gate pre-verified for the parallel session's new CI job~~                         | ~~`go run …brandid-lint@linter/v0.5.1 -rules BD003 .` exit 0~~         |
+| ~~10~~ done — landed in-repo as docs/notes/v0.2.0-release-notes.md, matching the live release body                                                         | ~~GitHub release notes drafted~~                                                                  | ~~`/tmp/release-notes.md`~~                                            |
+| ~~11~~ done — fix landed (325c012 + ee20610 + 596d21b); the gate re-verified stale=0 (2026-11-28)                                                          | ~~Citation drift root-caused and fix dispatched~~                                                 | ~~subagent `roberto-citation-adjudicator`, stale 30→15 and falling~~   |
+| ~~12~~ done — superseded by the shipped release: the proxy now serves v0.1.0 and v0.2.0 (fetched 2026-11-28)                                               | ~~Proxy baseline established~~                                                                    | ~~`@v/list` = v0.1.0 only~~                                            |
 
 ## b) PARTIALLY DONE
 
-| # | Item                                   | State                                                                                  |
-| - | -------------------------------------- | -------------------------------------------------------------------------------------- |
-| 1 | **The release itself**                 | All prep committed (69bc125); NOT tagged, NOT pushed, NOT published                    |
-| 2 | Citation gate repair                   | 30→15 stale; subagent still running; dprint-clean pass still needed after              |
-| 3 | CI green-on-tag-commit precondition    | Red master; queued run on partial citation commit will fail; need push-after-fix cycle |
-| 4 | Release-notes accuracy                 | Drafted but contains the stale "13 jobs" claim; CHANGELOG missing 3 in-window items    |
-| 5 | hub replace-drop (TODO_LIST row)       | Planned + sequenced (post-tag), NOT executed                                           |
-| 6 | Post-tag TODO_LIST/ROADMAP row updates | Planned, not started                                                                   |
+| #                                                                                                                                                      | Item                                       | State                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| ~~1~~ done — v0.2.0 published end-to-end: annotated tag f906ae5, GitHub Release, proxy serves v0.2.0                                                   | ~~**The release itself**~~                 | ~~All prep committed (69bc125); NOT tagged, NOT pushed, NOT published~~                    |
+| ~~2~~ done — the gate is green: exit 0, checked=427 ok=427 stale=0 (re-run 2026-11-28)                                                                 | ~~Citation gate repair~~                   | ~~30→15 stale; subagent still running; dprint-clean pass still needed after~~              |
+| ~~3~~ done — master CI green with true exit capture (runs 44776039902 + 44776935858 success; the tag run's 13/14 caveat documented as fixed-on-master) | ~~CI green-on-tag-commit precondition~~    | ~~Red master; queued run on partial citation commit will fail; need push-after-fix cycle~~ |
+| ~~4~~ done — notes fixed to "14 jobs", moved in-repo, matching CHANGELOG and the live release body                                                     | ~~Release-notes accuracy~~                 | ~~Drafted but contains the stale "13 jobs" claim; CHANGELOG missing 3 in-window items~~    |
+| ~~5~~ done — executed: hub/go.mod requires v0.2.0 with no replace (eb00cb4, 2026-11-20; §f14)                                                          | ~~hub replace-drop (TODO_LIST row)~~       | ~~Planned + sequenced (post-tag), NOT executed~~                                           |
+| ~~6~~ done — landed: replace-drop row ticked DONE and purged (CHANGELOG.md:50); ROADMAP's v0.1.1 line is gone                                          | ~~Post-tag TODO_LIST/ROADMAP row updates~~ | ~~Planned, not started~~                                                                   |
 
 ## c) NOT STARTED
 
-| # | Item                                                                                                           |
-| - | -------------------------------------------------------------------------------------------------------------- |
-| 1 | Push master (github + forgejo) → CI green → annotated tag `v0.2.0` → push tag both remotes                     |
-| 2 | Post-push verification: proxy `.info`, pkg.go.dev fetch, clean-dir `go get`                                    |
-| 3 | `gh release create v0.2.0` (notes + `--prerelease` decision pending)                                           |
-| 4 | Retro-create v0.1.0 GitHub Release (v0.1.0 shipped tag-only, zero notes on GitHub)                             |
-| 5 | Consumer propagation: md-go-validator + BuildFlow bound core at v0.1.0 → bump to v0.2.0 (go-ecosystem-upgrade) |
-| 6 | Canonical plain `buildflow` full run (AGENTS.md canonical gate — skipped this session)                         |
-| 7 | AGENTS.md memory updates: require-bump-vendorHash lesson; release-on-live-repo protocol                        |
-| 8 | docs-health HARVEST of this report's §f into TODO_LIST (blocked: "wait for instructions")                      |
+| #                                                                                                                   | Item                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| ~~1~~ done — annotated tag v0.2.0 cut and pushed (tag-ref run 44771245828 exists; `git show v0.2.0`)                | ~~Push master (github + forgejo) → CI green → annotated tag `v0.2.0` → push tag both remotes~~                     |
+| ~~2~~ done — proxy .info hash f906ae5 == tag (fetched 2026-11-28); pkg.go.dev renders v0.2.0; clean-dir go get rc=0 | ~~Post-push verification: proxy `.info`, pkg.go.dev fetch, clean-dir `go get`~~                                    |
+| ~~3~~ done — gh release list: v0.2.0, Pre-release, 2026-11-20T16:15:03Z (--prerelease decided)                      | ~~`gh release create v0.2.0` (notes + `--prerelease` decision pending)~~                                           |
+| ~~4~~ done — gh release list: v0.1.0 retro release published 2026-11-24T20:18:41Z                                   | ~~Retro-create v0.1.0 GitHub Release (v0.1.0 shipped tag-only, zero notes on GitHub)~~                             |
+| ~~5~~ done — md-go-validator/go.mod:8 and BuildFlow/go.mod:40 require v0.2.0 (read 2026-11-28)                      | ~~Consumer propagation: md-go-validator + BuildFlow bound core at v0.1.0 → bump to v0.2.0 (go-ecosystem-upgrade)~~ |
+| ~~6~~ done — canonical buildflow went green pre-tag (8 findings fixed; tag f906ae5 came after)                      | ~~Canonical plain `buildflow` full run (AGENTS.md canonical gate — skipped this session)~~                         |
+| ~~7~~ done — docs/notes/release-runbook.md:68 (vendorHash lesson) and :28-31 (protocol); AGENTS.md:201              | ~~AGENTS.md memory updates: require-bump-vendorHash lesson; release-on-live-repo protocol~~                        |
+| ~~8~~ done — this §f is fully annotated (2026-11-28) and owner-bound items live as TODO_LIST rows                   | ~~docs-health HARVEST of this report's §f into TODO_LIST (blocked: "wait for instructions")~~                      |
 
 ## d) TOTALLY FUCKED UP
 
