@@ -54,18 +54,18 @@
 
 | #  | Item                                                                                          | Evidence                                                           |
 | -- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 1  | CSS-freshness gate repaired (regenerated `app.min.css` + `library-custom.css`)                | committed 199d349; regen rerun byte-stable                         |
-| 2  | Version determination: **v0.2.0 MINOR**                                                       | 62-commit delta reviewed; core API 15→15 exported symbols verified |
-| 3  | CHANGELOG `[0.2.0] - 2026-11-20` cut, `[Unreleased]` reset with placeholders                  | committed 69bc125                                                  |
-| 4  | hub require → `go-compliance v0.2.0` via `go mod edit`                                        | committed 69bc125; tidy zero-diff                                  |
-| 5  | Hub vendorHash bootstrapped (both build passes + convergence)                                 | `nix build` green; hash `t1Kx9BVB…` in flake.nix, committed        |
-| 6  | `nix flake check` ALL PASSED (hub package + core-build + templ-gen + devShell)                | command output this session                                        |
-| 7  | Full test battery: core+hub build/vet/test `-race -count=1`                                   | all ok, sequential                                                 |
-| 8  | Lint: golangci 0 issues both modules; templ fmt -fail; art-dupl no new clones; docs-gates 5/5 | all run this session                                               |
-| 9  | BD003 brandid gate pre-verified for the parallel session's new CI job                         | `go run …brandid-lint@linter/v0.5.1 -rules BD003 .` exit 0         |
-| 10 | GitHub release notes drafted                                                                  | `/tmp/release-notes.md`                                            |
-| 11 | Citation drift root-caused and fix dispatched                                                 | subagent `roberto-citation-adjudicator`, stale 30→15 and falling   |
-| 12 | Proxy baseline established                                                                    | `@v/list` = v0.1.0 only                                            |
+| ~~1~~ done — stayed fixed: the css-freshness gate is green on CI run 46105857772 (2026-11-28), tool derived from flake.lock | ~~CSS-freshness gate repaired (regenerated `app.min.css` + `library-custom.css`)~~ | ~~committed 199d349; regen rerun byte-stable~~ |
+| ~~2~~ done — shipped as v0.2.0: `git tag -l` shows v0.2.0 (verified 2026-11-28) | ~~Version determination: **v0.2.0 MINOR**~~ | ~~62-commit delta reviewed; core API 15→15 exported symbols verified~~ |
+| ~~3~~ done — `## [0.2.0] - 2026-11-20` is CHANGELOG.md:83 today, with the three in-window rows added | ~~CHANGELOG `[0.2.0] - 2026-11-20` cut, `[Unreleased]` reset with placeholders~~ | ~~committed 69bc125~~ |
+| ~~4~~ done — hub/go.mod requires v0.2.0 (the replace was then dropped entirely, §f14) | ~~hub require → `go-compliance v0.2.0` via `go mod edit`~~ | ~~committed 69bc125; tidy zero-diff~~ |
+| ~~5~~ done — hash re-bootstrapped again at the replace-drop (1kgpZQVp…, CHANGELOG.md:36) | ~~Hub vendorHash bootstrapped (both build passes + convergence)~~ | ~~`nix build` green; hash `t1Kx9BVB…` in flake.nix, committed~~ |
+| ~~6~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:12) | ~~`nix flake check` ALL PASSED (hub package + core-build + templ-gen + devShell)~~ | ~~command output this session~~ |
+| ~~7~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:13,96) | ~~Full test battery: core+hub build/vet/test `-race -count=1`~~ | ~~all ok, sequential~~ |
+| ~~8~~ done — golangci 0+0 stands; the canonical buildflow gate went green round 3 (docs/status/2026-11-20_18-12_v020-release-completion-status.md:47) | ~~Lint: golangci 0 issues both modules; templ fmt -fail; art-dupl no new clones; docs-gates 5/5~~ | ~~all run this session~~ |
+| ~~9~~ done — the job works on CI: brandid-lint green on runs 44776039902 + 44776935858 (docs/status/2026-11-20_18-12_v020-release-completion-status.md:50) | ~~BD003 brandid gate pre-verified for the parallel session's new CI job~~ | ~~`go run …brandid-lint@linter/v0.5.1 -rules BD003 .` exit 0~~ |
+| ~~10~~ done — landed in-repo as docs/notes/v0.2.0-release-notes.md, matching the live release body | ~~GitHub release notes drafted~~ | ~~`/tmp/release-notes.md`~~ |
+| ~~11~~ done — fix landed (325c012 + ee20610 + 596d21b); the gate re-verified stale=0 (2026-11-28) | ~~Citation drift root-caused and fix dispatched~~ | ~~subagent `roberto-citation-adjudicator`, stale 30→15 and falling~~ |
+| ~~12~~ done — superseded by the shipped release: the proxy now serves v0.1.0 and v0.2.0 (fetched 2026-11-28) | ~~Proxy baseline established~~ | ~~`@v/list` = v0.1.0 only~~ |
 
 ## b) PARTIALLY DONE
 
