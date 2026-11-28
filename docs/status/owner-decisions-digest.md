@@ -62,5 +62,12 @@
 | g2: bench baseline re-record policy                                        | VERIFY done 2026-11-20 — claim PROVEN on the current tree (fold @341 = 107µs vs the ≈150µs FEATURES claim; alloc shapes identical). `benchmarks/baseline.txt` stays M27-era; re-record is the owner's call and otherwise optional. |
 | g3: FLAKE_PAT creation (GitHub + Forgejo, read-only Contents on go-daemon) | OPEN — un-skips the CI hub/flake jobs (currently green-but-skipping).                                                                                                                                                              |
 
+## Operator surface and tooling hygiene (routed 2026-11-28)
+
+| Item                                                                                                         | Source                                   | What it needs                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)             | 23-09 §f7, §f22, §f3 (routed 2026-11-28) | owner verdict on the intended operator surface; a banner is a follow-up TODO row only if the verdict says so    |
+| gopls stale diagnostics (editor reports lines that no longer exist; `node --check` is the truth for scripts) | 23-09 §f33 (routed 2026-11-28)           | if it persists next session: file against the crush-config LSP config (verify-before-filing, then github-voice) |
+
 ~~1. T2/CHANGELOG-cut timing~~ done — resolved by the owner's 2026-11-20 blanket
 execution order; the `[0.1.0]` cut landed same-day at the 77881b3 boundary.
