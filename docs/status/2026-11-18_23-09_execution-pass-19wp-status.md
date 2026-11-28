@@ -146,27 +146,29 @@ verification. Verdicts were executed under the owner's blanket green light with 
 
 ~~2. `templ fmt ./internal/dashboard/` — check whether the committed `*.templ` are already canonical; then wire the CI step (new TODO row).~~ done — the `templ fmt gate` job is green in CI run 44612235355 (a non-canonical *.templ would fail it); README.md:167-172 lists the gate. Verified 2026-11-28
 
-~~3. Archive sweep part 1: run `check-rows --strict` + `bare-rows` over the 7 archive candidates (validates the hand-written strikes)~~ done at 2026-11-19: superseded by the annotate-writer ritual — the sweep archived the two fully-resolved reports with a manifest; the rest close item-by-item as their reports resolve.
+~~3. Archive sweep part 1: run `check-rows --strict` + `bare-rows` over the 7 archive candidates (validates the hand-written strikes).~~ done at 2026-11-19: superseded by the annotate-writer ritual — the sweep archived the two fully-resolved reports with a manifest; the rest close item-by-item as their reports resolve.
 
 ~~4. Fix `scanner.Err()` handling in `discovery.Client.Watch` (decide: slog on stream error, then end — currently silent).~~ **Superseded — the scan loop was replaced by daemon.ParseSSEData WHATWG framing (hub/internal/discovery/client.go:203-207; STACK decision log 2026-11-19); there is no scanner left to instrument. Verified 2026-11-28.**
 
 ~~5. Extract the SSE-flood backpressure integration pin into an HTTP-level test (join WP-09's shape).~~ done — moot — the flood-and-clear pin was removed the same session by the hermetic rewrite (git log -S flood → d403166, 2026-11-18; see §d5) and no HTTP-level replacement exists (grep hub tests 2026-11-28); the delta-based check remains at health.go:131-141. Verified 2026-11-28
 
-6. Deduplicate the two now-parallel freshness/discovery check bodies in `buildHealthProbe` into one age-check factory (same shape, two call sites — borderline art-dupl; the baseline currently covers it).
-7. Add `/readyz` warn-reason to the dashboard page (the operator sees warn only via JSON today).
+~~6. Deduplicate the two now-parallel freshness/discovery check bodies in `buildHealthProbe` into one age-check factory (same shape, two call sites — borderline art-dupl; the baseline currently covers it).~~ **→ routed to TODO_LIST Low Impact row "Collapse the parallel refresh-freshness and discovery check bodies in `buildHealthProbe` into one age-check factory (same shape, two call sites; the art-dupl baseline covers them today)" — TODO row present 2026-11-28. Verified 2026-11-28**
+
+~~7. Add `/readyz` warn-reason to the dashboard page (the operator sees warn only via JSON today).~~ **→ routed to docs/status/owner-decisions-digest.md row "`/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)" in section "Operator surface and tooling hygiene (routed 2026-11-28)". Verified 2026-11-28**
 
 ~~8. Sweep `examples/reporter` + `docs/guides/integrate.md` for the new check names (embedder-facing docs should mention the five checks).~~ done — docs/guides/integrate.md:84-90 documents every check name with criticality and warn semantics (evidence, cache-disk, refresh-freshness, discovery, sse-backpressure); examples/reporter is core-SDK-side and carries no check names. Verified 2026-11-28
 
 ~~9. Record the g1/g2/g3 verdicts in STACK.md's decision log (they are contract decisions, currently only AGENTS/CHANGELOG/20-02).~~ done — STACK.md decision log 2026-11-19 entry "Health-surface verdicts g1/g2/g3 + boot contract recorded" (read 2026-11-28). Verified 2026-11-28
 
-10. Run the art-dupl `--show-suppressed` calibration pass (ROADMAP trigger: next dedup audit — cheap now while context is fresh). **→ routed to ROADMAP section "Deduplication and tooling ideas (2026-11-18 art-dupl audit)", KEEP RAW row "art-dupl calibration (--show-suppressed judgment pass, -m hash complement …)" — trigger: run when the NEXT dedup audit happens. Verified 2026-11-28**
-11. Consider `--min-tokens`/`-m hash` complement pass over the tree (same calibration family). **→ routed to ROADMAP section "Deduplication and tooling ideas (2026-11-18 art-dupl audit)", KEEP RAW row "art-dupl calibration" (the -m hash complement is named in that row). Verified 2026-11-28**
+~~10. Run the art-dupl `--show-suppressed` calibration pass (ROADMAP trigger: next dedup audit — cheap now while context is fresh).~~ **→ routed to ROADMAP section "Deduplication and tooling ideas (2026-11-18 art-dupl audit)", KEEP RAW row "art-dupl calibration (--show-suppressed judgment pass, -m hash complement …)" — trigger: run when the NEXT dedup audit happens. Verified 2026-11-28**
+
+~~11. Consider `--min-tokens`/`-m hash` complement pass over the tree (same calibration family).~~ **→ routed to ROADMAP section "Deduplication and tooling ideas (2026-11-18 art-dupl audit)", KEEP RAW row "art-dupl calibration" (the -m hash complement is named in that row). Verified 2026-11-28**
 
 ~~12. Re-run the full battery after the daemon's next few commits land (the report's green is pinned at `2f10b00`).~~ **Superseded — the green was re-pinned after 2f10b00: the v0.2.0 release run (docs/status/2026-11-20_18-12_v020-release-completion-status.md:5 — hub+core -race green post-every-change, nix flake check x2, CI runs 44776039902/44776935858 success) and every later report. Verified 2026-11-28.**
 
 ~~13. Add the `booted` helper's g2 contract to a doc-comment on `Hub.Rows()` (the load-bearing nil contract is documented in events.go, but the empty-fleet-is-READY consequence belongs at the health seam too — it is in AGENTS.md only).~~ done — hub/internal/events/events.go:134-137: the Rows() doc comment states the nil/non-nil split is load-bearing and "an empty published fleet is a valid, ready state" (read 2026-11-28). Verified 2026-11-28
 
-14. Benchmark re-run: fold/derive/pipeline after the latest edits (baselines/ are from the M27 era; the refresher gained atomic stores). **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" — the VERIFY half was proven 2026-11-20, the re-record is the owner's policy call. Verified 2026-11-28**
+~~14. Benchmark re-run: fold/derive/pipeline after the latest edits (baselines/ are from the M27 era; the refresher gained atomic stores).~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" — the VERIFY half was proven 2026-11-20, the re-record is the owner's policy call. Verified 2026-11-28**
 
 ~~15. Port the "two flake vendorHash sites" lesson to crush-config lessons.md (it is in AGENTS.md; it generalizes).~~ done — crush-config lessons.md:366-373 (fake hashes hide forever inside devShells — nix flake check only EVALUATES them) plus AGENTS.md:200-202 carry the lesson. Verified 2026-11-28
 
@@ -184,22 +186,24 @@ verification. Verdicts were executed under the owner's blanket green light with 
 
 ~~21. Tag v0.1.0 now? (the only irreversible act left; everything is staged — see §g1).~~ done — tagged `v0.1.0` at `96b0803` on 2026-11-19 and `v0.2.0` at `5010082` on 2026-11-20 (`git tag`; CHANGELOG `## [0.1.0] - 2026-11-19`)
 
-22. Should warn-degradation (freshness/discovery/SSE) surface as a visible banner on the dashboard page, or is /readyz + logs the intended operator surface?
+~~22. Should warn-degradation (freshness/discovery/SSE) surface as a visible banner on the dashboard page, or is /readyz + logs the intended operator surface?~~ **→ routed to docs/status/owner-decisions-digest.md row "`/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)" in section "Operator surface and tooling hygiene (routed 2026-11-28)". Verified 2026-11-28**
 
 ~~23. Approve the `scanner.Err()` behavior change (slog the stream error before re-subscribe vs current silence).~~ **Superseded — nothing left to approve: the scanner.Err loop was replaced by daemon.ParseSSEData (hub/internal/discovery/client.go:203-207; STACK decision log 2026-11-19). Verified 2026-11-28.**
 
 ~~24. Approve the docs-gates rule change proposal: struck report items may anchor to CHANGELOG entries (would end the annotate-vs-DONE-legend tension, §d8).~~ done — the rule exists in docs-gates: CHANGELOG.md is a LivingDocs anchor (internal/config/config_defaults.go:12; internal/docsfreshness/audit.go:94 names TODO_LIST/ROADMAP/CHANGELOG as harvest targets). Verified 2026-11-28
 
-25. Promote the art-dupl calibration finding (from item 10) to TODO or keep raw — decide after seeing it. **→ routed to ROADMAP section "Deduplication and tooling ideas (2026-11-18 art-dupl audit)", KEEP RAW calibration row: "promote to a TODO only if it surfaces a suppressed group worth litigating". Verified 2026-11-28**
+~~25. Promote the art-dupl calibration finding (from item 10) to TODO or keep raw — decide after seeing it.~~ **→ routed to ROADMAP section "Deduplication and tooling ideas (2026-11-18 art-dupl audit)", KEEP RAW calibration row: "promote to a TODO only if it surfaces a suppressed group worth litigating". Verified 2026-11-28**
 
 **Owner-only (blocked):**
-26. Create FLAKE_PAT secrets (GitHub + Forgejo) — un-skips hub/flake CI jobs. **→ routed to TODO_LIST Blocked (owner decisions) row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs". Verified 2026-11-28**
-27. Forgejo repo visibility (public?) — also gates the federation story's realism. **→ routed to TODO_LIST Blocked (owner decisions) row "Forgejo repo visibility (lars/go-compliance → public?)". Verified 2026-11-28**
-28. M26 overview endgame answer (replace vs coexist) — unblocks the migration note + compat-decoder status. **→ routed to TODO_LIST Blocked (owner decisions) row "M26: overview endgame (replace vs coexist) + migration note". Verified 2026-11-28**
+~~26. Create FLAKE_PAT secrets (GitHub + Forgejo) — un-skips hub/flake CI jobs.~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs". Verified 2026-11-28**
+
+~~27. Forgejo repo visibility (public?) — also gates the federation story's realism.~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Forgejo repo visibility (lars/go-compliance → public?)". Verified 2026-11-28**
+
+~~28. M26 overview endgame answer (replace vs coexist) — unblocks the migration note + compat-decoder status.~~ **→ routed to TODO_LIST Blocked (owner decisions) row "M26: overview endgame (replace vs coexist) + migration note". Verified 2026-11-28**
 
 ~~29. Push crush-config's `cc55a62` (or authorize agent pushes for that repo fleet-wide — see §g2).~~ done — pushed: cc55a62 is reachable from origin/master in /home/lars/projects/crush-config (git branch -a --contains cc55a62, 2026-11-28); the authorization question is moot. Verified 2026-11-28
 
-30. Confirm/overturn the three same-day verdicts now that they are recorded (silence = accept; a written "overturn" re-opens WP-02/06/08 cheaply since tests pin current behavior).
+~~30. Confirm/overturn the three same-day verdicts now that they are recorded (silence = accept; a written "overturn" re-opens WP-02/06/08 cheaply since tests pin current behavior).~~ done — the accept branch holds: the verdicts are recorded in the STACK.md decision log, entry "2026-11-19 — Health-surface verdicts g1/g2/g3 + boot contract recorded" (STACK.md:157); no overturn exists anywhere in the tree (rg -i overturn over docs/, TODO_LIST.md, ROADMAP.md, STACK.md — clean, 2026-11-28); the behavior stays test-pinned (hub/internal/cli/health_internal_test.go, 303 lines) and the owner shipped v0.2.0 on top of the verdicts. Verified 2026-11-28
 
 **Watch / next audit cycle:**
 
@@ -207,7 +211,7 @@ verification. Verdicts were executed under the owner's blanket green light with 
 
 ~~32. Watch the first real CI run for the `dupl-gate` + hub lint jobs (the lint gate at 0 is a NEW contract; first drift will fail someone's PR).~~ done — run 44612235355 (2026-11-20): `art-dupl clone gate` and `lint (hub)` both green as real-runner executions (`gh run view` 2026-11-28). Verified 2026-11-28
 
-33. gopls staleness root-cause (§e2) — if it persists next session, file against the crush-config LSP config.
+~~33. gopls staleness root-cause (§e2) — if it persists next session, file against the crush-config LSP config.~~ **→ routed to docs/status/owner-decisions-digest.md row "gopls stale diagnostics (editor reports lines that no longer exist; `node --check` is the truth for scripts)" in section "Operator surface and tooling hygiene (routed 2026-11-28)". Verified 2026-11-28**
 
 ~~34. CHANGELOG Unreleased section is growing fat — consider cutting it into the v0.1.0 changelog at tag time rather than letting it accumulate to v0.2.~~ done for the ask — the cut happened at tag time: CHANGELOG.md:109 `## [0.1.0] - 2026-11-19` and :68 `## [0.2.0] - 2026-11-20`; [Unreleased] is re-accumulating post-v0.2.0 (2026-11-24-27 rows), so the watch renews. Verified 2026-11-28
 
@@ -229,16 +233,16 @@ verification. Verdicts were executed under the owner's blanket green light with 
 
 ~~43. `serve.go` startup-latch log line says "(startup latch set)" before listeners bind — verify the wording matches reality (probe starts before serveListener; latch semantics are go-health's, wording is ours).~~ done — standing, re-verified 2026-11-28: serve.go still builds AND Start()s the probe (serve.go:108; health.go:170-172) before the mux/listener wiring — the "(startup latch set)" wording matches; latch semantics are go-health's NewChecks/Start
 
-44. `CONTRIBUTING.md` fork/PR flow section is generic — add the cmdguard flag-struct + STACK.md decision-log expectations for contributors.
+~~44. `CONTRIBUTING.md` fork/PR flow section is generic — add the cmdguard flag-struct + STACK.md decision-log expectations for contributors.~~ **→ routed to TODO_LIST Low Impact row "CONTRIBUTING.md fork and pull-request section: name the cmdguard flag-struct convention and the STACK.md decision-log expectation for contributors" — TODO row present 2026-11-28. Verified 2026-11-28**
 
 ~~45. `FEATURES.md` systemd row is still PARTIALLY_FUNCTIONAL (not yet deployed) — revisit after the first real deployment.~~ done (revisited) — FEATURES.md:51 now records the deployed hardened user unit (deploy-hub.sh: Type=notify, watchdog, read-only FS); PARTIALLY_FUNCTIONAL remains only because the system unit is the undeployed reference. Verified 2026-11-28
 
 46. Benchmarks/baseline.txt: add the freshness-guard overhead note (one atomic store per refresh — measurable? likely noise; verify once). **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" — baseline.txt is still M27-era with no freshness note (head, 2026-11-28); the note belongs to the owner-gated re-record. Verified 2026-11-28**
-47. Sweep `docs/notes/federation-interop.md` for the new five-check payload (federation consumers will scrape /readyz; the note predates the extra checks).
+~~47. Sweep `docs/notes/federation-interop.md` for the new five-check payload (federation consumers will scrape /readyz; the note predates the extra checks).~~ **→ routed to TODO_LIST Low Impact row "Sweep `docs/notes/federation-interop.md` for the five readiness checks (`evidence`, `cache-disk`, `refresh-freshness`, `discovery`, `sse-backpressure`); the note predates them" — TODO row present 2026-11-28. Verified 2026-11-28**
 
 ~~48. Consider exporting `evidenceCheckName`-style constants if federation ever needs stable check names documented (they are pinned by the HTTP contract test — good enough for now).~~ done — standing, re-verified 2026-11-28: the check names are still unexported constants (health.go:31 refreshFreshnessCheckName, :40 sseBackpressureCheckName) pinned by the HTTP contract tests — "good enough for now" stands
 
-49. The 20-29 plan's mermaid graph predicted WP-16 → WP-17 ordering; actual run inverted it (pushes before release) — update the plan doc's errata if the archive sweep touches it.
+~~49. The 20-29 plan's mermaid graph predicted WP-16 → WP-17 ordering; actual run inverted it (pushes before release) — update the plan doc's errata if the archive sweep touches it.~~ superseded by docs/status/2026-11-28_13-55_reboot-wiped-scratch-lanes-died-on-usage-limit-repair-tools-lost.md — its §f7 carries the same item: "the errata line in the archived 20-29 plan (WP-16 and WP-17 ran in the other order)", still open there (read 2026-11-28). Verified 2026-11-28
 
 ~~50. Celebrate properly: the hub can no longer silently lie — the 19-39 report's one real hole is closed with tests on all three layers (unit, probe, HTTP).~~ done — standing, re-verified 2026-11-28: the three-layer pins exist — probe specs (health_internal_test.go), HTTP /readyz tests (app_test.go:125,157), and the check-behavior specs — the hub cannot silently lie
 
@@ -248,10 +252,10 @@ verification. Verdicts were executed under the owner's blanket green light with 
 
 ~~2. **Is the crush-config push (`cc55a62`) mine to push?** The go-compliance push authorization was explicit and per-session. Lessons commits will recur in every fleet session — should agent sessions push crush-config routinely (it is your own repo, and the lessons only protect the fleet once they are ON the remote), or is that remote yours alone?~~ done — pushed: cc55a62 is reachable from origin/master of /home/lars/projects/crush-config (git branch -a --contains cc55a62, 2026-11-28); the "is it mine to push" question is moot. Verified 2026-11-28
 
-3. **Who is the warn-surface for?** The three new checks degrade `/readyz` to warn — but on a single-operator
+~~3. **Who is the warn-surface for?** The three new checks degrade `/readyz` to warn — but on a single-operator
    localhost hub, nothing scrapes it. Is the intended consumer (a) systemd/monitoring wiring you will add later,
    (b) the federation dashboard, or (c) "just honest logs + payload for now"? The answer decides whether the
-   dashboard needs a warn banner (item 7/22) and whether the payload shape is already a frozen contract.
+   dashboard needs a warn banner (item 7/22) and whether the payload shape is already a frozen contract.~~ **→ routed to docs/status/owner-decisions-digest.md row "`/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)" in section "Operator surface and tooling hygiene (routed 2026-11-28)". Verified 2026-11-28**
 
 ---
 

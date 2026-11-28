@@ -194,13 +194,13 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~39. Run plain `buildflow` canonical gate once pre-tag (this session's skipped step)~~ done — the canonical gate ran green before the tag: plain buildflow surfaced 8 error findings, the fixes landed (ffade0e, 061ab8f, 7322b07), round 3 was green, and tag f906ae5 (2026-11-20 17:14) came after them, with evidence: docs/status/2026-11-20_18-12_v020-release-completion-status.md:47,91 + git show v0.2.0, Verified 2026-11-28
 
-~~40. Release runbook doc: distill this session into docs/notes/release-runbook.md~~ done — docs/notes/release-runbook.md exists ("distilled from the v0.2.0 run (2026-11-20)"), with evidence: ls docs/notes/release-runbook.md, Verified 2026-11-28
+~~40. Release runbook doc: distill this session into docs/notes/release-runbook.md (collision check → CI first → battery → tag → post-push → replace-drop)~~ done — docs/notes/release-runbook.md exists ("distilled from the v0.2.0 run (2026-11-20)"), with evidence: ls docs/notes/release-runbook.md, Verified 2026-11-28
 
 ~~41. Consider a `scripts/pre-release-check.sh` in-repo (the go-release skill assumes one; this repo has none)~~ done — scripts/pre-release-check.sh exists (177 lines, pre-flight + --verify halves, shellcheck-clean), with evidence: ls scripts/pre-release-check.sh + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:92, Verified 2026-11-28
 
-~~42. Baseline-vs-ratchet hygiene: after replace-drop moves cited code again, rerun check-citations~~ done — the ratchet re-ran green well after the 2026-11-20 replace-drop: bash scripts/check-citations.sh exits 0 with checked=427 ok=427 stale=0 (re-run 2026-11-28), with evidence: docs/status/2026-11-20_18-12_v020-release-completion-status.md:48, Verified 2026-11-28
+~~42. Baseline-vs-ratchet hygiene: after replace-drop moves cited code again, rerun check-citations (accept-directives are line-proximity fragile)~~ done — the ratchet re-ran green well after the 2026-11-20 replace-drop: bash scripts/check-citations.sh exits 0 with checked=427 ok=427 stale=0 (re-run 2026-11-28), with evidence: docs/status/2026-11-20_18-12_v020-release-completion-status.md:48, Verified 2026-11-28
 
-~~43. Tag-watch: check go-daemon/go-filewatcher for new tags~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f27 carries the same item
+~~43. Tag-watch: check go-daemon/go-filewatcher for new tags → executed-addenda to lib reports (AGENTS.md hook)~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f27 carries the same item
 
 ~~44. cmdguard DescribeContract sketch still gates on unpublished cmdguard tag (upstream watch)~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f24 carries the same item
 
@@ -210,7 +210,7 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~47. Sum-check `.buildflow.yml` under dprint (yml formatting; landed mid-session from parallel work)~~ done — dprint.json carries the pretty_yaml plugin (so .buildflow.yml is in scope) and `dprint check .buildflow.yml` exits 0 today, with evidence: dprint check .buildflow.yml, Verified 2026-11-28
 
-~~48. Consider pinning CI to `--all-systems` flake check or an aarch64 runner eventually~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f22 carries the same item
+~~48. Consider pinning CI to `--all-systems` flake check or an aarch64 runner eventually (current check omits both darwin/arm64)~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f22 carries the same item
 
 ~~49. Retire /tmp/release-notes.md into the release object (single source: CHANGELOG → notes)~~ done — /tmp/release-notes.md is gone (ls: No such file or directory) and the single source is in-repo: docs/notes/v0.2.0-release-notes.md matches the live v0.2.0 release body, with evidence: ls /tmp/release-notes.md + docs/status/2026-11-20_18-12_v020-release-completion-status.md:176, Verified 2026-11-28
 
