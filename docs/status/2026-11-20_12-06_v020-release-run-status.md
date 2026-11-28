@@ -113,68 +113,108 @@ Nothing destroyed or corrupted. The honest entries:
 
 **In-flight (finish before anything else):**
 
-1. Citation subagent completes → verify stale=0, exit 0
+~~1. Citation subagent completes → verify stale=0, exit 0~~ done — the adjudication landed (commits 325c012 + ee20610 + 596d21b, 2026-11-20) and the gate is green today: exit 0, checked=427 ok=427 stale=0 (re-run 2026-11-28), with evidence: git show 596d21b --stat + docs/status/2026-11-20_18-12_v020-release-completion-status.md:48-49, Verified 2026-11-28
 
 ~~2. `dprint fmt` pass over the subagent's edited reports (dprint gate currently 2 files unformatted)~~ done — `dprint check` exits 0 over the corpus (verified 2026-11-28); the two unformatted files were formatted on 2026-11-20
 
-3. Re-run citation gate + dprint + docs-gates together post-fix
-4. CHANGELOG 0.2.0: add the 3 in-window items (brandid-lint gate, css-regen repair, citation re-adjudication)
-5. Fix release-notes "13 jobs" → 14, and re-verify every claim against the final CHANGELOG
-6. Confirm the parallel session is quiescent (no new daemon commits for ~10 min) before tagging
-7. Push master to github; watch CI to green (14 jobs); push forgejo for parity
-8. Create annotated tag `v0.2.0` at the green commit; push tag to both remotes
-9. Post-push: proxy `.info` shows v0.2.0 (wait 2–10 min propagation)
+~~3. Re-run citation gate + dprint + docs-gates together post-fix~~ done — the post-fix sweep ran green together: canonical buildflow rc=0, docs-gates 10/10 PASS, dprint rc=0 after fmt (2026-11-24), with evidence: docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:11-15, Verified 2026-11-28
+
+~~4. CHANGELOG 0.2.0: add the 3 in-window items (brandid-lint gate, css-regen repair, citation re-adjudication)~~ done — `## [0.2.0]` carries all three: the branded-ID gate row, the compiled-CSS pipeline row and the citation-integrity repair row, with evidence: CHANGELOG.md:92,101,114 (inside `## [0.2.0]` at :83), Verified 2026-11-28
+
+~~5. Fix release-notes "13 jobs" → 14, and re-verify every claim against the final CHANGELOG~~ done — docs/notes/v0.2.0-release-notes.md:35 says "CI matrix activated: 14 jobs green" (rg finds no "13 jobs" left) and the notes match the CHANGELOG rows and the live release body, with evidence: rg "13 jobs|14 job" docs/notes/v0.2.0-release-notes.md + CHANGELOG.md:101,113-114, Verified 2026-11-28
+
+~~6. Confirm the parallel session is quiescent (no new daemon commits for ~10 min) before tagging~~ done — the annotated tag was cut 2026-11-20 17:14 after the parallel work was adjudicated, and the ~10-minute quiet window is codified as runbook step 2, with evidence: git show v0.2.0 + docs/notes/release-runbook.md:28-30, Verified 2026-11-28
+
+~~7. Push master to github; watch CI to green (14 jobs); push forgejo for parity~~ done — master pushed and CI ran green with true exit capture (runs 44776039902 + 44776935858 = success; both remotes synced through 3473337), with evidence: gh run view 44776039902 + docs/status/2026-11-20_18-12_v020-release-completion-status.md:55, Verified 2026-11-28
+
+~~8. Create annotated tag `v0.2.0` at the green commit; push tag to both remotes~~ done — annotated tag v0.2.0 exists at f906ae5 ("Release v0.2.0", 2026-11-20 17:14) and its GitHub push is proven by tag-ref run 44771245828 (that run froze 13/14 — css-freshness red at tag time, immutable, documented as fixed-on-master), with evidence: git show v0.2.0 + gh run view 44771245828 + docs/status/2026-11-20_18-12_v020-release-completion-status.md:87, Verified 2026-11-28
+
+~~9. Post-push: proxy `.info` shows v0.2.0 (wait 2–10 min propagation)~~ done — the proxy serves v0.2.0: fetched @v/list = v0.1.0, v0.2.0 and @v/v0.2.0.info Hash f906ae5 == the tagged commit, with evidence: fetch proxy.golang.org/github.com/larsartmann/go-compliance/@v/list and @v/v0.2.0.info, Verified 2026-11-28
 
 ~~10. pkg.go.dev fetch trigger + render check~~ done — pkg.go.dev renders the module at v0.2.0, published 2026-11-20 (README, examples, and godoc verified by fetch on 2026-11-28)
 
-11. Clean-dir `go get github.com/larsartmann/go-compliance@v0.2.0` (GONOSUMDB='*' then without)
-12. `gh release create v0.2.0` with notes — decide `--prerelease` (§g)
-13. Retro-create v0.1.0 GitHub Release so the releases page isn't a hole
+~~11. Clean-dir `go get github.com/larsartmann/go-compliance@v0.2.0` (GONOSUMDB='*' then without)~~ done — clean-dir go get rc=0 without GONOSUMDB (proxy checksums; branded-id v0.7.1 + error-family v0.12.0; verified 2026-11-24), with evidence: CHANGELOG.md:35 + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:17-19, Verified 2026-11-28
+
+~~12. `gh release create v0.2.0` with notes — decide `--prerelease` (§g)~~ done — shipped as a pre-release with notes: gh release list shows v0.2.0, Pre-release, 2026-11-20T16:15:03Z; body sourced from docs/notes/v0.2.0-release-notes.md, with evidence: gh release list, Verified 2026-11-28
+
+~~13. Retro-create v0.1.0 GitHub Release so the releases page isn't a hole~~ done — the retro v0.1.0 release exists (gh release list: v0.1.0, Pre-release, 2026-11-24T20:18:41Z; notes at docs/notes/v0.1.0-release-notes.md), with evidence: gh release list + ls docs/notes/, Verified 2026-11-28
 
 **Post-tag (the recorded row):**
-14. Drop `replace github.com/larsartmann/go-compliance => ../` from hub/go.mod
-15. `go mod tidy` hub (now resolves core v0.2.0 from proxy; go.sum gains checksums)
-16. vendorHash ritual #2 (fake → got → paste → converge) at the hub site
-17. Simplify flake `postPatchExtra` `_core_only` story (replace-drop makes the sed dead)
-18. Full battery re-run after replace-drop (tests, lint, `nix flake check`)
-19. Update the flake comment about "replace => ../ resolves core in-tree" (now lies)
+~~14. Drop `replace github.com/larsartmann/go-compliance => ../` from hub/go.mod~~ done — hub/go.mod requires v0.2.0 with no replace directive (dropped in eb00cb4, 2026-11-20), with evidence: cat hub/go.mod + docs/status/2026-11-20_18-12_v020-release-completion-status.md:52, Verified 2026-11-28
+
+~~15. `go mod tidy` hub (now resolves core v0.2.0 from proxy; go.sum gains checksums)~~ done — hub/go.sum carries the proxy checksums for go-compliance v0.2.0 (module and /go.mod hashes), with evidence: hub/go.sum:117-118, Verified 2026-11-28
+
+~~16. vendorHash ritual #2 (fake → got → paste → converge) at the hub site~~ done — vendorHash re-bootstrapped at the replace-drop (hash 1kgpZQVp…), `nix flake check` all-green, with evidence: CHANGELOG.md:36 + docs/status/2026-11-20_18-12_v020-release-completion-status.md:52, Verified 2026-11-28
+
+~~17. Simplify flake `postPatchExtra` `_core_only` story (replace-drop makes the sed dead)~~ done — the `_core_only` postPatchExtra is retired; flake.nix injects only the go-daemon `_local_deps` replace now, with evidence: flake.nix:146-152 + rg "_core_only" flake.nix (only the "no _core_only copy needed" comment), Verified 2026-11-28
+
+~~18. Full battery re-run after replace-drop (tests, lint, `nix flake check`)~~ done — hub standalone `-race` green and `nix flake check` "all checks passed" post-replace-drop; canonical buildflow re-proven rc=0 on 2026-11-24, with evidence: docs/status/2026-11-20_18-12_v020-release-completion-status.md:5,52 + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:11-13, Verified 2026-11-28
+
+~~19. Update the flake comment about "replace => ../ resolves core in-tree" (now lies)~~ done — the comment now reads "The hub resolves core v0.2.0 from the module proxy (replace dropped at the v0.2.0 release); no _core_only copy needed", with evidence: flake.nix:149-150, Verified 2026-11-28
 
 ~~20. STACK.md decision-log entry for the replace-drop~~ done — recorded 2026-11-28 in the STACK.md decision log ("The hub consumes the released core, not a replace"), together with the stale wiring note
 
-21. AGENTS.md Module Rules rewrite: go-daemon/_local_deps + replace wiring text goes stale
-22. TODO_LIST: tick the replace-drop row (also fix its "v0.1.1-class" text → done-as-v0.2.0)
-23. ROADMAP: update the "core v0.1.1 tag" owner-decision line to shipped-v0.2.0
-24. go.work: re-verify `use .` + `use ./hub` still keeps local dev live post-replace (it should)
-25. Exit-code contract probe: `compliance-hub report --db /nonexistent/x.db; echo $?` → 75
-26. Built-binary smoke: `nix build .#compliance-hub && ./result/bin/compliance-hub --help`
+~~21. AGENTS.md Module Rules rewrite: go-daemon/_local_deps + replace wiring text goes stale~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f15 carries the same item
+
+~~22. TODO_LIST: tick the replace-drop row (also fix its "v0.1.1-class" text → done-as-v0.2.0)~~ done — the row was ticked DONE at the v0.2.0 tag and purged from TODO_LIST in the 2026-11-27 DONE-row purge (no replace-drop row remains), with evidence: CHANGELOG.md:50, Verified 2026-11-28
+
+~~23. ROADMAP: update the "core v0.1.1 tag" owner-decision line to shipped-v0.2.0~~ done — no "v0.1.1" text remains in ROADMAP.md or TODO_LIST.md (rewritten in the post-release doc sweep), with evidence: rg -n "v0.1.1" ROADMAP.md TODO_LIST.md (0 hits), Verified 2026-11-28
+
+~~24. go.work: re-verify `use .` + `use ./hub` still keeps local dev live post-replace (it should)~~ done — go.work is `use .` + `use ./hub`; workspace mode resolves the core to the working tree while hub/go.mod (no replace) resolves v0.2.0 from the proxy under GOWORK=off, with evidence: go.work:4-5 + docs/status/2026-11-20_18-12_v020-release-completion-status.md:145, Verified 2026-11-28
+
+~~25. Exit-code contract probe: `compliance-hub report --db /nonexistent/x.db; echo $?` → 75~~ done — re-run on the released binary: nix run .#compliance-hub -- report --db /nonexistent/x.db exits 75 (un-piped capture), with evidence: docs/status/2026-11-20_18-12_v020-release-completion-status.md:121, Verified 2026-11-28
+
+~~26. Built-binary smoke: `nix build .#compliance-hub && ./result/bin/compliance-hub --help`~~ done — the nix-built binary runs end-to-end: `compliance-hub report --source file` rc=0 on recorded fleet evidence (2026-11-24), the exit-code probe via nix run exits 75 (2026-11-28), and the deployed unit built from the committed tree is active, with evidence: systemctl --user is-active compliance-hub + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:22-23, Verified 2026-11-28
 
 **Consumer + docs propagation:**
-27. md-go-validator bump to core v0.2.0 (go-ecosystem-upgrade)
-28. BuildFlow core binding bump v0.1.0 → v0.2.0
-29. README install/`go get` snippets → v0.2.0
-30. docs/guides/integrate.md version references
-31. FEATURES.md CI-gate row → 14 jobs
-32. AGENTS.md: record require-bump-vendorHash lesson (modules.txt version string flips hub hash; core hash stable)
-33. AGENTS.md: record release-on-live-repo protocol (collision check, cut-last, CI-first)
-34. docs-health HARVEST of this report's §f into TODO_LIST/ROADMAP
-35. Verify release-notes claims == CHANGELOG exactly (no invented claims shipped)
+~~27. md-go-validator bump to core v0.2.0 (go-ecosystem-upgrade)~~ done — the sibling repo requires go-compliance v0.2.0, with evidence: rg "go-compliance" /home/lars/projects/md-go-validator/go.mod (go.mod:8), Verified 2026-11-28
+
+~~28. BuildFlow core binding bump v0.1.0 → v0.2.0~~ done — the sibling repo requires go-compliance v0.2.0, with evidence: rg "go-compliance" /home/lars/projects/BuildFlow/go.mod (go.mod:40), Verified 2026-11-28
+
+~~29. README install/`go get` snippets → v0.2.0~~ done — README.md:7-8 and README.md:25 carry `go get github.com/larsartmann/go-compliance@v0.2.0`, with evidence: rg -n "v0.2.0" README.md, Verified 2026-11-28
+
+~~30. docs/guides/integrate.md version references~~ done — the guide pins no core version (rg for v0.1.0/v0.2.0 = 0 hits; git log -S'v0.1.0' on the file is empty, so it never carried one — nothing to bump); its evidence-path defaults were aligned with the README on 2026-11-27, with evidence: rg "v0.1.0|v0.2.0" docs/guides/integrate.md + CHANGELOG.md:32, Verified 2026-11-28
+
+~~31. FEATURES.md CI-gate row → 14 jobs~~ done — FEATURES.md:60 carries the 14-job matrix row (branded-ID, tag re-runs on v*, FLAKE_PAT skip), with evidence: FEATURES.md:60, Verified 2026-11-28
+
+~~32. AGENTS.md: record require-bump-vendorHash lesson (modules.txt version string flips hub hash; core hash stable)~~ done — recorded: docs/notes/release-runbook.md:68 ("vendorHash after ANY root-module Go-file edit"), AGENTS.md:201, and scripts/pre-release-check.sh:152 gates it, with evidence: docs/notes/release-runbook.md:68 + AGENTS.md:201, Verified 2026-11-28
+
+~~33. AGENTS.md: record release-on-live-repo protocol (collision check, cut-last, CI-first)~~ done — the protocol lives in docs/notes/release-runbook.md: the ~10-minute quiet window (:28-30), "Watch CI green on the tip commit BEFORE tagging" (:31), "Tag and push BOTH remotes" (:46), with scripts/pre-release-check.sh encoding the same gates, with evidence: docs/notes/release-runbook.md:28-31,46, Verified 2026-11-28
+
+~~34. docs-health HARVEST of this report's §f into TODO_LIST/ROADMAP~~ done — the harvest exists: this §f is fully annotated (every item struck, 2026-11-28) and its owner-bound items live as rows today (FLAKE_PAT secrets, bench g2, cmdguard follow-ups, docs-gates pin bump, Forgejo visibility), with evidence: TODO_LIST.md:36-38,54-55 + this file's §f, Verified 2026-11-28
+
+~~35. Verify release-notes claims == CHANGELOG exactly (no invented claims shipped)~~ done — docs/notes/v0.2.0-release-notes.md rows (citation gate :27, humanize :30, 14-job CI matrix :35) match the `## [0.2.0]` CHANGELOG rows, and the in-repo notes file is the single source for the live release body, with evidence: docs/notes/v0.2.0-release-notes.md:27,30,35 + CHANGELOG.md:101,113-114 + docs/status/2026-11-20_18-12_v020-release-completion-status.md:176, Verified 2026-11-28
 
 **Hardening (release machinery):**
-36. Add tag-triggered CI workflow (`on: push: tags: v*`) running the battery on the frozen tag
-37. Investigate FLAKE_PAT: deliberate absence or missing secret? If added, hub vendorHash gains CI coverage
-38. Make the stack-drift-check + exit-code probe part of my local battery script (CI-only today)
-39. Run plain `buildflow` canonical gate once pre-tag (this session's skipped step)
-40. Release runbook doc: distill this session into docs/notes/release-runbook.md (collision check → CI first → battery → tag → post-push → replace-drop)
-41. Consider a `scripts/pre-release-check.sh` in-repo (the go-release skill assumes one; this repo has none)
-42. Baseline-vs-ratchet hygiene: after replace-drop moves cited code again, rerun check-citations (accept-directives are line-proximity fragile)
-43. Tag-watch: check go-daemon/go-filewatcher for new tags → executed-addenda to lib reports (AGENTS.md hook)
-44. cmdguard DescribeContract sketch still gates on unpublished cmdguard tag (upstream watch)
-45. Benchmark re-record decision (107µs vs 127µs baseline; owner g2 call, evidence already in CHANGELOG)
-46. Decide Forgejo release mirroring (releases exist on GitHub only today; §g)
-47. Sum-check `.buildflow.yml` under dprint (yml formatting; landed mid-session from parallel work)
-48. Consider pinning CI to `--all-systems` flake check or an aarch64 runner eventually (current check omits both darwin/arm64)
-49. Retire /tmp/release-notes.md into the release object (single source: CHANGELOG → notes)
-50. Post-release: annotate THIS report + the release-run status into docs-health cadence
+~~36. Add tag-triggered CI workflow (`on: push: tags: v*`) running the battery on the frozen tag~~ done — .github/workflows/ci.yml:15 declares `tags: ["v*"]`; tag pushes re-run the matrix (the v0.2.0 tag run 44771245828 exists), with evidence: .github/workflows/ci.yml:15, Verified 2026-11-28
+
+~~37. Investigate FLAKE_PAT: deliberate absence or missing secret? If added, hub vendorHash gains CI coverage~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs"**
+
+~~38. Make the stack-drift-check + exit-code probe part of my local battery script (CI-only today)~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f47 carries the same item
+
+~~39. Run plain `buildflow` canonical gate once pre-tag (this session's skipped step)~~ done — the canonical gate ran green before the tag: plain buildflow surfaced 8 error findings, the fixes landed (ffade0e, 061ab8f, 7322b07), round 3 was green, and tag f906ae5 (2026-11-20 17:14) came after them, with evidence: docs/status/2026-11-20_18-12_v020-release-completion-status.md:47,91 + git show v0.2.0, Verified 2026-11-28
+
+~~40. Release runbook doc: distill this session into docs/notes/release-runbook.md~~ done — docs/notes/release-runbook.md exists ("distilled from the v0.2.0 run (2026-11-20)"), with evidence: ls docs/notes/release-runbook.md, Verified 2026-11-28
+
+~~41. Consider a `scripts/pre-release-check.sh` in-repo (the go-release skill assumes one; this repo has none)~~ done — scripts/pre-release-check.sh exists (177 lines, pre-flight + --verify halves, shellcheck-clean), with evidence: ls scripts/pre-release-check.sh + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:92, Verified 2026-11-28
+
+~~42. Baseline-vs-ratchet hygiene: after replace-drop moves cited code again, rerun check-citations~~ done — the ratchet re-ran green well after the 2026-11-20 replace-drop: bash scripts/check-citations.sh exits 0 with checked=427 ok=427 stale=0 (re-run 2026-11-28), with evidence: docs/status/2026-11-20_18-12_v020-release-completion-status.md:48, Verified 2026-11-28
+
+~~43. Tag-watch: check go-daemon/go-filewatcher for new tags~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f27 carries the same item
+
+~~44. cmdguard DescribeContract sketch still gates on unpublished cmdguard tag (upstream watch)~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f24 carries the same item
+
+~~45. Benchmark re-record decision (107µs vs 127µs baseline; owner g2 call, evidence already in CHANGELOG)~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)"**
+
+~~46. Decide Forgejo release mirroring (releases exist on GitHub only today; §g)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
+
+~~47. Sum-check `.buildflow.yml` under dprint (yml formatting; landed mid-session from parallel work)~~ done — dprint.json carries the pretty_yaml plugin (so .buildflow.yml is in scope) and `dprint check .buildflow.yml` exits 0 today, with evidence: dprint check .buildflow.yml, Verified 2026-11-28
+
+~~48. Consider pinning CI to `--all-systems` flake check or an aarch64 runner eventually~~ superseded by docs/status/2026-11-20_18-12_v020-release-completion-status.md — its §f22 carries the same item
+
+~~49. Retire /tmp/release-notes.md into the release object (single source: CHANGELOG → notes)~~ done — /tmp/release-notes.md is gone (ls: No such file or directory) and the single source is in-repo: docs/notes/v0.2.0-release-notes.md matches the live v0.2.0 release body, with evidence: ls /tmp/release-notes.md + docs/status/2026-11-20_18-12_v020-release-completion-status.md:176, Verified 2026-11-28
+
+~~50. Post-release: annotate THIS report + the release-run status into docs-health cadence~~ done — this §f is now fully annotated (every item struck with a verdict, 2026-11-28 docs-health pass), as the completion report's §f31 records, with evidence: this file's §f + docs/status/2026-11-20_18-12_v020-release-completion-status.md:168, Verified 2026-11-28
 
 ## g) Questions I can NOT figure out myself
 
