@@ -55,6 +55,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - TODO_LIST purge (2026-11-27): Screenshot docs/review/libs/index.html into docs/assets + link from index (firefox permission needed) — done (2026-11-27: captured with scripts/screenshot-page.sh and linked from the index hero)
 - TODO_LIST purge (2026-11-27): Flaky-spec sweep: `watcher_internal_test.go:53` (300ms arming) same wall-clock hardening as FileSource — done (2026-11-27: watcher_internal_test.go probes until the watch is live instead of sleeping 300ms; six focused -race runs green)
 
+- TODO_LIST purge (2026-11-28): Fix the text contrast the harness measures under WCAG AA: chip counts are 3.58:1 (light) and 3.99:1 (dark) at 12px; the dark measurements for the selected chip (2.36:1) and the headline tail (1.1:1) must be confirmed by eye before any token change — done 2026-11-28: the browser harness passes its WCAG AA checks on the real fleet and on the LAN hub (scripts/screenshot.sh)
+- TODO_LIST purge (2026-11-28): Make the sticky fleet-table header real: the CSS is in `app.css` and the `th` computes `position: sticky`, but the table box never scrolls (`tableScrolls=false`), so the header sticks to nothing; find why `max-height` on `.fleet-table` does not apply, then deploy — done 2026-11-28: the table box scrolls and the header pins; the harness asserts both in the just-wide view
+- TODO_LIST purge (2026-11-28): Keyboard pass: prove that Enter and Space activate a filter chip and the theme toggle; the harness reaches both by Tab (focus ring `auto 1px`) but its Enter press selects nothing, and the planned fix (send `text: "\r"` with the key event) was never applied, so a real keyboard defect is not excluded — done 2026-11-28: the harness keyboard walk presses Enter and Space on chips and on the theme toggle and passes
+- TODO_LIST purge (2026-11-28): Harness view just above the container breakpoint (768px wide): pin the fleet-table scroll box and the still page there — done 2026-11-28: the just-wide view is a declared harness view and passes
+- TODO_LIST purge (2026-11-28): Trash /tmp/compliance-screens and /tmp/dbg (debug hub binary, deploy sandbox, logs) after the next hub deploy — NOT-DO — moot: the 2026-11-28 10:46 reboot wiped /tmp
+
 ### Deprecated
 
 ### Removed

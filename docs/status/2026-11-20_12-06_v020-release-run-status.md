@@ -114,7 +114,9 @@ Nothing destroyed or corrupted. The honest entries:
 **In-flight (finish before anything else):**
 
 1. Citation subagent completes → verify stale=0, exit 0
-2. `dprint fmt` pass over the subagent's edited reports (dprint gate currently 2 files unformatted)
+
+~~2. `dprint fmt` pass over the subagent's edited reports (dprint gate currently 2 files unformatted)~~ done — `dprint check` exits 0 over the corpus (verified 2026-11-28); the two unformatted files were formatted on 2026-11-20
+
 3. Re-run citation gate + dprint + docs-gates together post-fix
 4. CHANGELOG 0.2.0: add the 3 in-window items (brandid-lint gate, css-regen repair, citation re-adjudication)
 5. Fix release-notes "13 jobs" → 14, and re-verify every claim against the final CHANGELOG

@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-11-28 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Execution Status — Corpus-Drain Plan T2–T11 (CHANGELOG cut, sort-by, cache specs, gate hardening, corpus drain, cmdguard readiness)
 
 **Date:** 2026-11-20 ~11:30 CET

@@ -31,7 +31,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
-const NUMBERED = /^(\s*)(~~)?(\d+)\.(?:\s*)(.*)$/;
+const NUMBERED = /^(\s*)(~~)?(\d+)\.(?!\d)\s*(.*)$/;
 const MIN_COMMON_PREFIX = 24;
 
 function parseArgs(argv) {

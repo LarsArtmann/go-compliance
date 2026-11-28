@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-11-28 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Fleet Governance Rev 2 Execution Status (2026-11-26 17:47)
 
 **Scope line.** This report describes go-compliance HEAD `8d4153e` and
@@ -85,28 +90,28 @@ named):
 
 ## Executive summary
 
-1. ~~T he h ub ru ns a s a syste md us er un it on `192.168.1.150:8477 `, bui lt from
+1. ~~The hub runs as a systemd user unit on `192.168.1.150:8477`, built from~~ done — standing fact, re-verified by the later reports: the unit survived the 2026-11-28 10:46 boot too and runs a current rev (13-55 report scope line)
    the committed tree, and survived a reboot plus one restart (30 hours of
-   uptime at report time).~~ done — standing fact, re-verified by the later reports: the unit survived the 2026-11-28 10:46 boot too and runs a current rev (13-55 report scope line)
+   uptime at report time).
 
-2. ~~T he dashboa rd w as rework ed e nd to e nd a nd is liv e: o ne headli ne wi th the
+2. ~~The dashboard was reworked end to end and is live: one headline with the~~ done — standing fact: the reworked page is live and the living docs describe it now (§f11 and §f12 at `77c2c45`)
    failing ratio, a state bar, filter chips that carry counts, a quiet
-   theme, a stacked layout for narrow screens, and empty states.~~ done — standing fact: the reworked page is live and the living docs describe it now (§f11 and §f12 at `77c2c45`)
+   theme, a stacked layout for narrow screens, and empty states.
 
-3. ~~T he rework 's real-brows er harne ss fou nd th at t he fle et filt er h ad never
+3. ~~The rework's real-browser harness found that the fleet filter had never~~ done — standing fact: the harness is the standing visual gate (§e row 1; the pre-deploy habit is in AGENTS.md)
    worked: the chips used `data-on-click`, which the pinned DataStar runtime
-   drops without a log line. That and eight other defects are fixed.~~ done — standing fact: the harness is the standing visual gate (§e row 1; the pre-deploy habit is in AGENTS.md)
+   drops without a log line. That and eight other defects are fixed.
 
-4. ~~T he produc er ha lf of t he flywhe el is n ot installe d: no durable
+4. ~~The producer half of the flywheel is not installed: no durable~~ done — resolved 2026-11-27: the timer is installed and runs, and the prune keeps the worktree row out (§f2, §f3; closeout §a); the hand-written dev row is TODO_LIST Blocked (owner decisions) row "Producer single-writer decision"
    library-policy build, no timer. The evidence was last written by hand
-   with a `dev` binary, and the `.bf-jscpd-worktree` row is still in it.~~ done — resolved 2026-11-27: the timer is installed and runs, and the prune keeps the worktree row out (§f2, §f3; closeout §a); the hand-written dev row is TODO_LIST Blocked (owner decisions) row "Producer single-writer decision"
+   with a `dev` binary, and the `.bf-jscpd-worktree` row is still in it.
 
-5. ~~HE AD is r ed in CI on t wo gate s: o ne citati on drift ed wh en `AGENTS.md`
-   shrank, and the CI docs-gates version finds unharvested report items.~~ done — the citation gate went green at `77c2c45` (§f1) and the unharvested items were harvested (§f6); the remaining local-vs-CI docs-gates split is TODO_LIST High Impact row "Make CI green on master"
+5. ~~HEAD is red in CI on two gates: one citation drifted when `AGENTS.md`~~ done — the citation gate went green at `77c2c45` (§f1) and the unharvested items were harvested (§f6); the remaining local-vs-CI docs-gates split is TODO_LIST High Impact row "Make CI green on master"
+   shrank, and the CI docs-gates version finds unharvested report items.
 
-6. ~~T he never-cover ed cou nt h as be en de ad sin ce t he featu re shippe d: t he hub
+6. ~~The never-covered count has been dead since the feature shipped: the hub~~ done — fixed at `77c2c45` (§f4): the serve flag sends real roots and the stub-daemon specs pin the contract; the journal shows the watch connecting without the 400 (closeout §a)
    asks the discovery daemon for a snapshot without search roots, and the
-   daemon answers 400 on every start.~~ done — fixed at `77c2c45` (§f4): the serve flag sends real roots and the stub-daemon specs pin the contract; the journal shows the watch connecting without the 400 (closeout §a)
+   daemon answers 400 on every start.
 
 ## Self-review
 
@@ -336,9 +341,9 @@ verdicts held. T08 did not (see above). The library's claim that a single
 
 ~~6. Harvest this report and the 2026-11-25 00-01 report into `TODO_LIST.md` until the CI `docs gates` job is green (High, M, Documentation).~~ done at `77c2c45` 2026-11-27: docs-gates run . is all green, audit-all clean
 
-7. ~~Run the canonical full `buildflow` gate at HEAD and fix every error-severity finding (High, M, Quality).~~ superseded by docs/status/2026-11-28_13-55_reboot-wiped-scratch-lanes-died-on-usage-limit-repair-tools-lost.md — its §f17 owns the at-the-tip re-run; plain `buildflow` exit 0 on 2026-11-27 06:0x with zero error findings (closeout §b), warnings triaged at AGENTS.md "BuildFlow warning triage"
+~~7. Run the canonical full `buildflow` gate at HEAD and fix every error-severity finding (High, M, Quality).~~ superseded by docs/status/2026-11-28_13-55_reboot-wiped-scratch-lanes-died-on-usage-limit-repair-tools-lost.md — its §f17 owns the at-the-tip re-run; plain `buildflow` exit 0 on 2026-11-27 06:0x with zero error findings (closeout §b), warnings triaged at AGENTS.md "BuildFlow warning triage"
 
-8. ~~Run `nix flake check` locally (High, S, Quality).~~ done — 2026-11-27 06:1x: all checks passed on the rev-2 tree (docs/status/2026-11-27_11-52_fleet-governance-rev2-closeout-status.md, scope line and the "Canonical gate at the tip" row); flake.nix moved afterwards — the standing at-the-tip re-run lives in the successor report's §f17
+~~8. Run `nix flake check` locally (High, S, Quality).~~ done — 2026-11-27 06:1x: all checks passed on the rev-2 tree (docs/status/2026-11-27_11-52_fleet-governance-rev2-closeout-status.md, scope line and the "Canonical gate at the tip" row); flake.nix moved afterwards — the standing at-the-tip re-run lives in the successor report's §f17
 
 ~~9. Write the CHANGELOG rows for every fix and feature of 2026-11-25 (High, S, Documentation).~~ done at `77c2c45` 2026-11-27: CHANGELOG Unreleased carries Added, Fixed, and Security rows
 
@@ -354,7 +359,7 @@ verdicts held. T08 did not (see above). The library's claim that a single
 
 ~~15. Add a CSP header to the hub responses (Medium, S, Security).~~ done at `77c2c45`: Content-Security-Policy and Referrer-Policy on every response
 
-16. ~~Annotate rev 2: T04 shipped without stat cards; T08's padding was absent on custom rows (Medium, S, Documentation).~~ done — the rev 2 plan docs/planning/2026-11-24_23-15_fleet-governance-80-20-execution-plan-rev2.md carries the correction strikes (43 strike markers on disk, 2026-11-28); the closeout §a logs the annotation pass
+~~16. Annotate rev 2: T04 shipped without stat cards; T08's padding was absent on custom rows (Medium, S, Documentation).~~ done — the rev 2 plan docs/planning/2026-11-24_23-15_fleet-governance-80-20-execution-plan-rev2.md carries the correction strikes (43 strike markers on disk, 2026-11-28); the closeout §a logs the annotation pass
 
 ~~17. Give `library-policy fleet` a non-zero exit when it scans or records nothing (Medium, S, Bug).~~ NOT-DO/DUPLICATE — already shipped in library-policy on 2026-11-26: fleet exits non-zero when evidence is incomplete
 
@@ -370,23 +375,23 @@ verdicts held. T08 did not (see above). The library's claim that a single
 
 ~~23. File a verified BuildFlow issue: the prettier lane rewrites committed compiled artifacts (Medium, S, Upstream).~~ NOT-DO — deliberate non-fix recorded here: .buildflow.yml keeps the formatters off the generated CSS artifacts and the CI css-freshness gate guards byte-freshness; no issue filed
 
-24. ~~Bump the local docs-gates pin past `e305834` (Medium, S, Tooling).~~ **→ routed to TODO_LIST Low Impact row "Fleet docs-gates pin bump past `e305834`"**
+~~24. Bump the local docs-gates pin past `e305834` (Medium, S, Tooling).~~ **→ routed to TODO_LIST Low Impact row "Fleet docs-gates pin bump past `e305834`"**
 
-25. ~~T22: contribute the signal-mode chip to templ-components and adopt it in `chips.templ` (Low, L, Feature).~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Adopt the templ-components signal chip once it is tagged"**
+~~25. T22: contribute the signal-mode chip to templ-components and adopt it in `chips.templ` (Low, L, Feature).~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Adopt the templ-components signal chip once it is tagged"**
 
 ~~26. Strike and purge the done `TODO_LIST.md` rows, including the 4 unwrapped DONE rows (Medium, S, Cleanup).~~ done at `77c2c45` 2026-11-27: 15 rows struck and purged into the CHANGELOG
 
 ~~27. Trash the probe directories `/tmp/compliance-status-shots` and `/tmp/compliance-status-live` (Low, S, Cleanup).~~ done at `77c2c45` 2026-11-27: both were already gone after the reboot; the harness output dir was trashed too
 
-28. ~~Measure the contrast of badge, chip, and severity text in both themes with a tool (Low, S, Quality).~~ **→ routed to TODO_LIST Medium Impact row "Fix the text contrast the harness measures under WCAG AA"**
+~~28. Measure the contrast of badge, chip, and severity text in both themes with a tool (Low, S, Quality).~~ **→ routed to TODO_LIST Medium Impact row "Fix the text contrast the harness measures under WCAG AA"**
 
-29. ~~Add a keyboard-focus pass to the harness (chips, theme toggle, table region) (Low, S, Quality).~~ **→ routed to TODO_LIST Medium Impact row "Keyboard pass"**
+~~29. Add a keyboard-focus pass to the harness (chips, theme toggle, table region) (Low, S, Quality).~~ **→ routed to TODO_LIST Medium Impact row "Keyboard pass"**
 
 ~~30. Change `hub/go.mod` to `go 1.27` (BuildFlow `go-version-auto-configure` warning) (Low, S, Quality).~~ NOT-DO — a dependency declares go 1.27.2 and go mod tidy restores the patch floor on the next run; the directive is forced, not chosen
 
-31. ~~Triage the 94 BuildFlow findings: fix or record a deliberate non-fix per tool (Medium, M, Quality).~~ done — triaged 2026-11-27: plain `buildflow` exits 0 and the warnings carry recorded deliberate non-fixes at AGENTS.md "BuildFlow warning triage" (AGENTS.md:207; closeout §a)
+~~31. Triage the 94 BuildFlow findings: fix or record a deliberate non-fix per tool (Medium, M, Quality).~~ done — triaged 2026-11-27: plain `buildflow` exits 0 and the warnings carry recorded deliberate non-fixes at AGENTS.md "BuildFlow warning triage" (AGENTS.md:207; closeout §a)
 
-32. ~~Sticky header for the 200-row table (Low, M, Feature).~~ **→ routed to TODO_LIST Medium Impact row "Make the sticky fleet-table header real"**
+~~32. Sticky header for the 200-row table (Low, M, Feature).~~ **→ routed to TODO_LIST Medium Impact row "Make the sticky fleet-table header real"**
 
 ~~33. Re-run the library-policy `cli` package tests and lint on its current HEAD (Medium, S, Quality).~~ done at `77c2c45` 2026-11-27: cli package tests and golangci-lint green at core v0.2.0
 
@@ -394,7 +399,7 @@ verdicts held. T08 did not (see above). The library's claim that a single
 
 ~~35. Move both user units and the library-policy pin into SystemNix (Medium, M, Infrastructure).~~ → routed to TODO_LIST Blocked (owner decisions) SystemNix row
 
-36. ~~Annotate the 2026-11-24 UI-audit report: "zero `@theme` overrides" and the stat-card verdict are history now (Low, S, Documentation).~~ done — docs/status/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md carries the strikes (verified 2026-11-28: its numbered items are struck done)
+~~36. Annotate the 2026-11-24 UI-audit report: "zero `@theme` overrides" and the stat-card verdict are history now (Low, S, Documentation).~~ done — docs/status/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md carries the strikes (verified 2026-11-28: its numbered items are struck done)
 
 ~~37. Add a spec that `compliance-hub describe` still lists every serve flag after the discovery flag lands (Low, S, Quality).~~ NOT-DO/DUPLICATE — the serve flag contract is pinned by a struct-tag spec on ServeFlags.DiscoverPaths in refresher_discovery_internal_test.go
 
@@ -414,11 +419,11 @@ verdicts held. T08 did not (see above). The library's claim that a single
    Should I still install the `fleet-evidence` timer, or would two writers
    race on the evidence file? **→ routed to TODO_LIST Blocked (owner decisions) row "Producer single-writer decision" — the timer half landed 2026-11-27 (§f2); what needs the owner is the single-writer rule**
 
-2. ~~Wh at is "t he flee t" f or never-covere d? Wi th t he ro ot `~/project s` the
+2. ~~What is "the fleet" for never-covered? With the root `~/projects` the~~ done — answered 2026-11-27 at `77c2c45`: fleet member = a direct subdirectory of the discovery root with a `go.mod` (docs/DOMAIN_LANGUAGE.md:17 "Fleet member"; the README states the same rule; §f14 above)
    discovery daemon knows 251 projects of every kind; the producer covers
    Go repositories with a `go.mod` (203 after the dot-directory fix). Should
    the dashboard list every project the daemon knows without evidence
-   (roughly 48 extra rows, non-Go ones included), or only Go repositories?~~ done — answered 2026-11-27 at `77c2c45`: fleet member = a direct subdirectory of the discovery root with a `go.mod` (docs/DOMAIN_LANGUAGE.md:17 "Fleet member"; the README states the same rule; §f14 above)
+   (roughly 48 extra rows, non-Go ones included), or only Go repositories?
 3. Do you accept the LAN-trust posture for the always-on hub on
    `192.168.1.150:8477` (read-only page and `/v1/compliance`, no
    authentication, reachable from every device on the home LAN)? The threat
