@@ -332,7 +332,7 @@ All of these are specified in rev 2 with their order; none was started.
 
 ~~33. Annotate rev 2: the T08 padding step is already in place at `view.templ:90` (Low, S, Documentation).~~ done — the rev 2 plan strikes T08 with exactly that annotation ("padding set on the custom rows because the library Table padding props did not reach them"), with evidence: docs/planning/2026-11-24_23-15_fleet-governance-80-20-execution-plan-rev2.md:127 and :159, Verified 2026-11-28
 
-34. Replace raw palette classes in the hub templates with semantic color tokens (Medium, M, Quality).
+34. ~~Replace raw palette classes in the hub templates with semantic color tokens (Medium, M, Quality).~~ **→ routed to TODO_LIST Medium Impact row "Replace the remaining raw palette classes in the hub templates with semantic color tokens"**
 
 ~~35. Hygiene batch: CHANGELOG rows, `/tmp` probes (including my two log files), CSS drift check, M26 ROADMAP note, AGENTS placement re-check, flaky watcher spec, libs index screenshot (rev 2 T26) (Low, M, Cleanup).~~ done — the rev 2 plan strikes T26 done at `77c2c45` covering all eight sub-steps, including the M26 note that now sits in ROADMAP's "Endgame question" section, with evidence: docs/planning/2026-11-24_23-15_fleet-governance-80-20-execution-plan-rev2.md:137 and :169, Verified 2026-11-28
 

@@ -254,9 +254,9 @@ verification. Verdicts were executed under the owner's blanket green light with 
 ~~2. **Is the crush-config push (`cc55a62`) mine to push?** The go-compliance push authorization was explicit and per-session. Lessons commits will recur in every fleet session — should agent sessions push crush-config routinely (it is your own repo, and the lessons only protect the fleet once they are ON the remote), or is that remote yours alone?~~ done — pushed: cc55a62 is reachable from origin/master of /home/lars/projects/crush-config (git branch -a --contains cc55a62, 2026-11-28); the "is it mine to push" question is moot. Verified 2026-11-28
 
 ~~3. **Who is the warn-surface for?** The three new checks degrade `/readyz` to warn — but on a single-operator
-   localhost hub, nothing scrapes it. Is the intended consumer (a) systemd/monitoring wiring you will add later,
-   (b) the federation dashboard, or (c) "just honest logs + payload for now"? The answer decides whether the
-   dashboard needs a warn banner (item 7/22) and whether the payload shape is already a frozen contract.~~ **→ routed to docs/status/owner-decisions-digest.md row "`/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)" in section "Operator surface and tooling hygiene (routed 2026-11-28)". Verified 2026-11-28**
+localhost hub, nothing scrapes it. Is the intended consumer (a) systemd/monitoring wiring you will add later,
+(b) the federation dashboard, or (c) "just honest logs + payload for now"? The answer decides whether the
+dashboard needs a warn banner (item 7/22) and whether the payload shape is already a frozen contract.~~ **→ routed to docs/status/owner-decisions-digest.md row "`/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)" in section "Operator surface and tooling hygiene (routed 2026-11-28)". Verified 2026-11-28**
 
 ---
 

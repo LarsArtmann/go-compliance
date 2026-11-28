@@ -26,8 +26,9 @@ The plan is a snapshot: this file is the living backlog.
 
 ## Medium Impact
 
-| Task | Status | Impact | Effort | Evidence |
-| ---- | ------ | ------ | ------ | -------- |
+| Task                                                                                                                                                                                                                                            | Status    | Impact | Effort | Evidence                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Replace the remaining raw palette classes in the hub templates with semantic color tokens: `text-red-700` / `text-amber-800` in `hub/internal/dashboard/severities.go`, `gray-*` chrome classes in `chips.templ`, `rows.templ`, `summary.templ` | 🔴 `TODO` | Medium | M      | 2026-11-28: only the `accent-*` tokens are semantic today (`chips.templ`); routed from the 2026-11-25 00-01 report §f34; then run `scripts/regen-ui.sh` |
 
 ## Low Impact
 
