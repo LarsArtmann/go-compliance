@@ -107,8 +107,10 @@ fi
 echo "    clean"
 
 step "Checking CHANGELOG.md has a [$VERSION] section"
-if ! grep -q "^## \[$VERSION\]" CHANGELOG.md; then
-	die "CHANGELOG.md has no '## [$VERSION]' section - cut one first"
+# The runbook's heading is `## [X.Y.Z] - date` (no v prefix); accept both.
+version_number="${VERSION#v}"
+if ! grep -qE "^## \[(v)?${version_number//./\\.}\]" CHANGELOG.md; then
+	die "CHANGELOG.md has no '## [$version_number]' section - cut one first"
 fi
 echo "    section present"
 
