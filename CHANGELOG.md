@@ -68,6 +68,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - TODO_LIST purge (2026-11-29): Make CI green on master: the tip `0c65dcf` is pushed (github/master equals HEAD) and 13 of 14 jobs pass; `docs gates` fails its audit-all on 30 open items in ten reports from 2026-11-18 to 2026-11-25, items of earlier sessions that CI's docs-gates build (`nix run github:Artmann-Technologies/docs-gates`, bfdefba) sees and the stale `~/go/bin/docs-gates` dev build on PATH does not — done 2026-11-29: run 46248618074 on 69f6362 is green on all 14 jobs after the docs/status sweep
 - TODO_LIST purge (2026-11-29): Adopt the templ-components signal chip once it is tagged: `datastar.SignalChip` and `SignalChipGroup` sit on that repo's master (`5eaa2696`, `bb6b3197`, 2026-11-27) with no release tag, so the hub cannot pin them; after the tag, bump the hub pin, replace the hand-rolled markup in `chips.templ`, and regenerate the three CSS artifacts — done 2026-11-29: templ-components v1.28.0 tagged and pushed, hub pin bumped, chips.templ renders datastar.SignalChip, CSS artifacts regenerated, harness green
 
+- TODO_LIST purge (2026-11-29): Re-run `scripts/pre-release-check.sh <next-version>` once master is pushed and CI is 14 of 14 green: expect green through the canonical-gate stage — done 2026-11-29: master f848348 is pushed and CI run 46255957162 is green on 14 of 14 jobs; the pre-flight stops at its second step because no [0.2.1] CHANGELOG section is cut yet, and its heading matcher now accepts the runbook style (done 2026-11-29); cutting the release is the row "Cut core v0.2.1")
+
 ### Deprecated
 
 ### Removed
