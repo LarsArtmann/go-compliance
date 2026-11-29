@@ -141,3 +141,16 @@ a GoReleaser evaluation for the compliance-hub binary (the GitHub Release
 ships no artifacts today); a nightly flake-update bot with automatic CSS
 regen (keeps the templ-components pin honest); caching the tailwind store
 path in CI (the css job spends 26 to 35 seconds per run fetching it).
+
+## Library usage widening (2026-11-29)
+
+- **go-datastar** — widen usage per its UNDERUSED verdict (library
+  utilization audit); demand-gated, no concrete consumer yet.
+
+## Evidence source ideas (raw, 2026-11-20 flake-fix session)
+
+Demand-gated, likely YAGNI until a producer fails in practice: a
+failing-producer backoff for `CommandSource` (mirror of the FileSource
+miss-backoff; flip trigger: a daemon loop hammering a failing command); a
+cache or short-circuit for `CommandSource` producer-timeout errors (design
+note before code).

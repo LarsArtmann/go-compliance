@@ -44,12 +44,13 @@
 
 ## BuildFlow upstream candidates (verify-before-filing, then github-voice; needs the upstream mandate from ROADMAP)
 
-| Candidate                                                                                                                                | Source                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Root-module go-auto-upgrade scan including `hub/` files (scan-boundary gap)                                                              | 23-40 §f42                     |
-| Resume-checkpoint SQLITE_BUSY resilience (lost timings, unusable `--resume` under lock contention)                                       | 23-40 §f43                     |
-| structure-linter FP feedback path (fixture script in `scripts/`, `docs/assets` as `assets/`)                                             | 23-40 §f44                     |
-| io_metrics churn-normalized expectation (per-run `files_hashed` expectation tracks tree churn; an upstream idea, not this repo's to fix) | 16-12 §f17 (routed 2026-11-28) |
+| Candidate                                                                                                                                | Source                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Root-module go-auto-upgrade scan including `hub/` files (scan-boundary gap)                                                              | 23-40 §f42                          |
+| Resume-checkpoint SQLITE_BUSY resilience (lost timings, unusable `--resume` under lock contention)                                       | 23-40 §f43                          |
+| structure-linter FP feedback path (fixture script in `scripts/`, `docs/assets` as `assets/`)                                             | 23-40 §f44                          |
+| BuildFlow failure-log retention: upload the full gomega diff of a failed step so flake diagnoses never start from a truncated paste      | 16-58 §f29, §e4 (routed 2026-11-29) |
+| io_metrics churn-normalized expectation (per-run `files_hashed` expectation tracks tree churn; an upstream idea, not this repo's to fix) | 16-12 §f17 (routed 2026-11-28)      |
 
 ## Fleet-layer (outside this repo)
 
@@ -72,6 +73,15 @@
 | `/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)                                                                           | 23-09 §f7, §f22, §f3 (routed 2026-11-28) | owner verdict on the intended operator surface; a banner is a follow-up TODO row only if the verdict says so    |
 | gopls stale diagnostics (editor reports lines that no longer exist; `node --check` is the truth for scripts)                                                               | 23-09 §f33 (routed 2026-11-28)           | if it persists next session: file against the crush-config LSP config (verify-before-filing, then github-voice) |
 | Crush hook proposal (owner mandate needed): block `$?` reads after pipelines in the crush rc, or a lint for shell snippets; post-mortem sketch of the pipe-masking pattern | 18-12 §f21, §f50 (routed 2026-11-29)     | owner mandate for a crush-config change (sibling repo, not this one)                                            |
+
+## Flake and test-clock decisions (routed 2026-11-29)
+
+| Item                                                                                                               | Source                                        | What it needs                                                     |
+| ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------- |
+| Ginkgo `FlakeAttempts` policy (recommendation on record: banned, it masks real flakes)                             | 16-58 §f10 (routed 2026-11-29)                | owner verdict; one AGENTS.md line once the file has room          |
+| Deterministic clock seam for `FileSource` (`now func() time.Time` field plus an internal spec) versus margins-only | 16-58 §f11, §f43, §c, §g2 (routed 2026-11-29) | owner decision (Q2); the decision then goes into AGENTS.md        |
+| Scheduled flake-hunt job (suite times N seeds): run it or not, with the cost/benefit call written down             | 16-58 §f30 (routed 2026-11-29)                | owner call; a CI job follows only from a yes                      |
+| docs-gates pre-commit hook for AGENTS.md edits (the battery runs on demand only today)                             | 16-58 §f47 (routed 2026-11-29)                | policy call: hook cost versus the CI gate that already catches it |
 
 ~~1. T2/CHANGELOG-cut timing
 execution order; the `[0.1.0]` cut landed same-day at the 77881b3 boundary.~~ done — resolved by the owner's 2026-11-20 blanket

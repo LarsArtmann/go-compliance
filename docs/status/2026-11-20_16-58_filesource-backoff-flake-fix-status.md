@@ -110,7 +110,7 @@ Format: task — Impact / Effort / Category.
 
 ~~3. Mutation-verify the corrupt-doc trip-wire (disable `rememberMiss`, expect ErrParse failure, revert). — High / S / Quality~~ done — 2026-11-28, in a scratch copy of the core module: with `rememberMiss` made a no-op the spec fails at `adapter_test.go:102` (`[parse] parse compliance document: jsontext: invalid character`, "to match error" `<io>`), exactly the parse error the trip-wire exists to raise; unmutated it passes
 
-4. Replay the ORIGINAL failure red: recreate the old spec body in a scratch worktree, run `-race -shuffle=1795172402955618615` under CPU load until red. — Medium / M / Quality
+~~4. Replay the ORIGINAL failure red: recreate the old spec body in a scratch worktree, run `-race -shuffle=1795172402955618615` under CPU load until red. — Medium / M / Quality~~ **→ routed to TODO_LIST Low Impact row "Replay the FileSource flake fix red before green"**
 
 ~~5. Verify hub module: `cd hub && GOWORK=off go build ./... && go vet ./... && go test -race -count=1 ./...`. — Medium / S / Quality~~ done — hub verified — `GOWORK=off go test -race -count=1 ./...` ok for all 6 hub packages at 02:56 and hub `go vet` rc=0 at 04:37 on 2026-11-28 (2026-11-28_04-44 report, Verified section); hub jobs green in CI run 46103353820
 
@@ -122,14 +122,17 @@ Format: task — Impact / Effort / Category.
 
 ~~9. Record the flake-replay recipe in AGENTS.md (how to replay: `-shuffle=<seed>` + Ginkgo seed + load). — Medium / S / Documentation~~ **→ routed to TODO_LIST Low Impact row "Record the flake-replay recipe in AGENTS.md Testing Conventions"**
 
-10. Decide and record a Ginkgo `FlakeAttempts` policy (recommend: banned — masks real flakes). — Medium / S / Quality
-11. Owner decision on the deterministic clock seam for `FileSource` (Q2); if adopted: `now func() time.Time` field + internal deterministic spec. — Medium / M / Feature
+~~10. Decide and record a Ginkgo `FlakeAttempts` policy (recommend: banned — masks real flakes). — Medium / S / Quality~~ **→ routed to docs/status/owner-decisions-digest.md row "Ginkgo `FlakeAttempts` policy"**
+
+~~11. Owner decision on the deterministic clock seam for `FileSource` (Q2); if adopted: `now func() time.Time` field + internal deterministic spec. — Medium / M / Feature~~ **→ routed to docs/status/owner-decisions-digest.md row "Deterministic clock seam for `FileSource`"**
 
 ~~12. Repo-wide timing-assertion audit: classify every `time.Sleep` / tight-margin assertion safe vs unsafe direction; record results in AGENTS.md. — Medium / M / Quality~~ done — audited 2026-11-28: every wall-clock sleep inventoried — core: adapter_test.go:106 only (200ms = 2× the 100ms TTL, the AGENTS.md shape); hub: testsupport/wait.go:22 (1ms poll spin), refresher_internal_test.go:48 (write paced against a 5s CollectWithTimeout), :161/:191 (kick-stream spacings under Eventually/Consistently guards), :204 (2×debounce expiry), watcher_internal_test.go:119 (probe poll interval) — all safe-direction per the rule codified at AGENTS.md:170-175
 
-13. Pin the sliding-window semantics with a spec: consecutive misses refresh the TTL (current behavior at `adapter.go:106`+`rememberMiss`) — document intent or change it. — Low / M / Quality
-14. Add a concurrent-readers spec for `FileSource` (parallel `QueryEvidence`, `-race`) exercising the mutex path directly. — Low / S / Quality
-15. Add a `WithMissingBackoff` godoc example (zero-value semantics: `<=0` ⇒ no caching). — Low / S / Documentation
+~~13. Pin the sliding-window semantics with a spec: consecutive misses refresh the TTL (current behavior at `adapter.go:106`+`rememberMiss`) — document intent or change it. — Low / M / Quality~~ **→ routed to TODO_LIST Low Impact row "FileSource spec hardening"**
+
+~~14. Add a concurrent-readers spec for `FileSource` (parallel `QueryEvidence`, `-race`) exercising the mutex path directly. — Low / S / Quality~~ **→ routed to TODO_LIST Low Impact row "FileSource spec hardening"**
+
+~~15. Add a `WithMissingBackoff` godoc example (zero-value semantics: `<=0` ⇒ no caching). — Low / S / Documentation~~ **→ routed to TODO_LIST Low Impact row "FileSource spec hardening"**
 
 ~~16. Execute the libs-audit TODO_LIST rows (4 High/Med + 7 Low, routed 2026-11-19). — High / M–L / Feature~~ done — executed/re-homed: the routed libs-audit rows were executed or re-homed — cmdguard usage gate green in CI (ci.yml:166-181, job cmdguard-lint), the adopt/suppress owner rows live in docs/status/owner-decisions-digest.md (samber/lo, go-humanize), the 11 flip triggers live in ROADMAP "Conditions watched". Verified 2026-11-28
 
@@ -137,7 +140,7 @@ Format: task — Impact / Effort / Category.
 
 ~~18. Widen cmdguard usage per its UNDERUSED verdict (`docs/review/libs/`). — Medium / L / Feature~~ **→ routed to TODO_LIST Low Impact row "cmdguard follow-ups: cmdguard-lint CI gate DONE 2026-11-19" (AssertDescribeContract adoption at the next tag, upstream drafts, OG.5 mandate; the CI cmdguard usage gate job runs green at lint/v0.3.0, ci.yml:166-181 — verified 2026-11-28)**
 
-19. Widen go-datastar usage per its UNDERUSED verdict. — Medium / L / Feature
+~~19. Widen go-datastar usage per its UNDERUSED verdict. — Medium / L / Feature~~ **→ routed to ROADMAP section "Library usage widening (2026-11-29)" row "go-datastar"**
 
 ~~20. Widen go-output usage per its UNDERUSED verdict. — Medium / L / Feature~~ **→ routed to ROADMAP "Fleet adoption waves" section (go-output `--format` on cmdguard-based CLIs; promote when a second consumer confirms)**
 
@@ -157,8 +160,9 @@ Format: task — Impact / Effort / Category.
 
 ~~28. After the slimming session lands, re-check my Testing-Conventions bullet placement/context survived the reorg. — Low / S / Documentation~~ done — survived: the Testing Conventions wall-clock bullet is at AGENTS.md:170-175 at HEAD (AGENTS.md now 218 lines post-slimming). Verified 2026-11-28
 
-29. Capture BuildFlow failure artifacts in CI (full gomega diff as an upload step / verbose log retention). — High / M / Quality
-30. Decide on a scheduled flake-hunt job (suite × N seeds); document the cost/benefit call either way. — Low / M / Quality
+~~29. Capture BuildFlow failure artifacts in CI (full gomega diff as an upload step / verbose log retention). — High / M / Quality~~ **→ routed to docs/status/owner-decisions-digest.md row "BuildFlow failure-log retention"**
+
+~~30. Decide on a scheduled flake-hunt job (suite × N seeds); document the cost/benefit call either way. — Low / M / Quality~~ **→ routed to docs/status/owner-decisions-digest.md row "Scheduled flake-hunt job"**
 
 ~~31. Read `.buildflow.yml` to confirm `test-race` really runs `-race -count=1` (parity claim). — Low / S / Documentation~~ done — checked 2026-11-28, claim not confirmable from config: `.buildflow.yml` is 16 lines carrying only dashboard-CSS `exclude:` entries and brandid `tool_options` (its own header: "otherwise auto-detected") — it does not spell out `test-race` flags; the step exists and runs green (DB `test-race` success, latest 20261127-050216-dd63cc5d), so parity rests on the step's behavior, not the config
 
@@ -166,12 +170,13 @@ Format: task — Impact / Effort / Category.
 
 ~~33. Same idea for `watcher_internal_test.go:53` (300ms arming). — Low / M / Quality~~ done — the 300ms blind arming sleep is gone — watcher_internal_test.go polls with `waitRows`/`armWatch` (waitRows at watcher_internal_test.go:110-123) and AGENTS.md:173-175 codifies probe-until-effect. Verified 2026-11-28
 
-34. Write the cross-project timing-spec lesson into crush-config `references/lessons.md` (commit there, not in-session global). — Medium / S / Documentation
-35. Make the backoff spec hermetic: replace the golden-fixture length assert with a tiny inline v1 doc (drops 170KB IO from the spec entirely). — Low / S / Quality
+~~34. Write the cross-project timing-spec lesson into crush-config `references/lessons.md` (commit there, not in-session global). — Medium / S / Documentation~~ **→ routed to TODO_LIST Low Impact row "(repo: crush-config) Write the cross-project timing-spec lesson"**
+
+~~35. Make the backoff spec hermetic: replace the golden-fixture length assert with a tiny inline v1 doc (drops 170KB IO from the spec entirely). — Low / S / Quality~~ **→ routed to TODO_LIST Low Impact row "FileSource spec hardening"**
 
 ~~36. Mirror the zero-value TTL note in `WithMissingBackoff` godoc (currently only on the field comment). — Low / S / Documentation~~ done — 2026-11-28: the `WithMissingBackoff` godoc in `adapter.go` states that a ttl of zero or less caches nothing, and that the TTL is set before the source serves queries
 
-37. ROADMAP idea: failing-producer backoff for `CommandSource` (mirror of FileSource miss-backoff) — likely YAGNI, record the flip trigger. — Low / L / Feature
+~~37. ROADMAP idea: failing-producer backoff for `CommandSource` (mirror of FileSource miss-backoff) — likely YAGNI, record the flip trigger. — Low / L / Feature~~ **→ routed to ROADMAP section "Evidence source ideas (raw, 2026-11-20 flake-fix session)" row "failing-producer backoff for `CommandSource`"**
 
 ~~38. ROADMAP idea: should the miss-cache also cache parse failures? (Probably no — corrupt file is actionable immediately; record the decision.) — Low / L / Feature~~ done — decided by the code: only `os.IsNotExist` misses enter the cache (adapter.go:83-87 — `rememberMiss` is called in that branch alone); parse failures return immediately (adapter.go:94-97), so a corrupt file stays actionable. The "probably no" is embodied. Verified 2026-11-28
 
@@ -183,7 +188,7 @@ Format: task — Impact / Effort / Category.
 
 ~~42. Confirm the auto-commit daemon merged the two concurrent AGENTS.md edits cleanly after the slimming session finishes. — Low / S / Cleanup~~ done — merged cleanly: AGENTS.md at HEAD is coherent (218 lines) with the wall-clock bullet intact at :170-175 and nine `docs/notes/*.md` pointer targets; the daemon's 2026-11-20 AGENTS.md commits (c3a6857, 3473337) show both concurrent edits landing. Verified 2026-11-28
 
-43. Record the owner decision from Q2 in AGENTS.md once answered. — Low / S / Documentation
+~~43. Record the owner decision from Q2 in AGENTS.md once answered. — Low / S / Documentation~~ **→ routed to docs/status/owner-decisions-digest.md row "Deterministic clock seam for `FileSource`"**
 
 ~~44. Verify the 2026-11-20 morning status reports (11-29 / 11-30 / 12-06) were harvested into `TODO_LIST.md` (docs-health ritual continuity). — Medium / S / Documentation~~ done — all three are archived: `ls docs/status/archived/` shows `2026-11-20_11-29_execution-t2-t11-brutal-self-review.md`, `2026-11-20_11-30_execution-t2-t11-status.md` and `2026-11-20_12-06_v020-release-run-status.md`, and the archive gate only moves reports carrying zero open items, so their harvest is complete. Verified 2026-11-29
 
@@ -191,8 +196,9 @@ Format: task — Impact / Effort / Category.
 
 ~~46. Annotate THIS report via docs-health ANNOTATE as its items resolve. — Low / S / Documentation~~ done — in progress right now: this annotation pass (2026-11-28) is exactly that docs-health ANNOTATE ritual — every section of this file is being resolved inline with verified evidence
 
-47. Consider a docs-gates pre-commit hook for AGENTS.md edits (gate batteries currently run on demand only). — Low / M / Quality
-48. Assess whether `CommandSource` producer-timeout errors deserve a cache/short-circuit analogous to miss-backoff for daemon loops (design note before code). — Low / M / Feature
+~~47. Consider a docs-gates pre-commit hook for AGENTS.md edits (gate batteries currently run on demand only). — Low / M / Quality~~ **→ routed to docs/status/owner-decisions-digest.md row "docs-gates pre-commit hook for AGENTS.md edits"**
+
+~~48. Assess whether `CommandSource` producer-timeout errors deserve a cache/short-circuit analogous to miss-backoff for daemon loops (design note before code). — Low / M / Feature~~ **→ routed to ROADMAP section "Evidence source ideas (raw, 2026-11-20 flake-fix session)" row "cache or short-circuit for `CommandSource` producer-timeout errors"**
 
 ~~49. Add `-race` parity statement to the AGENTS.md testing bullet (CI runs both modules; local runs often core-only). — Low / S / Documentation~~ done — already there: AGENTS.md:19-20 lists BOTH suites with `-race -count=1` ("cd hub && GOWORK=off go test -race -count=1 ./... # hub suite" / "GOWORK=off go test -race -count=1 ./... # core suite"). Verified 2026-11-28
 
