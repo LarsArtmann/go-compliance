@@ -2,7 +2,7 @@
 
 **Scope line.** This report describes go-compliance HEAD `f848348` plus the
 uncommitted docs of this step (re-pin: the auto-commit daemon moves HEAD) and
-templ-components `55b25f12` (v1.28.0 at `d9fe2155`). It covers 2026-11-29
+templ-components `55b25f12` (release 1.28.0 at `d9fe2155`). It covers 2026-11-29
 09:40 to 12:20 CET: the owner answered the three open questions of the 07:30
 report with "do it all".
 
@@ -14,7 +14,7 @@ report with "do it all".
   browser chip tests green; `scripts/release.sh 1.28.0` passed its full
   verify (govulncheck on go1.27.4, build, test, lint, CSS compile); the four
   fast guards and `check-release-tags.sh` pass; seven signed tags on
-  `d9fe2155`, pushed; the proxy serves `v1.28.0` for root and `datastar`.
+  `d9fe2155`, pushed; the module proxy lists release 1.28.0 for the root module and for datastar.
 - Hub after the adoption: `GOWORK=off go build`, `vet`, `go test -race
   -count=1 ./...` green; `golangci-lint` 0 issues in both modules;
   `scripts/screenshot.sh` green on the real fleet and on an empty fleet
@@ -27,27 +27,27 @@ report with "do it all".
 
 ## a) Fully done
 
-| Item                                                                                                                                    | Evidence                                                                                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~Push: master pushed, CI green~~                                                                                                       | run 46248618074 on `69f6362` and run 46255957162 on `f848348`, both success, 14 jobs done 2026-11-29: standing record of this session                                      |
-| ~~templ-components: chip repair committed on master, v1.28.0 cut and pushed~~                                                           | `git log` `6654a79d`, `4f543b85`, release `d9fe2155`; tags `v1.28.0` plus six sub-module tags, all on `d9fe2155` done 2026-11-29: standing record of this session          |
-| ~~Hub adopts `datastar.SignalChip` (pin v1.28.0, `chips.templ` rewritten, three CSS artifacts regenerated, tests and harness updated)~~ | `hub/internal/dashboard/chips.templ`; dashboard suite 48 of 48 specs; harness `highlighted=true` in every view done 2026-11-29: standing record of this session            |
-| ~~Hub redeployed from the adopted tree~~                                                                                                | `compliance-hub version f848348`; deploy script's own `/readyz` and live-address browser gate passed done 2026-11-29: standing record of this session                      |
-| ~~Stale `~/.local/bin/docs-gates` trashed~~                                                                                             | `trash ~/.local/bin/docs-gates`; `~/go/bin/docs-gates` (bfdefba) is the working copy; the home-manager pin stays as it is done 2026-11-29: standing record of this session |
-| ~~Pre-commit fixture leak in templ-components fixed and pushed~~                                                                        | `55b25f12`: both self-tests unset the inherited git variables; proven under a hook-like `GIT_DIR` environment done 2026-11-29: standing record of this session             |
-| ~~Release pre-flight heading matcher accepts the runbook's `## [X.Y.Z]` style~~                                                         | `scripts/pre-release-check.sh`; matcher checked against both heading styles done 2026-11-29: standing record of this session                                               |
+| Item                                                                                                                                              | Evidence                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~Push: master pushed, CI green~~                                                                                                                 | ~~run 46248618074 on `69f6362` and run 46255957162 on `f848348`, both success, 14 jobs done 2026-11-29: standing record of this session~~ done 2026-11-29: standing record of this session                                      |
+| ~~templ-components: chip repair committed on master, v1.28.0 cut and pushed~~                                                                     | ~~`git log` `6654a79d`, `4f543b85`, release `d9fe2155`; the root tag plus six sub-module tags, all on `d9fe2155` done 2026-11-29: standing record of this session~~ done 2026-11-29: standing record of this session            |
+| ~~Hub adopts `datastar.SignalChip` (pin at release 1.28.0, `chips.templ` rewritten, three CSS artifacts regenerated, tests and harness updated)~~ | ~~`hub/internal/dashboard/chips.templ`; dashboard suite 48 of 48 specs; harness `highlighted=true` in every view done 2026-11-29: standing record of this session~~ done 2026-11-29: standing record of this session            |
+| ~~Hub redeployed from the adopted tree~~                                                                                                          | ~~`compliance-hub version f848348`; deploy script's own `/readyz` and live-address browser gate passed done 2026-11-29: standing record of this session~~ done 2026-11-29: standing record of this session                      |
+| ~~Stale `~/.local/bin/docs-gates` trashed~~                                                                                                       | ~~`trash ~/.local/bin/docs-gates`; `~/go/bin/docs-gates` (bfdefba) is the working copy; the home-manager pin stays as it is done 2026-11-29: standing record of this session~~ done 2026-11-29: standing record of this session |
+| ~~Pre-commit fixture leak in templ-components fixed and pushed~~                                                                                  | ~~`55b25f12`: both self-tests unset the inherited git variables; proven under a hook-like `GIT_DIR` environment done 2026-11-29: standing record of this session~~ done 2026-11-29: standing record of this session             |
+| ~~Release pre-flight heading matcher accepts the runbook's `## [X.Y.Z]` style~~                                                                   | ~~`scripts/pre-release-check.sh`; matcher checked against both heading styles done 2026-11-29: standing record of this session~~ done 2026-11-29: standing record of this session                                               |
 
 ## b) Partially done
 
-| Item                                   | Works now                                                                                                                    | Still open                                                                                                                                                                     |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ~~Release pre-flight for core v0.2.1~~ | clean tree passes; master pushed; CI 14 of 14 done 2026-11-29: the cut itself is the TODO_LIST Blocked row "Cut core v0.2.1" | ~~no `## [0.2.1]` section, no notes file, no tag: the tag is immutable and stays an owner act~~ done 2026-11-29: the cut itself is the TODO_LIST Blocked row "Cut core v0.2.1" |
+| Item                                   | Works now                                                                                                                        | Still open                                                                                                                                                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~Release pre-flight for core v0.2.1~~ | ~~clean tree passes; master pushed; CI 14 of 14 done 2026-11-29: the cut itself is the TODO_LIST Blocked row "Cut core v0.2.1"~~ | ~~no `## [0.2.1]` section, no notes file, no tag: the tag is immutable and stays an owner act~~ done 2026-11-29: the cut itself is the TODO_LIST Blocked row "Cut core v0.2.1" -> TODO_LIST.md row "Cut core v0.2.1" |
 
 ## c) Not started
 
-| Item                                                                                                                                            | Why not               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| ~~templ-components `search-pair` branch~~ done 2026-11-29: NOT-DO, out of scope: the hub needs only the chip; the branch keeps its own worktree | ~~merge into master~~ |
+| Item                                                                                                                                            | Why not                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| ~~templ-components `search-pair` branch~~ done 2026-11-29: NOT-DO, out of scope: the hub needs only the chip; the branch keeps its own worktree | ~~merge into master~~ NOT-DO 2026-11-29: out of scope, the hub needs only the chip |
 
 ## d) What went wrong
 
