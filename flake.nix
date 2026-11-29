@@ -124,7 +124,7 @@
             postPatch = "rm -f go.work";
             modRoot = "hub";
             subPackages = [ "./cmd/compliance-hub" ];
-            vendorHash = "sha256-VxBPnjKyaZVrPJCfD4c3q2FZNL5MpuV6vp/VusdyQZ4=";
+            vendorHash = "sha256-guOYVffW3mM1aahlX6tcG+ZmPoqlDfK5ZOXUhz6JGiY=";
             ldflags = [
               "-s"
               "-w"
