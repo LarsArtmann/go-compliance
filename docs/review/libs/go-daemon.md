@@ -1,6 +1,7 @@
 # go-daemon
 
 - Reviewed: 2026-11-19 (group A library-utilization audit)
+- Pin moved 2026-11-28: `v0.5.0` (release tag) from the Go proxy. go-daemon went public on 2026-11-27, so the flake input, the `postPatchExtra` replace and the private-dep status described below are history.
 - Consumer module: hub; pin `github.com/LarsArtmann/go-daemon v0.4.1-0.20261103232705-e8e1a1fff502` (direct, `hub/go.mod`; also flake input `rev=e8e1a1fff5028d1e7fc292d0eeb87f8d65e2cf36` in `flake.nix:20` + `postPatchExtra` replace at `flake.nix:146-147`). The hub's ONLY private dep (STACK.md errata 2026-11-18; AGENTS.md documents the PAT-gated CI).
 - Library reviewed at: `git -C /home/lars/projects/go-daemon describe --tags --abbrev=0` → `v0.4.0`; `git log -1` → `b6af9f1 2026-11-18 chore: update flake.lock nixpkgs input to latest revision`.
 - Newest tags: `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.1.1`, `v0.1.0`. **The pin is AHEAD of the newest tag** — pseudo-version on commit `e8e1a1f` (2026-11-04). It is Go-code-current: `git diff e8e1a1fff502..HEAD --stat -- '*.go'` is EMPTY (6 post-pin commits are flake.lock/auto-commit chores).

@@ -19,7 +19,7 @@
 | Persistence  | SQLite (hub evidence cache; BuildFlow state DB stays source of truth, consumed via adapter)                                                                                                                                    |
 | Interfaces   | terminal tables, HTTP + SSE WebUI (Datastar), JSON API (frozen v1 overview-compat + hub v2), unix-socket HTTP (discovery)                                                                                                      |
 | Scale target | Single operator, fleet of ~280 local repos, one single-binary hub service                                                                                                                                                      |
-| Constraints  | nix flake build, Go 1.27 floor, systemd via sd_notify; hosting: Forgejo (evo-x2) primary + GitHub mirror, both public. Core module is public-clean; the hub builds against one PRIVATE dep (go-daemon) — see errata 2026-11-18 |
+| Constraints  | nix flake build, Go 1.27 floor, systemd via sd_notify; hosting: Forgejo (evo-x2) primary + GitHub mirror, both public. Both modules are public-clean since go-daemon went public (errata 2026-11-28 supersedes 2026-11-18) |
 
 ## Module layout (mirrors the go-health / go-health-dashboard split rationale)
 
@@ -134,6 +134,11 @@ decision.
   spoken to over plain HTTP as decided.
   Escape hatch if the hub must become publicly buildable: publish go-daemon,
   or extract the sd_notify surface behind a tiny public shim.
+- 2026-11-28 — **Errata: the hub has no private dep any more.** go-daemon went
+  public on 2026-11-27; the hub now pins its `v0.5.0` release tag, which
+  resolves from the Go proxy like every other dependency. The flake input,
+  the `_local_deps`/`postPatchExtra` wiring and the CI `FLAKE_PAT` gating are
+  gone: hub build, lint and `nix flake check` run everywhere, no token needed.
 - 2026-11-19 — **go-daemon surface widened, deliberately minimal** (post-audit
   T1+T2): `discovery/client.go` now uses `daemon.ParseSSEData` (WHATWG framing)
   and `bind.go` uses `daemon.IsSocketAlive` for probe-first stale-socket cleanup

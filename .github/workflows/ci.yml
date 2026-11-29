@@ -3,9 +3,8 @@
 # golangci-lint pinned to the devShell version, dprint formatting,
 # actionlint, stack-drift-check, docs-gates, and nix flake check.
 #
-# Hub jobs and flake-check need the FLAKE_PAT secret (fine-grained PAT,
-# read-only Contents on LarsArtmann/go-daemon); they are skipped, not
-# failed, while the secret is absent so the public mirror stays green.
+# go-daemon went public on 2026-11-27, so no job needs a private-module
+# token: every input is public and the hub resolves go-daemon from the proxy.
 # Valid on GitHub runners and Forgejo Actions (standard constructs only).
 name: CI
 
@@ -18,9 +17,6 @@ on:
 # CI never publishes: contents stays read (cue-policy ci_workflow.cue).
 permissions:
   contents: read
-
-env:
-  FLAKE_PAT: ${{ secrets.FLAKE_PAT }}
 
 jobs:
   core:
@@ -48,17 +44,9 @@ jobs:
         with:
           go-version-file: hub/go.mod
           cache-dependency-path: hub/go.sum
-      # go-daemon is the only private module; the rest resolve from the proxy.
-      # Step-level guard: env context is not allowed in job-level if, and a
-      # missing secret must SKIP the work, not fail the public mirror.
-      - name: Authenticate Go private modules
-        if: env.FLAKE_PAT != ''
-        run: git config --global url."https://x-access-token:${FLAKE_PAT}@github.com/".insteadOf "https://github.com/"
       - run: GOWORK=off go build ./...
-        if: env.FLAKE_PAT != ''
         working-directory: hub
       - run: GOWORK=off go test -race -count=1 ./...
-        if: env.FLAKE_PAT != ''
         working-directory: hub
 
   lint-core:
@@ -85,15 +73,10 @@ jobs:
         with:
           go-version-file: hub/go.mod
           cache-dependency-path: hub/go.sum
-      - name: Authenticate Go private modules
-        if: env.FLAKE_PAT != ''
-        run: git config --global url."https://x-access-token:${FLAKE_PAT}@github.com/".insteadOf "https://github.com/"
       - name: Install golangci-lint v2.15.0 (devShell parity)
-        if: env.FLAKE_PAT != ''
         run: curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b "$(go env GOPATH)/bin" v2.15.0
       # The one root .golangci.yml serves both modules (v2 has no extends).
       - run: GOWORK=off golangci-lint run -c ../.golangci.yml ./...
-        if: env.FLAKE_PAT != ''
         working-directory: hub
 
   dupl-gate:
@@ -227,8 +210,6 @@ jobs:
       # until artifacts were regenerated, so local (`nix shell .#tailwindcss`)
       # and CI must use one toolchain. A rev written by hand drifts: the
       # handwritten one had been behind the lock since 2026-11-23.
-      # (The rev URL avoids evaluating this flake — that would fetch the
-      # private go-daemon input, unavailable without FLAKE_PAT.)
       - run: nix shell "github:NixOS/nixpkgs/$(jq -r '.nodes.nixpkgs.locked.rev' flake.lock)#tailwindcss_4" -c bash scripts/regen-ui.sh
       - run: git diff --exit-code -- hub/internal/dashboard/library-classes.txt hub/internal/dashboard/library-custom.css hub/internal/dashboard/app.min.css
 
@@ -250,11 +231,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # main
-        if: env.FLAKE_PAT != ''
-        with:
-          extra-conf: access-tokens = github.com=${{ env.FLAKE_PAT }}
       - run: nix flake check
-        if: env.FLAKE_PAT != ''
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

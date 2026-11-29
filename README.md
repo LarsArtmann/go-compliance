@@ -178,13 +178,9 @@ gate, the branded-ID gate (BD003 via pinned `linter/v0.5.1`), and the
 dashboard CSS freshness gate. Tag pushes (`v*`) re-run the same matrix on
 the frozen tag.
 
-The hub module and the flake build need one private dependency
-(`github.com/LarsArtmann/go-daemon`). CI reads it via a repository secret:
-
-- **`FLAKE_PAT`** — fine-grained PAT with read-only **Contents** on
-  `LarsArtmann/go-daemon`. Without it, the hub/flake jobs skip (not fail);
-  an owner must create the secret on each runner host (GitHub **and**
-  Forgejo) to activate them.
+No job needs a private-module token: `github.com/LarsArtmann/go-daemon`, the
+hub's only once-private dependency, went public on 2026-11-27 and resolves
+from the Go proxy (the former `FLAKE_PAT` secret gating is removed).
 
 ## Documentation
 

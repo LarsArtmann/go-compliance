@@ -4,7 +4,7 @@ go 1.27.2
 
 require (
 	charm.land/lipgloss/v2 v2.0.6
-	github.com/LarsArtmann/go-daemon v0.4.1-0.20261103232705-e8e1a1fff502
+	github.com/LarsArtmann/go-daemon v0.5.0
 	github.com/a-h/templ v0.3.1100
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/dustin/go-humanize v1.1.0

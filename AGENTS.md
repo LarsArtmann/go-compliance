@@ -72,9 +72,10 @@ scripts/deploy-fleet-evidence.sh --run                     # producer build, dai
   SSE-ID expectations compare strings. Deliberate primitive boundaries carry
   `//brandid-lint:ignore(BD003)`. Gate: BuildFlow plus the CI job pinned to
   `linter/v0.5.1` (bump by hand on new linter tags).
-- **Core keeps zero private deps.** The hub's only private dep is go-daemon
-  (sd_notify), wired through `_local_deps` and the flake's `postPatchExtra`.
-  A new private dep needs a STACK.md decision-log entry.
+- **Neither module has a private dep.** go-daemon (sd_notify, unix-socket
+  building blocks) is public since 2026-11-27 and resolves from the Go proxy;
+  nothing is wired through `_local_deps` or `postPatchExtra` any more. A new
+  private dep needs a STACK.md decision-log entry and that wiring back.
 - **One root `.golangci.yml` for both modules** (v2 has no `extends`).
   Wrapcheck keys are v2 kebab-case; camelCase keys are SILENTLY DROPPED and
   only `golangci-lint config verify` notices. Both modules sit at 0 findings

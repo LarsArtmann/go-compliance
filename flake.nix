@@ -13,13 +13,6 @@
       url = "github:LarsArtmann/go-nix-helpers/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Private Go dep (flake = false; pinned to the exact commit hub/go.mod
-    # pseudo-versions, so the nix build compiles what go.sum pins).
-    go-daemon = {
-      url = "git+ssh://git@github.com/LarsArtmann/go-daemon?rev=e8e1a1fff5028d1e7fc292d0eeb87f8d65e2cf36";
-      flake = false;
-    };
   };
 
   outputs =
@@ -29,16 +22,11 @@
       ...
     }:
     let
-      # One map, two consumers (go-standard shell env + the manual package
-      # build below). Sub-modules are auto-discovered; one entry per repo.
-      privateDeps = {
-        "github.com/LarsArtmann/go-daemon" = inputs.go-daemon;
-      };
-
       # LarsArtmann deps matching the private glob that are PUBLIC
       # (proxy.golang.org serves them). Base paths cover sub-modules and
       # /vN suffixes.
       publicDeps = [
+        "github.com/LarsArtmann/go-daemon"
         "github.com/larsartmann/go-compliance"
         "github.com/larsartmann/go-branded-id"
         "github.com/larsartmann/go-error-family"
@@ -62,14 +50,12 @@
         description = "Fleet compliance hub: realtime dashboard over BuildFlow evidence";
         goPkgAttr = "go_1_27";
 
-        # deps here drives GOPRIVATE auto-injection into devShells (local
-        # `go mod tidy` fetches go-daemon over git). The PACKAGE is built
-        # manually below: go-standard's FOD glue double-cds into modRoot
-        # (hub) when private deps are set — nixpkgs' own phases already cd —
-        # which breaks for sub-module binaries (go-nix-helpers upstream fix
-        # pending). Manual buildGoModule uses the default FOD phases.
+        # The PACKAGE is built manually below: go-standard's FOD glue
+        # double-cds into modRoot (hub) when private deps are set — nixpkgs'
+        # own phases already cd — which breaks for sub-module binaries
+        # (go-nix-helpers upstream fix pending). Manual buildGoModule uses
+        # the default FOD phases.
         enableDefaultPackage = false;
-        deps = privateDeps;
         inherit publicDeps;
 
         # Go formatting keeps a dedicated gate (dprint for md/json/yaml;
@@ -129,40 +115,16 @@
         let
           version = self.dirtyShortRev or self.shortRev or self.rev or "dev";
 
-          mkPreparedSource = import "${inputs.go-nix-helpers}/mkPreparedSource.nix" {
-            inherit pkgs lib;
-            goPkg = pkgs.go_1_27;
-          };
-
-          # Private-dep injection for the sandboxed build: copies go-daemon
-          # into _local_deps/ and injects replace directives (incl. the hub
-          # sub-module, auto-discovered).
-          preparedSrc = mkPreparedSource {
-            name = "compliance-hub";
-            inherit version;
-            src = self;
-            deps = privateDeps;
-            inherit publicDeps;
-            # mkPreparedSource injects replace directives into the ROOT go.mod
-            # only; the hub sub-module needs its own. Replace paths resolve
-            # relative to the go.mod they live in, hence ../_local_deps.
-            # The hub resolves core v0.2.0 from the module proxy (replace
-            # dropped at the v0.2.0 release); no _core_only copy needed.
-            postPatchExtra = ''
-              echo 'replace github.com/LarsArtmann/go-daemon => ../_local_deps/go-daemon' >> hub/go.mod
-            '';
-          };
-
           compliance-hub = (pkgs.buildGoModule.override { go = pkgs.go_1_27; }) {
             pname = "compliance-hub";
             inherit version;
-            src = preparedSrc;
+            src = self;
             # go.work spans core + hub; module-mode build of the hub module
             # (core resolves from the module proxy since v0.2.0).
             postPatch = "rm -f go.work";
             modRoot = "hub";
             subPackages = [ "./cmd/compliance-hub" ];
-            vendorHash = "sha256-ioJ7NjplBgyZatuN1zmmghh87qwmNIq+iZFUMDzG8+c=";
+            vendorHash = "sha256-VxBPnjKyaZVrPJCfD4c3q2FZNL5MpuV6vp/VusdyQZ4=";
             ldflags = [
               "-s"
               "-w"
