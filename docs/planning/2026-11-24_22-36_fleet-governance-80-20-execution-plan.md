@@ -3,7 +3,7 @@
 **Superseded — [rev 2](2026-11-24_23-15_fleet-governance-80-20-execution-plan-rev2.md).** Verified against code on 2026-11-24 before execution: T17, T23, T24 and T25 were already done, T12 cannot work, and the premises of T01, T02, T07 and T10 were corrected. The errata table in rev 2 cites the evidence per item. The body below is the unmodified 22:36 snapshot apart from the inline verdicts.
 
 **Date:** 2026-11-24 22:36 CET · **Author:** Crush (glm-5.3-flash), pareto-planning skill · **Directive:** owner's 80/20 order (1% → 51%, 4% → 64%, 20% → 80%, rest → 100%); .md + mermaid per the standing owner instruction (precedent: 2026-11-19 plan).
-**Inputs read:** `TODO_LIST.md` (24 rows), `docs/status/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md` §f (40 items), `docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md` (g1–g3), the 2026-11-19 pareto plan (conventions), live code + dashboard DOM/CSS verified this session.
+**Inputs read:** `TODO_LIST.md` (24 rows), `docs/status/archived/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md` §f (40 items), `docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md` (g1–g3), the 2026-11-19 pareto plan (conventions), live code + dashboard DOM/CSS verified this session.
 **Customer definition (for value sorting):** Lars the single fleet operator first — a governance loop that RUNS always, is SEEN always, and shows TRUSTWORTHY data at a glance. Embedders second, fleet-wide policy convergence third.
 **Sizing:** Level-1 tasks 30–100 min (27 tasks, ALL backlog items covered); Level-2 subtasks ≤12 min each. Level-1 min = sum of its subtasks.
 

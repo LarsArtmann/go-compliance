@@ -85,7 +85,7 @@
 
 ~~8. Benchmark re-record decision (107µs vs 127µs baseline; owner call)~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)"**
 
-~~9. Forgejo release mirroring policy~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
+~~9. Forgejo release mirroring policy~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
 
 ~~10. AGENTS.md line for "css tool pin moves WITH flake.lock bumps" (drift-check or documented ritual)~~ done — superseded by structure: ci.yml:232 reads the tailwind tool rev from flake.lock at run time (0cf9562, 2026-11-28), so the pin cannot drift from the lock; the ritual is documented anyway (AGENTS.md:29, docs/notes/release-runbook.md:73-77). Verified 2026-11-28
 
@@ -159,9 +159,9 @@
 
 ~~21. Crush hook proposal: block `$?` reads after pipelines in this repo's rc (or a lint for the agents' shell snippets)~~ **→ routed to docs/status/owner-decisions-digest.md row "Crush hook proposal (owner mandate needed)"**
 
-~~22. `--all-systems` flake check or an aarch64 runner eventually (current check omits darwin/arm64)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f15 carries the same item
+~~22. `--all-systems` flake check or an aarch64 runner eventually (current check omits darwin/arm64)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f15 carries the same item
 
-~~23. Forgejo release mirroring policy decision~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
+~~23. Forgejo release mirroring policy decision~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
 
 ~~24. cmdguard upstream: AssertDescribeContract adoption at next tag; Nd-duration + published-replaces drafts (OG.5 mandate)~~ **→ routed to TODO_LIST Low Impact row "cmdguard follow-ups: cmdguard-lint CI gate DONE 2026-11-19" (AssertDescribeContract at the next tag; both drafts verified in docs/drafts/ on 2026-11-28; filing waits on the OG.5 mandate)**
 
@@ -173,7 +173,7 @@
 
 ~~28. `library-classes.txt` @source inventory: confirm the scanner skips the module cache's `datastar` JS (belt-and-braces after the pin)~~ done — verified 2026-11-28 by reading the scanner: scripts/gen-library-classes.sh:55 concatenates only *.templ and *.go files (never *.js) from the go-list-resolved module dirs, so the module cache's datastar JS structurally cannot enter hub/internal/dashboard/library-classes.txt
 
-~~29. Consider caching the tailwind store path in CI (`nix build .#tailwindcss` warm) — css job took 26-35s each run~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f34 carries the same item
+~~29. Consider caching the tailwind store path in CI (`nix build .#tailwindcss` warm) — css job took 26-35s each run~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f34 carries the same item
 
 ~~30. Retire `/tmp/test-core` scratch dirs (consumer-verify leftovers)~~ done — resolved 2026-11-24: /tmp/test-core does not exist anymore (tmp cleanup retired the consumer-verify leftovers; nothing to delete)
 
@@ -201,11 +201,11 @@
 ~~40. README installation section (structure-linter's cheap half)~~ **→ routed to docs/status/owner-decisions-digest.md row "structure-linter layout items (`assets/`, root `internal/`, README install section)" ("README install section is the cheap half")**
 
 **Stretch/architecture:**
-~~41. Consider `git-cliff`-style CHANGELOG automation from commit history (the daemon's commit messages are the only signal today)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f30 carries the same item
+~~41. Consider `git-cliff`-style CHANGELOG automation from commit history (the daemon's commit messages are the only signal today)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f30 carries the same item
 
-~~42. Consider a `compliance-hub version` subcommand stamping the ldflags version (release verification would stop needing proxy round-trips)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f20 carries the same item
+~~42. Consider a `compliance-hub version` subcommand stamping the ldflags version (release verification would stop needing proxy round-trips)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f20 carries the same item
 
-~~43. Nightly `nix flake update` bot with auto-regen of css artifacts (keeps the pin honest)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f32 carries the same item
+~~43. Nightly `nix flake update` bot with auto-regen of css artifacts (keeps the pin honest)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f32 carries the same item
 
 ~~44. Add the hub module to the release shape QUESTION: hub/vX.Y.Z tags were deliberately never cut (binary-via-nix posture) — document that decision in STACK.md so future sessions don't re-litigate~~ done — in the release runbook rather than STACK.md: docs/notes/release-runbook.md:12-18 records the never-tagged hub posture and the do-not-re-litigate rule; note the runbook's own pointer "STACK.md records the decision" is dangling — STACK.md carries no such entry (checked 2026-11-28)
 
@@ -215,7 +215,7 @@
 
 ~~47. Wire the exit-code probe + BD003 + stack-drift into a single local `just`-style script (flake.nix app) so the battery is one command~~ **→ routed to TODO_LIST Low Impact row "One-command local battery script (exit-code probe + BD003 + stack-drift) as a flake.nix app"**
 
-~~48. Cross-repo: go-health-dashboard citation (`handlers.go:280`) lives in a SIBLING repo — its own citation drift is invisible to this gate; propose the fleet citation checker~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f33 carries the same item
+~~48. Cross-repo: go-health-dashboard citation (`handlers.go:280`) lives in a SIBLING repo — its own citation drift is invisible to this gate; propose the fleet citation checker~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f33 carries the same item
 
 ~~49. Consider making the citation gate cover docs/status + docs/guides too (currently only docs/review/libs)~~ **→ routed to TODO_LIST Low Impact row "Extend scripts/check-citations.sh scope to docs/status and docs/guides"**
 

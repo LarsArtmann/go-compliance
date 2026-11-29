@@ -7,7 +7,7 @@
 
 ## Context
 
-Born this session (see `docs/status/2026-11-17_19-57_go-compliance-stack-selection-scaffold.md`):
+Born this session (see `docs/status/archived/2026-11-17_19-57_go-compliance-stack-selection-scaffold.md`):
 BuildFlow's `compliance` command was evaluated for extraction (verdict: the
 generic core ports, the BuildFlow-schema SQL stays), the owner set the product
 vision — **superbly easy integration into basically ALL projects + WebUI with

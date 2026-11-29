@@ -399,7 +399,7 @@ verdicts held. T08 did not (see above). The library's claim that a single
 
 ~~35. Move both user units and the library-policy pin into SystemNix (Medium, M, Infrastructure).~~ → routed to TODO_LIST Blocked (owner decisions) SystemNix row
 
-~~36. Annotate the 2026-11-24 UI-audit report: "zero `@theme` overrides" and the stat-card verdict are history now (Low, S, Documentation).~~ done — docs/status/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md carries the strikes (verified 2026-11-28: its numbered items are struck done)
+~~36. Annotate the 2026-11-24 UI-audit report: "zero `@theme` overrides" and the stat-card verdict are history now (Low, S, Documentation).~~ done — docs/status/archived/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md carries the strikes (verified 2026-11-28: its numbered items are struck done)
 
 ~~37. Add a spec that `compliance-hub describe` still lists every serve flag after the discovery flag lands (Low, S, Quality).~~ NOT-DO/DUPLICATE — the serve flag contract is pinned by a struct-tag spec on ServeFlags.DiscoverPaths in refresher_discovery_internal_test.go
 

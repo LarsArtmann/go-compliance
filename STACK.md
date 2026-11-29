@@ -187,3 +187,7 @@ decision.
   resolves `hub/internal/cli` → `cmdguard/v5` → `samber/do/v2`, and
   `hub/go.mod` marks the module `// indirect`: the hub requires it through
   cmdguard, never directly, and wires manually by the recorded DI posture.
+- 2026-11-29 — Hub module stays untagged (run from the checkout): the `hub/`
+  module is never tagged or go-get-able; it ships as the nix-built systemd
+  user unit (`scripts/deploy-hub.sh`, README Install). Only the core module
+  is released (`v0.2.0`). Answers status-report question 21-34 §f22.

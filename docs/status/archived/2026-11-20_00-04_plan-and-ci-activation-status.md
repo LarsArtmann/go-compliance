@@ -56,7 +56,7 @@ a side effect of the push).
 
 ## b) PARTIALLY DONE
 
-~~1. **Plan execution: T1 of 13.** The push-and-watch package ran to green as a side effect of the commit directive; T2 (CHANGELOG cut), T3 (bench), T4–T7, T8–T10, T11 are untouched — deliberately, this session's mandate was plan + commit + push, not full execution.~~ **Superseded — the owner's same-day blanket order executed T2–T11 end-to-end on 2026-11-20 (docs/status/2026-11-20_11-30_execution-t2-t11-status.md).**
+~~1. **Plan execution: T1 of 13.** The push-and-watch package ran to green as a side effect of the commit directive; T2 (CHANGELOG cut), T3 (bench), T4–T7, T8–T10, T11 are untouched — deliberately, this session's mandate was plan + commit + push, not full execution.~~ **Superseded — the owner's same-day blanket order executed T2–T11 end-to-end on 2026-11-20 (docs/status/archived/2026-11-20_11-30_execution-t2-t11-status.md).**
 
 ~~2. **The css cold-cache mechanism**: empirically fixed (warm all five zips → green) but NOT root-caused — why `go list -m` printed NOTHING (no stderr) instead of a loud fetch error on the runner is unexplained; the CI comment claims the warm step "makes fetch problems loud", which is untested for the failure mode it claims to catch.~~ done — standing fact, re-verified 2026-11-28: the warm step still enumerates all five module zips (ci.yml:220) and the comment still records the silent empty .Dir (ci.yml:214-219); no later report root-caused the silence — but the loud-fetch-problems claim is now TESTED (§f item 10)
 

@@ -119,7 +119,8 @@ Format: task — Impact / Effort / Category.
 
 ~~8. Verify vendoring claim with a build: confirm `adapter_test.go` absent from the FOD vendor set / vendorHash unchanged (`nix build .#compliance-hub`). — Low / M / Quality~~ done — proven by builds: vendorHash survived the adapter_test.go-only commit `c6b8f41` (CHANGELOG Unreleased: "vendorHash re-bootstrapped, `nix flake check` all-green" at the 2026-11-20 replace drop) and the hub nix-builds repeatedly from the committed tree (live unit store path compliance-hub-b8b1dcf, 2026-11-28 04:40 per the 04-44 report); buildGoModule vendors dependencies only, so a root-module test file cannot enter the vendor set
 
-9. Record the flake-replay recipe in AGENTS.md (how to replay: `-shuffle=<seed>` + Ginkgo seed + load). — Medium / S / Documentation
+~~9. Record the flake-replay recipe in AGENTS.md (how to replay: `-shuffle=<seed>` + Ginkgo seed + load). — Medium / S / Documentation~~ **→ routed to TODO_LIST Low Impact row "Record the flake-replay recipe in AGENTS.md Testing Conventions"**
+
 10. Decide and record a Ginkgo `FlakeAttempts` policy (recommend: banned — masks real flakes). — Medium / S / Quality
 11. Owner decision on the deterministic clock seam for `FileSource` (Q2); if adopted: `now func() time.Time` field + internal deterministic spec. — Medium / M / Feature
 
@@ -131,11 +132,15 @@ Format: task — Impact / Effort / Category.
 
 ~~16. Execute the libs-audit TODO_LIST rows (4 High/Med + 7 Low, routed 2026-11-19). — High / M–L / Feature~~ done — executed/re-homed: the routed libs-audit rows were executed or re-homed — cmdguard usage gate green in CI (ci.yml:166-181, job cmdguard-lint), the adopt/suppress owner rows live in docs/status/owner-decisions-digest.md (samber/lo, go-humanize), the 11 flip triggers live in ROADMAP "Conditions watched". Verified 2026-11-28
 
-17. Finish the templ-components recovery follow-ups (audit verdict: "recovering"). — Medium / M / Quality **→ routed to TODO_LIST Medium Impact row "Adopt the templ-components signal chip once it is tagged" (the audit verdict is still "recovering": FilterChips and the empty-state ladder wait on a tagged release)**
-18. Widen cmdguard usage per its UNDERUSED verdict (`docs/review/libs/`). — Medium / L / Feature **→ routed to TODO_LIST Low Impact row "cmdguard follow-ups: cmdguard-lint CI gate DONE 2026-11-19" (AssertDescribeContract adoption at the next tag, upstream drafts, OG.5 mandate; the CI cmdguard usage gate job runs green at lint/v0.3.0, ci.yml:166-181 — verified 2026-11-28)**
+~~17. Finish the templ-components recovery follow-ups (audit verdict: "recovering"). — Medium / M / Quality~~ **→ routed to TODO_LIST Medium Impact row "Adopt the templ-components signal chip once it is tagged" (the audit verdict is still "recovering": FilterChips and the empty-state ladder wait on a tagged release)**
+
+~~18. Widen cmdguard usage per its UNDERUSED verdict (`docs/review/libs/`). — Medium / L / Feature~~ **→ routed to TODO_LIST Low Impact row "cmdguard follow-ups: cmdguard-lint CI gate DONE 2026-11-19" (AssertDescribeContract adoption at the next tag, upstream drafts, OG.5 mandate; the CI cmdguard usage gate job runs green at lint/v0.3.0, ci.yml:166-181 — verified 2026-11-28)**
+
 19. Widen go-datastar usage per its UNDERUSED verdict. — Medium / L / Feature
-20. Widen go-output usage per its UNDERUSED verdict. — Medium / L / Feature **→ routed to ROADMAP "Fleet adoption waves" section (go-output `--format` on cmdguard-based CLIs; promote when a second consumer confirms)**
-21. Widen go-daemon usage per its UNDERUSED verdict. — Medium / L / Feature **→ routed to ROADMAP "Fleet adoption waves" section (go-daemon `Server.Start` adoption; the socket-steal hazard and flip trigger live in docs/review/libs/go-daemon.md:16)**
+
+~~20. Widen go-output usage per its UNDERUSED verdict. — Medium / L / Feature~~ **→ routed to ROADMAP "Fleet adoption waves" section (go-output `--format` on cmdguard-based CLIs; promote when a second consumer confirms)**
+
+~~21. Widen go-daemon usage per its UNDERUSED verdict. — Medium / L / Feature~~ **→ routed to ROADMAP "Fleet adoption waves" section (go-daemon `Server.Start` adoption; the socket-steal hazard and flip trigger live in docs/review/libs/go-daemon.md:16)**
 
 ~~22. Tag-watch: check go-daemon for a new tag since 2026-11-19; append executed-addendum to its report on next touch. — Low / S / Cleanup~~ done — checked 2026-11-28: go-daemon now HAS a newer tag — `git describe` in ~/projects/go-daemon → `v0.5.0-15-g27399f0` — while the pin is unchanged (hub/go.mod:7, pseudo-version e8e1a1fff502); the executed-addendum stays owed on the report's next touch (flip trigger docs/review/libs/go-daemon.md:16)
 
@@ -178,8 +183,10 @@ Format: task — Impact / Effort / Category.
 ~~42. Confirm the auto-commit daemon merged the two concurrent AGENTS.md edits cleanly after the slimming session finishes. — Low / S / Cleanup~~ done — merged cleanly: AGENTS.md at HEAD is coherent (218 lines) with the wall-clock bullet intact at :170-175 and nine `docs/notes/*.md` pointer targets; the daemon's 2026-11-20 AGENTS.md commits (c3a6857, 3473337) show both concurrent edits landing. Verified 2026-11-28
 
 43. Record the owner decision from Q2 in AGENTS.md once answered. — Low / S / Documentation
-44. Verify the 2026-11-20 morning status reports (11-29 / 11-30 / 12-06) were harvested into `TODO_LIST.md` (docs-health ritual continuity). — Medium / S / Documentation
-45. Normalize older `docs/status/` filenames lacking the date prefix (e.g. `owner-decisions-digest.md`) during the next docs-health pass. — Low / S / Cleanup
+
+~~44. Verify the 2026-11-20 morning status reports (11-29 / 11-30 / 12-06) were harvested into `TODO_LIST.md` (docs-health ritual continuity). — Medium / S / Documentation~~ done — all three are archived: `ls docs/status/archived/` shows `2026-11-20_11-29_execution-t2-t11-brutal-self-review.md`, `2026-11-20_11-30_execution-t2-t11-status.md` and `2026-11-20_12-06_v020-release-run-status.md`, and the archive gate only moves reports carrying zero open items, so their harvest is complete. Verified 2026-11-29
+
+~~45. Normalize older `docs/status/` filenames lacking the date prefix (e.g. `owner-decisions-digest.md`) during the next docs-health pass. — Low / S / Cleanup~~ NOT-DO — there is nothing to normalize: every session report in `docs/status/` carries the date prefix (`ls docs/status/`, 2026-11-29), and the one undated file, `owner-decisions-digest.md`, is a living queue by its own header ("Living queues that already own rows are referenced, not duplicated") — undated by the same convention as `TODO_LIST.md` and `ROADMAP.md`; renaming it would break its citations in 15 files across docs/, TODO_LIST.md and ROADMAP.md
 
 ~~46. Annotate THIS report via docs-health ANNOTATE as its items resolve. — Low / S / Documentation~~ done — in progress right now: this annotation pass (2026-11-28) is exactly that docs-health ANNOTATE ritual — every section of this file is being resolved inline with verified evidence
 

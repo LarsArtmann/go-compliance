@@ -30,7 +30,7 @@ only on a demand signal:
 
 ## Deduplication and tooling ideas (2026-11-18 art-dupl audit)
 
-Raw ideas harvested from `docs/status/2026-11-18_17-49_art-dupl-dedup-audit-status.md` §f —
+Raw ideas harvested from `docs/status/archived/2026-11-18_17-49_art-dupl-dedup-audit-status.md` §f —
 each with an explicit keep-raw/groom verdict and demand-signal trigger
 (2026-11-18 grooming pass):
 
@@ -122,3 +122,22 @@ HEAD-request test for `/app.css` (the handler leans on net/http's
 implicit HEAD body suppression today); a fleet-table sort control in the
 hub dashboard (demand-gated: the CLI `table --sort-by` triage view may be
 the only consumer).
+
+## Hub deployment and release shape (recorded 2026-11-29)
+
+- **Hub deployment demand signal** — the hub left ad-hoc serving on
+  2026-11-28: it runs as the user unit `compliance-hub` on the LAN address
+  (`scripts/deploy-hub.sh`). Revisit the deployment story (SystemNix-managed
+  unit, non-LAN exposure) only when a second operator or device shows up.
+- **Release shape** — the core module is tagged and proxied (`v0.2.0`); the
+  hub module stays untagged and run from the checkout (STACK.md decision log
+  2026-11-29). A hub binary release needs a real external consumer first.
+
+## Release automation raw ideas (2026-11-24 self-review)
+
+Demand-gated, keep-raw: git-cliff-style CHANGELOG automation from commit
+history (the daemon's auto-commits make conventional-commit parsing weak);
+a GoReleaser evaluation for the compliance-hub binary (the GitHub Release
+ships no artifacts today); a nightly flake-update bot with automatic CSS
+regen (keeps the templ-components pin honest); caching the tailwind store
+path in CI (the css job spends 26 to 35 seconds per run fetching it).

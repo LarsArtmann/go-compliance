@@ -35,11 +35,11 @@ fonts), the pin is v1.27.2, the four stat cards are gone (a headline
 sentence, a state bar, and count chips replaced them), and the
 signal-mode chip is being contributed to templ-components. Evidence:
 `hub/internal/dashboard/app.css`, `CHANGELOG.md` Unreleased,
-`docs/status/2026-11-26_17-47_fleet-governance-rev2-execution-status.md`.
+`docs/status/archived/2026-11-26_17-47_fleet-governance-rev2-execution-status.md`.
 
 ## b) Partially done
 
-~~1. **g2 hub deployment.** Ad-hoc LAN serve works (running since ~22:00 as a session-bound background instance); systemd unit, dedicated user, durable bind, and the `/var/lib/overview` ownership decision are NOT done — owner question (see §g).~~ **Superseded — superseded by docs/status/2026-11-26_17-47_fleet-governance-rev2-execution-status.md §f10 — the hub runs as the hardened user unit `deploy/compliance-hub.user.service`; Verified 2026-11-28: `systemctl --user is-active compliance-hub` → active; the SystemNix move stays a TODO_LIST Blocked row.**
+~~1. **g2 hub deployment.** Ad-hoc LAN serve works (running since ~22:00 as a session-bound background instance); systemd unit, dedicated user, durable bind, and the `/var/lib/overview` ownership decision are NOT done — owner question (see §g).~~ **Superseded — superseded by docs/status/archived/2026-11-26_17-47_fleet-governance-rev2-execution-status.md §f10 — the hub runs as the hardened user unit `deploy/compliance-hub.user.service`; Verified 2026-11-28: `systemctl --user is-active compliance-hub` → active; the SystemNix move stays a TODO_LIST Blocked row.**
 
 ~~2. **Corpus hygiene.** This report + TODO_LIST harvest (rows below) written; `docs-gates run .` re-verified green afterwards (result recorded in the final chat message).~~ done — harvest landed and was re-purged at `77c2c45` (2026-11-27; the 17-47 §f6 marker: docs-gates run . all green); on 2026-11-28 audit-all is red again on 30 open items in ten reports 2026-11-18..25 (TODO_LIST High row) — the 2026-11-28 annotate sweeps clear them
 
@@ -47,7 +47,7 @@ signal-mode chip is being contributed to templ-components. Evidence:
 
 ~~4. **Memory updates.** AGENTS.md gotchas recorded for both repos (stale system-profile binary, sudo/GOPRIVATE, evidence path; LAN recipe + templ-components verdict) — done this session.~~ done — Verified 2026-11-28: library-policy `AGENTS.md:215` "Fleet run gotchas (re-verified 2026-11-26)" (stale system-profile binary, NEVER sudo go run/GOPRIVATE, /var/lib/overview 0700); go-compliance `AGENTS.md:131` (LAN unicast bind), :36 (deploy-hub.sh unit), :92 (templ-components regen)
 
-~~5. **Dashboard ownership handover.** Takeover instructions delivered (`pkill -f compliance-hub`, then the same nix run with `--addr`), but the running instance is still mine until the owner takes over or g2 lands.~~ **Superseded — superseded by the unit deployment (docs/status/2026-11-26_17-47_fleet-governance-rev2-execution-status.md §f10); Verified 2026-11-28: `systemctl --user is-active compliance-hub` → active — takeover is a systemctl --user restart.**
+~~5. **Dashboard ownership handover.** Takeover instructions delivered (`pkill -f compliance-hub`, then the same nix run with `--addr`), but the running instance is still mine until the owner takes over or g2 lands.~~ **Superseded — superseded by the unit deployment (docs/status/archived/2026-11-26_17-47_fleet-governance-rev2-execution-status.md §f10); Verified 2026-11-28: `systemctl --user is-active compliance-hub` → active — takeover is a systemctl --user restart.**
 
 ## c) Not started
 
@@ -64,7 +64,7 @@ evidence timer; library-policy M15/CVE-literal/severity-fork policy items
 
 ~~2. **UI attribution without provenance.** I asserted "hand-rolled table / badges / theme toggle" from DOM shape before checking source; partially wrong, corrected only when the owner's templ-components question forced the audit. DOM shape does not prove provenance.~~ done — standing historical account; corrected same-session in §a7 and re-confirmed 2026-11-28 (`rows.templ:77-86` library badge mapping)
 
-~~3. **Session-bound server as "the" LAN dashboard.** The live instance dies with my session and holds port 8477 (takeover needs pkill) — durable ownership should have been transferred immediately, not offered.~~ **Superseded — superseded by docs/status/2026-11-26_17-47_fleet-governance-rev2-execution-status.md §f10 — the hub runs under `deploy/compliance-hub.user.service` (watchdog, LAN unicast bind); Verified 2026-11-28: `systemctl --user is-active compliance-hub` → active.**
+~~3. **Session-bound server as "the" LAN dashboard.** The live instance dies with my session and holds port 8477 (takeover needs pkill) — durable ownership should have been transferred immediately, not offered.~~ **Superseded — superseded by docs/status/archived/2026-11-26_17-47_fleet-governance-rev2-execution-status.md §f10 — the hub runs under `deploy/compliance-hub.user.service` (watchdog, LAN unicast bind); Verified 2026-11-28: `systemctl --user is-active compliance-hub` → active.**
 
 ~~4. **Stale-binary footgun left armed.** Diagnosed the outdated `/run/current-system/sw/bin/library-policy` but did not fix the underlying SystemNix staleness (needs an owner sudo rebuild).~~ done — no longer true: Verified 2026-11-28 `/run/current-system/sw/bin/library-policy fleet --help` lists fleet with `--evidence-file`, `--discovery-file` and the `$GO_COMPLIANCE_EVIDENCE_FILE` default — the system-profile build is current; no owner rebuild owed
 

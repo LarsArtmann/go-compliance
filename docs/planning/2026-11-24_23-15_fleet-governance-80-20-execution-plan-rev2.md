@@ -3,8 +3,8 @@
 **Created:** 2026-11-24 23:15 CET · Crush (glm-5.4) · supersedes
 [rev 1](2026-11-24_22-36_fleet-governance-80-20-execution-plan.md) after a
 code-level review of every rev-1 claim · backlog basis: `TODO_LIST.md`,
-`docs/status/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md`,
-`docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md`.
+`docs/status/archived/2026-11-24_22-27_fleet-lan-serve-and-dashboard-ui-audit.md`,
+`docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md`.
 Format: `.md` + mermaid per the standing owner instruction recorded in rev 1.
 
 ## What changed against rev 1, and why

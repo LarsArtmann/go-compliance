@@ -1,7 +1,7 @@
 # Post-Audit Pareto Execution Plan
 
 **Date:** 2026-11-19 07:55 CET · **Input:** `TODO_LIST.md` (25 open rows, verified
-2026-11-19) + `docs/status/2026-11-19_07-41_library-utilization-fleet-audit-status.md`
+2026-11-19) + `docs/status/archived/2026-11-19_07-41_library-utilization-fleet-audit-status.md`
 §f items 12–37 (not yet routed) + `ROADMAP.md` raw ideas.
 **Method:** pareto-planning skill; medium granularity 30–100 min packages (≤27),
 fine granularity ≤12 min tasks (ALL todos included). Sorted by
@@ -12,7 +12,7 @@ amortizes fleet plumbing.
 **Errata (Step-0 verification):** TODO_LIST was groomed by the 2026-11-19 00-53
 re-review and the 11-18 docs-health harvest; rows cite evidence and the list header
 claims verified status. The M27/M18 items of the 11-17 plan are closed per
-`docs/status/2026-11-18_15-00_final-pass-plan-complete.md`. No stale rows found on
+`docs/status/archived/2026-11-18_15-00_final-pass-plan-complete.md`. No stale rows found on
 read-through. One supersession: the Blocked row "Push master to remotes" is executed
 by this session's explicit push directive (the block was "never push unless asked" —
 we were asked).

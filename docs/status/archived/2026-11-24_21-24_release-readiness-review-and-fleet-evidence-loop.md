@@ -73,7 +73,7 @@ tree at probe time).
 | ~~8~~ done — the notes file is on disk (`docs/notes/v0.1.0-release-notes.md`) and the repo carries the v0.1.0 tag (Verified 2026-11-28)                                                                                       | ~~Retro v0.1.0 GitHub release~~               | ~~created from `docs/notes/v0.1.0-release-notes.md`, `--prerelease --latest=false`; releases page no longer a hole~~                                                                                                                                         |
 | ~~9~~ done — the 75 exit contract is pinned in the hub suite: `hub/cmd/compliance-hub/main_test.go:50` expects the IO-family 75 (Verified 2026-11-28)                                                                         | ~~Exit-code contract re-proven~~              | ~~`report --db /nonexistent/x.db` → rc=75 on the current binary~~                                                                                                                                                                                            |
 | ~~10~~ done — the proxy serves v0.2.0 (tag pushed) and every consumer requires it: `hub/go.mod:12`, library-policy go.mod:15, md-go-validator go.mod:8, BuildFlow go.mod:40 (Verified 2026-11-28)                             | ~~Consumer resolve verified~~                 | ~~clean-dir `go get @v0.2.0` rc=0 (proxy checksums, no GONOSUMDB); TODO_LIST High row DONE~~                                                                                                                                                                 |
-| ~~11~~ done — session record, re-stated in the successor report (`docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md`) (Verified 2026-11-28)                                                                        | ~~Full battery green~~                        | ~~buildflow rc=0; flake check rc=0; core + hub `-race` rc=0~~                                                                                                                                                                                                |
+| ~~11~~ done — session record, re-stated in the successor report (`docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md`) (Verified 2026-11-28)                                                               | ~~Full battery green~~                        | ~~buildflow rc=0; flake check rc=0; core + hub `-race` rc=0~~                                                                                                                                                                                                |
 | ~~12~~ done — the loop still runs: the fleet timer wrote the evidence file again today (2026-11-28) and the hub decodes it (Verified 2026-11-28)                                                                              | ~~Q1 fleet evidence loop~~                    | ~~library-policy `fleet --record` → 204 repos → `~/.local/state/overview/compliance.json` → hub `report --source file` rc=0; 47 compliant / 157 failing~~                                                                                                    |
 
 ## b) PARTIALLY DONE
@@ -91,9 +91,9 @@ tree at probe time).
 
 3. Benchmark re-record decision (owner g2). **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)"**
 
-~~4. Forgejo release mirroring policy.~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same decision and no TODO_LIST row exists for it yet, so the decision stays owner-gated
+~~4. Forgejo release mirroring policy.~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same decision and no TODO_LIST row exists for it yet, so the decision stays owner-gated
 
-~~5. Hub `--db` deployment decision — `fleet --record` now populates the document a deployed hub would serve live (the "blocked until wanted" follow-up).~~ superseded by docs/status/2026-11-26_17-47_fleet-governance-rev2-execution-status.md — the deployment landed as the user unit serving the recorded evidence (Verified 2026-11-28: systemctl --user is-active compliance-hub → active)
+~~5. Hub `--db` deployment decision — `fleet --record` now populates the document a deployed hub would serve live (the "blocked until wanted" follow-up).~~ superseded by docs/status/archived/2026-11-26_17-47_fleet-governance-rev2-execution-status.md — the deployment landed as the user unit serving the recorded evidence (Verified 2026-11-28: systemctl --user is-active compliance-hub → active)
 
 ## d) TOTALLY FUCKED UP
 
@@ -125,9 +125,9 @@ should be batched into one §g ask per session instead of accumulating.~~ done �
 
 ~~1. Push master (1+ commits pending) and watch CI 14/14 — the readiness claim goes owner-visible only then~~ done — the push landed and CI was watched: 13/14 at the then-tip on 2026-11-28, the red job being audit-all over the 2026-11-18..25 reports, cleared by the same-day annotate sweeps (the daemon keeps committing locally ahead of the next push); the owner-visible 14/14 is the TODO_LIST High Impact row tracking master CI green
 
-~~2. Re-run `scripts/pre-release-check.sh <next-version>` after the daemon lands the CHANGELOG entry — expect pre-flight green~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f2 carries the same re-run with the newer trigger (after the push); no re-run is recorded yet
+~~2. Re-run `scripts/pre-release-check.sh <next-version>` after the daemon lands the CHANGELOG entry — expect pre-flight green~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f2 carries the same re-run with the newer trigger (after the push); no re-run is recorded yet
 
-~~3. Bump library-policy's go-compliance pin v0.1.0 → v0.2.0 (flake input + go.mod + vendorHash; additive contract)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f6 carries the full sweep including flake input + vendorHash; the go.mod half landed (library-policy go.mod:15 requires v0.2.0) while the sibling flake input still pins v0.1.0 (its flake.nix:95) (Verified 2026-11-28)
+~~3. Bump library-policy's go-compliance pin v0.1.0 → v0.2.0 (flake input + go.mod + vendorHash; additive contract)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f6 carries the full sweep including flake input + vendorHash; the go.mod half landed (library-policy go.mod:15 requires v0.2.0) while the sibling flake input still pins v0.1.0 (its flake.nix:95) (Verified 2026-11-28)
 
 ~~4. Propagate core v0.2.0 to md-go-validator + BuildFlow (go-ecosystem-upgrade sweep)~~ done — md-go-validator go.mod:8 and BuildFlow go.mod:40 require v0.2.0 (Verified 2026-11-28)
 
@@ -152,9 +152,9 @@ verified.
 
 ~~11. Annotate this report's §c items as they close (cadence discipline)~~ done — this 2026-11-28 pass strikes every §c item inline, routing the still-open ones to their TODO_LIST rows
 
-~~12. STACK.md decision-log entry for the release-shape clarifications (hub stays untagged — now visible in README Install too)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f22 carries the same entry; the STACK.md decision log still has no untagged row (Verified 2026-11-28)
+~~12. STACK.md decision-log entry for the release-shape clarifications (hub stays untagged — now visible in README Install too)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f22 carries the same entry; the STACK.md decision log still has no untagged row (Verified 2026-11-28)
 
-~~13. Consider recording the fleet-evidence schema version in the runbook (v1 frozen contract; producer `buildflow_version` currently reports `dev` for library-policy-built binaries)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f24 carries the same runbook note; the runbook still carries no schema note (Verified 2026-11-28)
+~~13. Consider recording the fleet-evidence schema version in the runbook (v1 frozen contract; producer `buildflow_version` currently reports `dev` for library-policy-built binaries)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f24 carries the same runbook note; the runbook still carries no schema note (Verified 2026-11-28)
 
 ## g) Questions I can NOT figure out myself
 

@@ -80,3 +80,14 @@ step, distilled from the v0.2.0 run (2026-11-20) and the v0.1.0 tag-only gap.
 - **v0.1.0 ships tag-only** (zero notes, no GitHub release page until the
   2026-11-24 retro-release); v0.2.0's GitHub page is a `--prerelease`.
   The releases page is part of the release, not an afterthought.
+
+## Evidence schema and producer version
+
+The evidence file is the frozen v1 wire contract (`schema_version: 1`,
+byte-faithful to BuildFlow output; severities for external reporters ride
+v2, see `docs/decisions/v2-wire-design.md`). The hub accepts nothing else,
+so a producer bump never changes the file shape. `buildflow_version` in a
+row names the producer build: the deployed producer stamps its commit hash
+(all 209 rows carried `68974c30` on 2026-11-29), a `dev` stamp means an
+unstamped, locally built binary wrote the row. Check it after a producer
+redeploy; a `dev` row is a hand-written or dev-binary row.

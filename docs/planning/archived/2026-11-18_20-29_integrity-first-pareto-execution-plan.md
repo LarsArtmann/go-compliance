@@ -1,7 +1,7 @@
 # Integrity-First Pareto Execution Plan — go-compliance
 
 **Date:** 2026-11-18 20:29 · **Author:** session planner (pareto-planning skill)
-**Inputs read:** `TODO_LIST.md` (19 open rows, 4 blocked), `ROADMAP.md`, `docs/status/2026-11-18_20-02_samber-do-health-review-status.md`, `docs/architecture-understanding/2026-11-18_19-39_samber-do-health-architecture.md`, prior plan `docs/planning/2026-11-17_20-01_go-compliance-pareto-execution-plan.md` (seed of the living backlog), git state clean at 19c1c04.
+**Inputs read:** `TODO_LIST.md` (19 open rows, 4 blocked), `ROADMAP.md`, `docs/status/archived/2026-11-18_20-02_samber-do-health-review-status.md`, `docs/architecture-understanding/2026-11-18_19-39_samber-do-health-architecture.md`, prior plan `docs/planning/2026-11-17_20-01_go-compliance-pareto-execution-plan.md` (seed of the living backlog), git state clean at 19c1c04.
 **Customer definition (for value sorting):** the fleet operator (Lars, ~280 repos, one hub process) first; embedders/core consumers second; federation consumers third. Value = the hub _never silently lies_ (health truthfulness), then correctness, then maintainability gates, then release plumbing.
 
 **Errata (Step-0 verification of the backlog):** all 19 open rows re-checked against CHANGELOG/code — none already shipped. Two corrections: (1) "github mirror 37+ commits behind" is stale — count has grown with daemon commits; (2) ROADMAP's acceptance-policy decision is not a separate task — it folds into WP-10. The 20-02 status questions g1–g3 are _decision gates_, planned as WP-01, not work packages themselves.

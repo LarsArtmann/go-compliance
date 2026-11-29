@@ -64,8 +64,8 @@
 | ~~3~~ done — `## [0.2.0] - 2026-11-20` is CHANGELOG.md:83 today, with the three in-window rows added                                                                | ~~CHANGELOG `[0.2.0] - 2026-11-20` cut, `[Unreleased]` reset with placeholders~~                  | ~~committed 69bc125~~                                                  |
 | ~~4~~ done — hub/go.mod requires v0.2.0 (the replace was then dropped entirely, §f14)                                                                               | ~~hub require → `go-compliance v0.2.0` via `go mod edit`~~                                        | ~~committed 69bc125; tidy zero-diff~~                                  |
 | ~~5~~ done — hash re-bootstrapped again at the replace-drop (1kgpZQVp…, CHANGELOG.md:36)                                                                            | ~~Hub vendorHash bootstrapped (both build passes + convergence)~~                                 | ~~`nix build` green; hash `t1Kx9BVB…` in flake.nix, committed~~        |
-| ~~6~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:12)                                                         | ~~`nix flake check` ALL PASSED (hub package + core-build + templ-gen + devShell)~~                | ~~command output this session~~                                        |
-| ~~7~~ done — re-proven rc=0 on 2026-11-24 (docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:13,96)                                                      | ~~Full test battery: core+hub build/vet/test `-race -count=1`~~                                   | ~~all ok, sequential~~                                                 |
+| ~~6~~ done — re-proven rc=0 on 2026-11-24 (docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md:12)                                                | ~~`nix flake check` ALL PASSED (hub package + core-build + templ-gen + devShell)~~                | ~~command output this session~~                                        |
+| ~~7~~ done — re-proven rc=0 on 2026-11-24 (docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md:13,96)                                             | ~~Full test battery: core+hub build/vet/test `-race -count=1`~~                                   | ~~all ok, sequential~~                                                 |
 | ~~8~~ done — golangci 0+0 stands; the canonical buildflow gate went green round 3 (docs/status/archived/2026-11-20_18-12_v020-release-completion-status.md:47)      | ~~Lint: golangci 0 issues both modules; templ fmt -fail; art-dupl no new clones; docs-gates 5/5~~ | ~~all run this session~~                                               |
 | ~~9~~ done — the job works on CI: brandid-lint green on runs 44776039902 + 44776935858 (docs/status/archived/2026-11-20_18-12_v020-release-completion-status.md:50) | ~~BD003 brandid gate pre-verified for the parallel session's new CI job~~                         | ~~`go run …brandid-lint@linter/v0.5.1 -rules BD003 .` exit 0~~         |
 | ~~10~~ done — landed in-repo as docs/notes/v0.2.0-release-notes.md, matching the live release body                                                                  | ~~GitHub release notes drafted~~                                                                  | ~~`/tmp/release-notes.md`~~                                            |
@@ -122,7 +122,7 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~2. `dprint fmt` pass over the subagent's edited reports (dprint gate currently 2 files unformatted)~~ done — `dprint check` exits 0 over the corpus (verified 2026-11-28); the two unformatted files were formatted on 2026-11-20
 
-~~3. Re-run citation gate + dprint + docs-gates together post-fix~~ done — the post-fix sweep ran green together: canonical buildflow rc=0, docs-gates 10/10 PASS, dprint rc=0 after fmt (2026-11-24), with evidence: docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:11-15, Verified 2026-11-28
+~~3. Re-run citation gate + dprint + docs-gates together post-fix~~ done — the post-fix sweep ran green together: canonical buildflow rc=0, docs-gates 10/10 PASS, dprint rc=0 after fmt (2026-11-24), with evidence: docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md:11-15, Verified 2026-11-28
 
 ~~4. CHANGELOG 0.2.0: add the 3 in-window items (brandid-lint gate, css-regen repair, citation re-adjudication)~~ done — `## [0.2.0]` carries all three: the branded-ID gate row, the compiled-CSS pipeline row and the citation-integrity repair row, with evidence: CHANGELOG.md:92,101,114 (inside `## [0.2.0]` at :83), Verified 2026-11-28
 
@@ -138,7 +138,7 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~10. pkg.go.dev fetch trigger + render check~~ done — pkg.go.dev renders the module at v0.2.0, published 2026-11-20 (README, examples, and godoc verified by fetch on 2026-11-28)
 
-~~11. Clean-dir `go get github.com/larsartmann/go-compliance@v0.2.0` (GONOSUMDB='*' then without)~~ done — clean-dir go get rc=0 without GONOSUMDB (proxy checksums; branded-id v0.7.1 + error-family v0.12.0; verified 2026-11-24), with evidence: CHANGELOG.md:35 + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:17-19, Verified 2026-11-28
+~~11. Clean-dir `go get github.com/larsartmann/go-compliance@v0.2.0` (GONOSUMDB='*' then without)~~ done — clean-dir go get rc=0 without GONOSUMDB (proxy checksums; branded-id v0.7.1 + error-family v0.12.0; verified 2026-11-24), with evidence: CHANGELOG.md:35 + docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md:17-19, Verified 2026-11-28
 
 ~~12. `gh release create v0.2.0` with notes — decide `--prerelease` (§g)~~ done — shipped as a pre-release with notes: gh release list shows v0.2.0, Pre-release, 2026-11-20T16:15:03Z; body sourced from docs/notes/v0.2.0-release-notes.md, with evidence: gh release list, Verified 2026-11-28
 
@@ -153,7 +153,7 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~17. Simplify flake `postPatchExtra` `_core_only` story (replace-drop makes the sed dead)~~ done — the `_core_only` postPatchExtra is retired; flake.nix injects only the go-daemon `_local_deps` replace now, with evidence: flake.nix:146-152 + rg "_core_only" flake.nix (only the "no _core_only copy needed" comment), Verified 2026-11-28
 
-~~18. Full battery re-run after replace-drop (tests, lint, `nix flake check`)~~ done — hub standalone `-race` green and `nix flake check` "all checks passed" post-replace-drop; canonical buildflow re-proven rc=0 on 2026-11-24, with evidence: docs/status/archived/2026-11-20_18-12_v020-release-completion-status.md:5,52 + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:11-13, Verified 2026-11-28
+~~18. Full battery re-run after replace-drop (tests, lint, `nix flake check`)~~ done — hub standalone `-race` green and `nix flake check` "all checks passed" post-replace-drop; canonical buildflow re-proven rc=0 on 2026-11-24, with evidence: docs/status/archived/2026-11-20_18-12_v020-release-completion-status.md:5,52 + docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md:11-13, Verified 2026-11-28
 
 ~~19. Update the flake comment about "replace => ../ resolves core in-tree" (now lies)~~ done — the comment now reads "The hub resolves core v0.2.0 from the module proxy (replace dropped at the v0.2.0 release); no _core_only copy needed", with evidence: flake.nix:149-150, Verified 2026-11-28
 
@@ -169,7 +169,7 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~25. Exit-code contract probe: `compliance-hub report --db /nonexistent/x.db; echo $?` → 75~~ done — re-run on the released binary: nix run .#compliance-hub -- report --db /nonexistent/x.db exits 75 (un-piped capture), with evidence: docs/status/archived/2026-11-20_18-12_v020-release-completion-status.md:121, Verified 2026-11-28
 
-~~26. Built-binary smoke: `nix build .#compliance-hub && ./result/bin/compliance-hub --help`~~ done — the nix-built binary runs end-to-end: `compliance-hub report --source file` rc=0 on recorded fleet evidence (2026-11-24), the exit-code probe via nix run exits 75 (2026-11-28), and the deployed unit built from the committed tree is active, with evidence: systemctl --user is-active compliance-hub + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:22-23, Verified 2026-11-28
+~~26. Built-binary smoke: `nix build .#compliance-hub && ./result/bin/compliance-hub --help`~~ done — the nix-built binary runs end-to-end: `compliance-hub report --source file` rc=0 on recorded fleet evidence (2026-11-24), the exit-code probe via nix run exits 75 (2026-11-28), and the deployed unit built from the committed tree is active, with evidence: systemctl --user is-active compliance-hub + docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md:22-23, Verified 2026-11-28
 
 **Consumer + docs propagation:**
 ~~27. md-go-validator bump to core v0.2.0 (go-ecosystem-upgrade)~~ done — the sibling repo requires go-compliance v0.2.0, with evidence: rg "go-compliance" /home/lars/projects/md-go-validator/go.mod (go.mod:8), Verified 2026-11-28
@@ -201,7 +201,7 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~40. Release runbook doc: distill this session into docs/notes/release-runbook.md (collision check → CI first → battery → tag → post-push → replace-drop)~~ done — docs/notes/release-runbook.md exists ("distilled from the v0.2.0 run (2026-11-20)"), with evidence: ls docs/notes/release-runbook.md, Verified 2026-11-28
 
-~~41. Consider a `scripts/pre-release-check.sh` in-repo (the go-release skill assumes one; this repo has none)~~ done — scripts/pre-release-check.sh exists (177 lines, pre-flight + --verify halves, shellcheck-clean), with evidence: ls scripts/pre-release-check.sh + docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md:92, Verified 2026-11-28
+~~41. Consider a `scripts/pre-release-check.sh` in-repo (the go-release skill assumes one; this repo has none)~~ done — scripts/pre-release-check.sh exists (177 lines, pre-flight + --verify halves, shellcheck-clean), with evidence: ls scripts/pre-release-check.sh + docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md:92, Verified 2026-11-28
 
 ~~42. Baseline-vs-ratchet hygiene: after replace-drop moves cited code again, rerun check-citations (accept-directives are line-proximity fragile)~~ done — the ratchet re-ran green well after the 2026-11-20 replace-drop: bash scripts/check-citations.sh exits 0 with checked=427 ok=427 stale=0 (re-run 2026-11-28), with evidence: docs/status/archived/2026-11-20_18-12_v020-release-completion-status.md:48, Verified 2026-11-28
 
@@ -211,7 +211,7 @@ Nothing destroyed or corrupted. The honest entries:
 
 ~~45. Benchmark re-record decision (107µs vs 127µs baseline; owner g2 call, evidence already in CHANGELOG)~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)"**
 
-~~46. Decide Forgejo release mirroring (releases exist on GitHub only today; §g)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
+~~46. Decide Forgejo release mirroring (releases exist on GitHub only today; §g)~~ superseded by docs/status/archived/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
 
 ~~47. Sum-check `.buildflow.yml` under dprint (yml formatting; landed mid-session from parallel work)~~ done — dprint.json carries the pretty_yaml plugin (so .buildflow.yml is in scope) and `dprint check .buildflow.yml` exits 0 today, with evidence: dprint check .buildflow.yml, Verified 2026-11-28
 
