@@ -169,7 +169,7 @@ verification. Verdicts were executed under the owner's blanket green light with 
 
 ~~11. Consider `--min-tokens`/`-m hash` complement pass over the tree (same calibration family).~~ **→ routed to ROADMAP section "Deduplication and tooling ideas (2026-11-18 art-dupl audit)", KEEP RAW row "art-dupl calibration" (the -m hash complement is named in that row). Verified 2026-11-28**
 
-~~12. Re-run the full battery after the daemon's next few commits land (the report's green is pinned at `2f10b00`).~~ **Superseded — the green was re-pinned after 2f10b00: the v0.2.0 release run (docs/status/2026-11-20_18-12_v020-release-completion-status.md:5 — hub+core -race green post-every-change, nix flake check x2, CI runs 44776039902/44776935858 success) and every later report. Verified 2026-11-28.**
+~~12. Re-run the full battery after the daemon's next few commits land (the report's green is pinned at `2f10b00`).~~ **Superseded — the green was re-pinned after 2f10b00: the v0.2.0 release run (docs/status/archived/2026-11-20_18-12_v020-release-completion-status.md:5 — hub+core -race green post-every-change, nix flake check x2, CI runs 44776039902/44776935858 success) and every later report. Verified 2026-11-28.**
 
 ~~13. Add the `booted` helper's g2 contract to a doc-comment on `Hub.Rows()` (the load-bearing nil contract is documented in events.go, but the empty-fleet-is-READY consequence belongs at the health seam too — it is in AGENTS.md only).~~ done — hub/internal/events/events.go:134-137: the Rows() doc comment states the nil/non-nil split is load-bearing and "an empty published fleet is a valid, ready state" (read 2026-11-28). Verified 2026-11-28
 

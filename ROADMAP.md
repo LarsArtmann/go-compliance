@@ -119,4 +119,6 @@ Demand-gated, keep-raw: a per-bundle diff-size budget for the
 (catches accidental explosions the byte-freshness gate cannot); a visual
 smoke (screenshot diff) for unstyled-class regressions; an explicit
 HEAD-request test for `/app.css` (the handler leans on net/http's
-implicit HEAD body suppression today).
+implicit HEAD body suppression today); a fleet-table sort control in the
+hub dashboard (demand-gated: the CLI `table --sort-by` triage view may be
+the only consumer).

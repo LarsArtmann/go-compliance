@@ -75,8 +75,8 @@ _Ranked; inherited items carry their source. Verdicts inline where I could settl
 8. ✎ `?state=`-adjacent: drop hub `replace` when core tags v0.1.0 (TODO_LIST Low).
 ~~9. ✎ `templ fmt` CI gate (TODO_LIST Low).~~ done 2026-11-27: the CI job "templ fmt and generate gate" runs templ fmt and generate and diffs
 10. ✎ Archive sweep of aged status reports (TODO_LIST Low; cadence threshold 15, currently 12).
-11. ✎ io-history-ratchet anomaly with `--profile-io` (routed to TODO_LIST this session).
-12. ✎ lychee 4 path-excluded files confirmation (routed to TODO_LIST this session).
+~~11. ✎ io-history-ratchet anomaly with `--profile-io` (routed to TODO_LIST this session).~~ done — NOT-DO, explained via io_metrics: `files_hashed` tracks tree churn (item 30 below); the upstream churn-normalization idea is routed to docs/status/owner-decisions-digest.md row "io_metrics churn-normalized expectation"; Verified 2026-11-29
+~~12. ✎ lychee 4 path-excluded files confirmation (routed to TODO_LIST this session).~~ **→ routed to docs/status/owner-decisions-digest.md row "Confirm lychee's 4 path-excluded files are intentional"**
 13. 🔵 buildflow.db VACUUM 1.03 GB (Blocked, owner machine hygiene).
 14. 🔵 expendable 0.51 GB cache DB deletion (Blocked, owner data deletion).
 ~~15. 📌 SECURITY.md (23-40 §f6).~~ done — `SECURITY.md` exists (CHANGELOG [0.1.0]: response-time commitment, practices, verification; securitymd-clean)

@@ -43,6 +43,7 @@ scripts/deploy-fleet-evidence.sh --run                     # producer build, dai
   push. Under IO pressure it lags 30+ minutes and it bundles every actor's
   files into one commit, so read `git status` and `git log --since` before
   and after each step, and treat changes you did not author as not yours.
+  Disk wins over memory: re-read before edits; on NixOS, paths come from `command -v`.
 - Never overlap two full BuildFlow runs (SQLITE_BUSY on every checkpoint).
   `.buildflow.yml` only opts into brandid-lint BD003 and keeps the
   formatters off the generated CSS artifacts.
@@ -181,15 +182,14 @@ scripts/deploy-fleet-evidence.sh --run                     # producer build, dai
 
 ## Gates and Notes
 
-- Dedup: `art-dupl -t 1 --type-aware`; accept intentional clones with
-  `// art-dupl:accept <why>` within 5 lines above the clone; CI ratchets
-  `.art-dupl-baseline.json`. Policy: `docs/notes/dedup-audit-policy.md`.
-- Docs: `nix run github:Artmann-Technologies/docs-gates -- run .` (the CI
-  build; on PATH only `~/go/bin/docs-gates` runs it, a wrapper; the
-  `~/.local/bin` and system copies are stale builds that report green while
-  CI's audit-all fails) and `dprint check`. Run the battery before AND after
-  every annotation sweep; `dprint fmt` in the same minute as a markdown edit
-  (the daemon commits unformatted files and CI's dprint job goes red).
+- Dedup: `art-dupl -t 1 --type-aware`; intentional clones take `// art-dupl:accept <why>`
+  within 5 lines above; CI ratchets `.art-dupl-baseline.json`; policy: `docs/notes/dedup-audit-policy.md`.
+- Docs: `nix run github:Artmann-Technologies/docs-gates -- run .` (only
+  `~/go/bin/docs-gates` runs it: the `~/.local/bin` and system copies are stale
+  builds that report green while CI's audit-all fails) and `dprint check`. After a
+  feature, `rg` its new terms in `docs/DOMAIN_LANGUAGE.md`. Run the battery before
+  AND after every annotation sweep; `dprint fmt` in the same minute as a markdown
+  edit (the daemon commits unformatted files and CI's dprint job goes red).
   Multi-section annotate keys need the `N@substring` disambiguator; run
   `emit-keys` and `--dry-run` first
   (`docs/notes/docs-health-annotate-writer.md`). After every `dprint fmt`

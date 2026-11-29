@@ -3,7 +3,7 @@
 **Date:** 2026-11-18 23:43
 **Scope:** `hub` module DI posture, health-check architecture, service orientation, composability, resilience, self-health. Core module reviewed only where it defines the ports the hub implements.
 **Method:** every wiring/liveness file re-read end-to-end against the current tree (`serve.go`, `bind.go`, `app.go`, `flags.go`, `health.go`, `refresher.go`, `events.go`, `routes.go`), `go mod why`/`go mod graph` re-run, go-health v0.10.0 semantics re-verified from library source (`probe.go`, `lifecycle.go`, `options.go`, `checks.go`), the full gate battery re-executed with redirect-captured exit codes, and every finding of the morning review (`2026-11-18_19-39_samber-do-health-architecture.md`) tracked to its resolution.
-**Positioning:** this is the re-verification pass. The 19:39 review found two defects (both fixed same session) and ranked four open gaps. The same-day execution pass (WP-01..WP-16, see `docs/status/2026-11-18_23-09_execution-pass-19wp-status.md` and `docs/status/2026-11-18_20-02_samber-do-health-review-status.md`) claims to have closed them all. Every claim was re-verified against code and tests today; nothing below is taken from a status report on faith.
+**Positioning:** this is the re-verification pass. The 19:39 review found two defects (both fixed same session) and ranked four open gaps. The same-day execution pass (WP-01..WP-16, see `docs/status/archived/2026-11-18_23-09_execution-pass-19wp-status.md` and `docs/status/2026-11-18_20-02_samber-do-health-review-status.md`) claims to have closed them all. Every claim was re-verified against code and tests today; nothing below is taken from a status report on faith.
 
 ---
 

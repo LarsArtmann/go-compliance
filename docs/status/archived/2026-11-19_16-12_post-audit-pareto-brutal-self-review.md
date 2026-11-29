@@ -166,7 +166,7 @@ explicitly — match that bar if it ever matters).~~ **→ routed to ROADMAP "Da
    findings on every buildflow full run — the ONLY thing keeping
    `buildflow --build-mode=full` from exit 0 on this repo. **→ routed to docs/status/owner-decisions-digest.md, rows "samber/lo adopt-or-suppress" and "go-humanize adopt/accept-with-reason" (linter/policy verdicts table). Verified 2026-11-28: hub/go.mod:10 (go-humanize direct) and :115 (samber/do/v2 indirect only)**
 
-~~2. **Core v0.1.1 timing** (new): v0.1.0 predates the Wave 1-3 core splits (no filestore.go, no toolchain line). Tag v0.1.1 as-is so the hub replace-drop can execute, or hold for a review pass / more changes first?~~ superseded by docs/status/2026-11-20_12-06_v020-release-run-status.md — Verified 2026-11-28: the question answered itself; core was tagged v0.2.0 (f906ae5, 2026-11-20 17:12 +0100) and the hub replace-drop executed (hub/go.mod:12, no replace); no v0.1.1 was ever needed
+~~2. **Core v0.1.1 timing** (new): v0.1.0 predates the Wave 1-3 core splits (no filestore.go, no toolchain line). Tag v0.1.1 as-is so the hub replace-drop can execute, or hold for a review pass / more changes first?~~ superseded by docs/status/archived/2026-11-20_12-06_v020-release-run-status.md — Verified 2026-11-28: the question answered itself; core was tagged v0.2.0 (f906ae5, 2026-11-20 17:12 +0100) and the hub replace-drop executed (hub/go.mod:12, no replace); no v0.1.1 was ever needed
 
 3. **Upstream-filing mandate** (carried Q3, now 5 candidates): may
    sessions file issues/PRs in library repos (cmdguard, go-datastar,

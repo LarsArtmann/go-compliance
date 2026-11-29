@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-11-28 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status Report: v0.2.0 Release Completion — 2026-11-20 18:12 CET
 
 **Session scope:** continuation of the release run — canonical-gate repair (8 error findings), the v0.2.0 publish itself, the recorded replace-drop follow-up, and the CI-green debugging loop.
@@ -174,7 +179,7 @@
 
 **Docs/docs-health:**
 
-~~31. Annotate the 12-06 release-run status report with its post-run resolutions (done-at verdicts; §f1-13 now history)~~ done — verified 2026-11-28: the 12-06 release-run report now carries inline post-run resolutions (docs/status/2026-11-20_12-06_v020-release-run-status.md was annotated in the 2026-11-28 docs-health sweep; its pkg.go.dev and STACK.md entries re-verified today)
+~~31. Annotate the 12-06 release-run status report with its post-run resolutions (done-at verdicts; §f1-13 now history)~~ done — verified 2026-11-28: the 12-06 release-run report now carries inline post-run resolutions (docs/status/archived/2026-11-20_12-06_v020-release-run-status.md was annotated in the 2026-11-28 docs-health sweep; its pkg.go.dev and STACK.md entries re-verified today)
 
 ~~32. Annotate THIS report's predecessor items as they close (docs-health cadence)~~ done — 2026-11-28: this report's open items were annotated inline in this docs-health pass (see the verdicts below)
 

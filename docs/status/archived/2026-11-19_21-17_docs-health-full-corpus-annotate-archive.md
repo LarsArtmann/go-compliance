@@ -256,7 +256,7 @@ Blocked rows — referenced, not duplicated.)
 
 ~~1. **v0.1.1 timing**: tag now as-is (unblocks the hub replace-drop AND gives the
 bench re-record a tagged-tree anchor), or batch more core changes first? The
-TODO row and ROADMAP carry the trade-off; the decision gates three follow-ons.~~ **Superseded — superseded by docs/status/2026-11-20_12-06_v020-release-run-status.md — Verified 2026-11-28: core was tagged v0.2.0 (f906ae5, 2026-11-20 17:12 +0100), unblocking the replace-drop (hub/go.mod:12, no replace) and giving the bench work a tagged-tree anchor; the follow-on decisions landed.**
+TODO row and ROADMAP carry the trade-off; the decision gates three follow-ons.~~ **Superseded — superseded by docs/status/archived/2026-11-20_12-06_v020-release-run-status.md — Verified 2026-11-28: core was tagged v0.2.0 (f906ae5, 2026-11-20 17:12 +0100), unblocking the replace-drop (hub/go.mod:12, no replace) and giving the bench work a tagged-tree anchor; the follow-on decisions landed.**
 
 2. **Bench baseline policy**: when I re-run (item 3), should
    `benchmarks/baseline.txt` be re-RECORDED on the current tree (overwrite), or

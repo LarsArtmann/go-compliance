@@ -6,6 +6,8 @@
 > agent-executable: each row needs owner time, credentials, or a policy
 > verdict. Living queues that already own rows are referenced, not
 > duplicated (ROADMAP owner-decision queue, TODO_LIST blocked rows).
+> Lifecycle: a row graduates to TODO_LIST or ROADMAP once it becomes
+> actionable and dies when the owner answers it.
 
 ## Linter / policy verdicts (each gates recurring BuildFlow findings)
 
