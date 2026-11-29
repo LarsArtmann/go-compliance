@@ -147,7 +147,8 @@
 ~~18. Verify `go.work` still gives local dev the live-core experience post-replace (documented expectation, untested explicitly)~~ done — verified 2026-11-28: `go.work` is `use .` plus `use ./hub`; with the workspace on, `go list -m` resolves the core to `/home/lars/projects/go-compliance`; `hub/go.mod` carries no replace
 
 **Fleet/hardening:**
-19. FLAKE_PAT secret decision (GitHub + Forgejo) — hub/flake CI jobs still skip; vendorHash has ZERO CI coverage **→ routed to TODO_LIST Blocked (owner decisions) row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs" (same item as docs/status/owner-decisions-digest.md "g3: FLAKE_PAT creation")**
+
+~~19. FLAKE_PAT secret decision (GitHub + Forgejo) — hub/flake CI jobs still skip; vendorHash has ZERO CI coverage~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs" (same item as docs/status/owner-decisions-digest.md "g3: FLAKE_PAT creation")**
 
 ~~20. Pipe-masking lesson → crush-config `references/lessons.md` (by commit, not in-session)~~ done — the entry landed in crush-config references/lessons.md:469 ("Redirect verification output to a file and read $? — never cmd | tail; echo OK") with the pipeline-masking background at lines 60-71 (read 2026-11-28)
 
