@@ -160,9 +160,11 @@ The hub is a component-layer citizen: `layout.Base`, `ThemeToggle`,
 `compliance.State` exhaustively at compile time, where
 `display.StatusBadgeWith` would map strings.
 
-`chips.templ` is a justified hand-roll. The library ships only link-mode and
-radio-mode `FilterChips` and `SegmentedControl`; the fleet filter binds a
-DataStar signal and carries live counts.
+`chips.templ` renders the fleet filter through `datastar.SignalChip`
+(templ-components v1.28.0): each chip writes the `stateFilter` signal and
+carries its live count. The hub keeps the compact chip size with a class
+override and owns the chip list, the counts and the row `data-show`
+expressions; the pressed look and the reactive attributes are the library's.
 
 Theming goes through `@theme` overrides in `app.css` only: one accent (the
 `accent-*` family the library defines), muted `red`/`amber`/`green` ramps
