@@ -160,7 +160,7 @@ var _ = Describe("fleet page render", func() {
 		html := rendered.String()
 		Expect(html).To(ContainSubstring(`<thead class="sticky top-0 z-10`), "html: %s", html)
 		Expect(html).NotTo(ContainSubstring("opacity-70"), "html: %s", html)
-		Expect(html).To(MatchRegexp(`>All\s*<span class="ms-1.5 tabular-nums font-normal">1</span>`))
+		Expect(html).To(MatchRegexp(`>All\s*<span class="ms-1.5 font-normal tabular-nums">1</span>`))
 	})
 
 	It("marks the freshness line, so the browser harness can measure it", func() {
