@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-11-28 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status Report: FileSource Backoff Flake Fix (BuildFlow test-race failure)
 
 **Date:** 2026-11-20 16:58 CET
@@ -68,13 +73,13 @@
 
 ## c) NOT STARTED
 
-- Injectable clock seam (`now func() time.Time`) for `FileSource` — deliberate YAGNI choice this session; needs an owner decision (see Q2). Escalation trigger recorded: any recurrence of this flake class.
+- ~~Injectable clock seam (`now func() time.Time`) for `FileSource` — deliberate YAGNI choice this session; needs an owner decision (see Q2). Escalation trigger recorded: any recurrence of this flake class.~~ **→ routed to docs/status/owner-decisions-digest.md row "Deterministic clock seam for `FileSource`"**
 
 ~~- Repo-wide timing-assertion audit (safe/unsafe direction classification) — only sleeps were swept; `Eventually` timeouts and debounce windows unclassified.~~ done — audited 2026-11-28: sleeps inventoried — core adapter_test.go:106 (200ms = 2× TTL), hub wait.go:22, refresher :48/:161/:191/:204, watcher :119, all safe-direction; the rule is codified at AGENTS.md:170-175 and debounce windows have dedicated bounded specs (refresher_internal_test.go:150-209)
 ~~- HARVEST of this report's section (f) into `TODO_LIST.md` / `ROADMAP.md` (per docs-health HARVEST ritual; `TODO_LIST.md` exists).~~ done — overtaken by events: item 15's route arrow → TODO_LIST Blocked row (which cites this report's §f, TODO_LIST.md:49), and `docs-gates freshness . --audit-all` replays this report against the living docs at 0 unharvested (2026-11-28)
 
-- Cross-project lesson write-up (`crush-config` → `references/lessons.md`: timing-spec protocol) — candidate, not written.
-- Concurrent-miss spec for `FileSource` (parallel `QueryEvidence` readers under `-race` exercising the mutex path directly).
+- ~~Cross-project lesson write-up (`crush-config` → `references/lessons.md`: timing-spec protocol) — candidate, not written.~~ **→ routed to TODO_LIST Low Impact row "(repo: crush-config) Write the cross-project timing-spec lesson"**
+- ~~Concurrent-miss spec for `FileSource` (parallel `QueryEvidence` readers under `-race` exercising the mutex path directly).~~ **→ routed to TODO_LIST Low Impact row "FileSource spec hardening"**
 
 ## d) TOTALLY FUCKED UP
 
@@ -90,11 +95,11 @@ Nothing authored this session is broken — but three honest entries:
 
 ~~1. **Timing-spec protocol as doctrine** (now partially in AGENTS.md): µs-scale in-window work, ≥2× TTL sleep, corrupt-doc trip-wire, load-stress replay before declaring a flake fixed.~~ done — adopted: AGENTS.md:170-175 carries the protocol (µs-scale in-window work, ≥2× TTL sleep, corrupt-doc trip-wire, probe-don't-sleep); the load-stress replay clause remains open (§f item 2). Verified 2026-11-28
 
-2. **Red-before-green for flake fixes**: replay with the recorded seeds (`-shuffle=…` + Ginkgo seed) under synthetic load; if it can't be made red, say so in the fix note.
+~~2. **Red-before-green for flake fixes**: replay with the recorded seeds (`-shuffle=…` + Ginkgo seed) under synthetic load; if it can't be made red, say so in the fix note.~~ **→ routed to TODO_LIST Low Impact row "Replay the FileSource flake fix red before green"**
 
 ~~3. **Mutation-verify trip-wires**: a test whose value is "fails meaningfully when X breaks" must be demonstrated failing with X broken — one commit-bisectable mutation, one run, revert.~~ done — demonstrated 2026-11-28 on this exact trip-wire: scratch-copy mutation (`rememberMiss` no-op) → spec red at adapter_test.go:102 with the parse error, green unmutated (§f item 3 verdict in this file; 2026-11-28_04-44 report §a); not yet a general AGENTS.md rule
 
-4. **Capture BuildFlow failure artifacts** (full gomega diff) so flake diagnoses never start from a truncated paste.
+~~4. **Capture BuildFlow failure artifacts** (full gomega diff) so flake diagnoses never start from a truncated paste.~~ **→ routed to docs/status/owner-decisions-digest.md row "BuildFlow failure-log retention"**
 
 ~~5. **After ANY green sweep, run the canonical gate** (or explicitly say the gate is owed). The 2026-11-18 lesson keeps earning its keep.~~ done — earned and recorded: the 2026-11-27 plain-buildflow triage is in AGENTS.md:206-218 ("plain `buildflow` exits 0", deliberate non-fixes), the gate is AGENTS.md:23, and `scripts/pre-release-check.sh` (CHANGELOG Unreleased, 2026-11-24) makes it a release step. Verified 2026-11-28
 

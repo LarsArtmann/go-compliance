@@ -345,7 +345,7 @@ All of these are specified in rev 2 with their order; none was started.
 
 ~~37. Contribute the DataStar signal-mode chip to templ-components (rev 2 T22) (Low, L, Feature).~~ done — the chip is upstream on templ-components master (`5eaa2696` "feat: add signal-driven filter chips" and `bb6b3197`, 2026-11-27, the commits the TODO_LIST Blocked row names); whether they stay and get the release tag is that row's separate owner call, with evidence: git -C ~/projects/templ-components log --oneline -S SignalChip master, Verified 2026-11-28
 
-~~38. Owner ask batch: SystemNix pin for `library-policy`, Forgejo visibility, benchmark re-record, BuildFlow DB VACUUM and cache delete, docs-gates fleet pin, cmdguard OG.5 mandate, M26 and g2, auth sign-off (rev 2 T27) (Medium, S, Decision).~~ superseded by docs/status/2026-11-28_13-55_reboot-wiped-scratch-lanes-died-on-usage-limit-repair-tools-lost.md — its §f29 carries the same owner-rows batch
+~~38. Owner ask batch: SystemNix pin for `library-policy`, Forgejo visibility, benchmark re-record, BuildFlow DB VACUUM and cache delete, docs-gates fleet pin, cmdguard OG.5 mandate, M26 and g2, auth sign-off (rev 2 T27) (Medium, S, Decision).~~ superseded by docs/status/archived/2026-11-28_13-55_reboot-wiped-scratch-lanes-died-on-usage-limit-repair-tools-lost.md — its §f29 carries the same owner-rows batch
 
 ~~39. Decide whether the evidence directory keeps the deprecated `overview` name (Low, S, Cleanup).~~ **→ routed to TODO_LIST Blocked row "M26: overview endgame (replace vs coexist) + migration note"**
 
