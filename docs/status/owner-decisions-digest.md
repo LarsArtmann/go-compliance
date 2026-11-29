@@ -65,10 +65,11 @@
 
 ## Operator surface and tooling hygiene (routed 2026-11-28)
 
-| Item                                                                                                         | Source                                   | What it needs                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)             | 23-09 §f7, §f22, §f3 (routed 2026-11-28) | owner verdict on the intended operator surface; a banner is a follow-up TODO row only if the verdict says so    |
-| gopls stale diagnostics (editor reports lines that no longer exist; `node --check` is the truth for scripts) | 23-09 §f33 (routed 2026-11-28)           | if it persists next session: file against the crush-config LSP config (verify-before-filing, then github-voice) |
+| Item                                                                                                                                                                       | Source                                   | What it needs                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `/readyz` warn surface: banner on the dashboard page, or JSON and logs only (who reads warnings)                                                                           | 23-09 §f7, §f22, §f3 (routed 2026-11-28) | owner verdict on the intended operator surface; a banner is a follow-up TODO row only if the verdict says so    |
+| gopls stale diagnostics (editor reports lines that no longer exist; `node --check` is the truth for scripts)                                                               | 23-09 §f33 (routed 2026-11-28)           | if it persists next session: file against the crush-config LSP config (verify-before-filing, then github-voice) |
+| Crush hook proposal (owner mandate needed): block `$?` reads after pipelines in the crush rc, or a lint for shell snippets; post-mortem sketch of the pipe-masking pattern | 18-12 §f21, §f50 (routed 2026-11-29)     | owner mandate for a crush-config change (sibling repo, not this one)                                            |
 
-~~1. T2/CHANGELOG-cut timing~~ done — resolved by the owner's 2026-11-20 blanket
-execution order; the `[0.1.0]` cut landed same-day at the 77881b3 boundary.
+~~1. T2/CHANGELOG-cut timing
+execution order; the `[0.1.0]` cut landed same-day at the 77881b3 boundary.~~ done — resolved by the owner's 2026-11-20 blanket

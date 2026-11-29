@@ -138,7 +138,7 @@
 
 ~~14. AGENTS.md line: css pin + flake.lock bump ritual (regenerate artifacts in the same commit as the lock bump)~~ done — superseded by structure: ci.yml:232 reads the tool rev from flake.lock at run time (0cf9562, 2026-11-28), so no pin/lock pair is left to sync; the local ritual is documented anyway (AGENTS.md:29, docs/notes/release-runbook.md:73-77). Verified 2026-11-28
 
-15. Post-release AGENTS.md check: the Module Rules go-daemon/_local_deps text vs the post-replace-drop reality (partially updated; verify no stale `_core_only` references remain anywhere: `rg _core_only`)
+~~15. Post-release AGENTS.md check: the Module Rules go-daemon/_local_deps text vs the post-replace-drop reality (partially updated; verify no stale `_core_only` references remain anywhere: `rg _core_only`)~~ **→ routed to TODO_LIST Low Impact row "Fix the stale FEATURES.md flake row note: the `_core_only` vendor isolation was retired at v0.2.0"**
 
 ~~16. STACK.md decision-log entry for the replace-drop + the go-humanize adoption (new direct dep)~~ done — the STACK.md decision log carries "2026-11-20 — The hub consumes the released core, not a replace" (STACK.md:169-177) and the 2026-11-28 entry adding rows for go-humanize, lipgloss/v2, and colorprofile (STACK.md:178-185). Verified 2026-11-28
 
@@ -152,7 +152,7 @@
 
 ~~20. Pipe-masking lesson → crush-config `references/lessons.md` (by commit, not in-session)~~ done — the entry landed in crush-config references/lessons.md:469 ("Redirect verification output to a file and read $? — never cmd | tail; echo OK") with the pipeline-masking background at lines 60-71 (read 2026-11-28)
 
-21. Crush hook proposal: block `$?` reads after pipelines in this repo's rc (or a lint for the agents' shell snippets)
+~~21. Crush hook proposal: block `$?` reads after pipelines in this repo's rc (or a lint for the agents' shell snippets)~~ **→ routed to docs/status/owner-decisions-digest.md row "Crush hook proposal (owner mandate needed)"**
 
 ~~22. `--all-systems` flake check or an aarch64 runner eventually (current check omits darwin/arm64)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f15 carries the same item
 
@@ -164,7 +164,7 @@
 
 ~~26. Benchmark re-record decision (107µs measured vs 127µs baseline; owner g2 call)~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" (the VERIFY half was proven 2026-11-20; same item as docs/status/owner-decisions-digest.md "g2: bench baseline re-record policy")**
 
-27. Tag-watch: go-daemon / go-filewatcher / go-branded-id new tags → executed-addenda to lib reports
+~~27. Tag-watch: go-daemon / go-filewatcher / go-branded-id new tags → executed-addenda to lib reports~~ **→ routed to TODO_LIST Low Impact row "Tag-watch addenda: go-daemon v0.5.0 and go-branded-id v0.8.0 lack executed addenda in docs/review/libs"**
 
 ~~28. `library-classes.txt` @source inventory: confirm the scanner skips the module cache's `datastar` JS (belt-and-braces after the pin)~~ done — verified 2026-11-28 by reading the scanner: scripts/gen-library-classes.sh:55 concatenates only *.templ and *.go files (never *.js) from the go-list-resolved module dirs, so the module cache's datastar JS structurally cannot enter hub/internal/dashboard/library-classes.txt
 
@@ -204,16 +204,17 @@
 
 ~~44. Add the hub module to the release shape QUESTION: hub/vX.Y.Z tags were deliberately never cut (binary-via-nix posture) — document that decision in STACK.md so future sessions don't re-litigate~~ done — in the release runbook rather than STACK.md: docs/notes/release-runbook.md:12-18 records the never-tagged hub posture and the do-not-re-litigate rule; note the runbook's own pointer "STACK.md records the decision" is dangling — STACK.md carries no such entry (checked 2026-11-28)
 
-45. Release smoke test: `nix build .#compliance-hub` + `serve --help` boot probe as a release-gate step
+~~45. Release smoke test: `nix build .#compliance-hub` + `serve --help` boot probe as a release-gate step~~ **→ routed to TODO_LIST Low Impact row "Add a release smoke-test step to scripts/pre-release-check.sh"**
 
 ~~46. Evaluate GoReleaser for the compliance-hub binary (GitHub Release currently ships no artifacts)~~ **Won't implement — the hub ships as a nix flake package built from the committed tree (`scripts/deploy-hub.sh`, `git+file://<repo>?rev=HEAD#compliance-hub`) and the hub module is deliberately not go-get-able; nothing downloads a GitHub Release artifact, so a second release pipeline would be a split brain. Revisit if the hub must run on a host without nix (verdict 2026-11-28).**
 
-47. Wire the exit-code probe + BD003 + stack-drift into a single local `just`-style script (flake.nix app) so the battery is one command
+~~47. Wire the exit-code probe + BD003 + stack-drift into a single local `just`-style script (flake.nix app) so the battery is one command~~ **→ routed to TODO_LIST Low Impact row "One-command local battery script (exit-code probe + BD003 + stack-drift) as a flake.nix app"**
 
 ~~48. Cross-repo: go-health-dashboard citation (`handlers.go:280`) lives in a SIBLING repo — its own citation drift is invisible to this gate; propose the fleet citation checker~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f33 carries the same item
 
-49. Consider making the citation gate cover docs/status + docs/guides too (currently only docs/review/libs)
-50. Post-mortem the pipe-masking pattern into a crush-config hook SKETCH (owner mandate needed)
+~~49. Consider making the citation gate cover docs/status + docs/guides too (currently only docs/review/libs)~~ **→ routed to TODO_LIST Low Impact row "Extend scripts/check-citations.sh scope to docs/status and docs/guides"**
+
+~~50. Post-mortem the pipe-masking pattern into a crush-config hook SKETCH (owner mandate needed)~~ **→ routed to docs/status/owner-decisions-digest.md row "Crush hook proposal (owner mandate needed)"**
 
 ## g) Questions I can NOT figure out myself
 

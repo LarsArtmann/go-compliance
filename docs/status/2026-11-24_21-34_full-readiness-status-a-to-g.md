@@ -165,54 +165,82 @@ own docs-gates battery **rc=0** with today's report in place.
 
 **Immediate:**
 
-1. Push go-compliance master (art-dupl CI bump + all readiness fixes + dprint fmt — ~9 commits) and watch CI to 14/14
+~~1. Push go-compliance master (art-dupl CI bump + all readiness fixes + dprint fmt — ~9 commits) and watch CI to 14/14~~ **→ routed to TODO_LIST High Impact row "Make CI green on master: the tip `0c65dcf` is pushed (github/master equals HEAD) and 13 of 14 jobs pass; `docs gates` fails its audit-all on 30 open items in ten reports from 2026-11-18 to 2026-11-25, items of earlier sessions that CI's docs-gates build (`nix run github:Artmann-Technologies/docs-gates`, bfdefba) sees and the stale `~/go/bin/docs-gates` dev build on PATH does not"**
+
 2. Re-run `scripts/pre-release-check.sh <next-version>` after the push — expect green through the canonical-gate stage
-3. Confirm the CI docs-gates pin judges today's corpus the same way the local (newer) binary did
-4. Persist the fleet overview snapshot into library-policy `docs/reports/` (whitespace-normalized, per its evidence convention)
-5. Stamp library-policy's fleet producer version via ldflags (evidence rows currently say `dev`)
+
+~~3. Confirm the CI docs-gates pin judges today's corpus the same way the local (newer) binary did~~ **→ routed to TODO_LIST High Impact row "Make CI green on master: the tip `0c65dcf` is pushed (github/master equals HEAD) and 13 of 14 jobs pass; `docs gates` fails its audit-all on 30 open items in ten reports from 2026-11-18 to 2026-11-25, items of earlier sessions that CI's docs-gates build (`nix run github:Artmann-Technologies/docs-gates`, bfdefba) sees and the stale `~/go/bin/docs-gates` dev build on PATH does not"**
+
+~~4. Persist the fleet overview snapshot into library-policy `docs/reports/` (whitespace-normalized, per its evidence convention)~~ done — the snapshot is persisted at `/home/lars/projects/library-policy/docs/reports/fleet-compliance.md`; evidence: `ls /home/lars/projects/library-policy/docs/reports/`; Verified 2026-11-28
+
+~~5. Stamp library-policy's fleet producer version via ldflags (evidence rows currently say `dev`)~~ done — evidence rows carry commit-stamped producer versions, not `dev`: `buildflow_versions: ["68974c30f5f909865fbed9f7899050eb024525fc"]` across 200+ rows; evidence: `rg -o 'buildflow_version...' ~/.local/state/overview/compliance.json`; Verified 2026-11-28
 
 **Consumer propagation:**
 
 6. Sweep consumers onto core v0.2.0: md-go-validator, BuildFlow, library-policy (go.mod + flake input + vendorHash + AGENTS doc rows; go-ecosystem-upgrade flow)
-7. Re-run `fleet --record` on the v0.2.0-consuming producer and diff the evidence shape
-8. Verify the reporter SDK's v0.2.0 additions are actually used or honestly marked unused (library utilization audit discipline)
+
+~~7. Re-run `fleet --record` on the v0.2.0-consuming producer and diff the evidence shape~~ done — the timer re-recorded the evidence (fleet-evidence.timer fired 2026-11-28 05:10) and the shape now carries commit-stamped producer versions where it previously said `["dev"]`; evidence: `~/.local/state/overview/compliance.json` `last_run_at: 2026-11-28`, stamped `buildflow_versions`; Verified 2026-11-28
+
+~~8. Verify the reporter SDK's v0.2.0 additions are actually used or honestly marked unused (library utilization audit discipline)~~ done — library-policy's fleet producer uses the reporter SDK in production paths: `compliance.RecordTo`/`NewFileStore`/`RunResult` at `/home/lars/projects/library-policy/cmd/library-policy/internal/cli/fleet_record.go:126` and `evidence_store.go:73`; Verified 2026-11-28
 
 **Fleet/hardening:**
 
 9. Decide + deploy the evidence default path (`/var/lib/overview` chown/ACL vs XDG state path)
+
 10. Deploy `compliance-hub serve` against the recorded evidence (systemd unit exists under `deploy/`; host/port owner decision)
+
 11. Fold evidence recording into a systemd timer or BuildFlow post-step (dashboard stays live without manual runs)
+
 12. Wire `--discovery-file` so never-covered repos appear in the evidence (discovery client is built; library-policy can emit the inventory)
+
 13. CI drift-check: css pin rev URL must equal flake.lock rev (extend stack-drift-check)
-14. Pin-parity: run docs-gates from CI's exact pin locally once to prove verdict parity
+
+~~14. Pin-parity: run docs-gates from CI's exact pin locally once to prove verdict parity~~ **→ routed to docs/status/owner-decisions-digest.md row "docs-gates fleet pin bump past `e305834` (adds the `rows` verb the skill documents)"**
+
 15. `--all-systems` flake check or an aarch64 runner (current check omits darwin/arm64)
-16. Forgejo release mirroring policy decision
-17. Create `FLAKE_PAT` secrets (GitHub + Forgejo) so hub/flake CI jobs run — vendorHash has zero CI coverage today
-18. Benchmark re-record decision (owner call; claim already re-proven at 107µs)
+
+~~16. Forgejo release mirroring policy decision~~ **→ routed to TODO_LIST Blocked row "Forgejo repo visibility (lars/go-compliance → public?)"**
+
+~~17. Create `FLAKE_PAT` secrets (GitHub + Forgejo) so hub/flake CI jobs run — vendorHash has zero CI coverage today~~ **→ routed to TODO_LIST Blocked row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs"**
+
+~~18. Benchmark re-record decision (owner call; claim already re-proven at 107µs)~~ **→ routed to TODO_LIST Blocked row "Re-record `benchmarks/baseline.txt` (owner call g2): the VERIFY half is done — claim PROVEN 2026-11-20 (fold @341 = 107µs vs the ≈150µs FEATURES claim, alloc shapes identical to the M27 baseline); only the re-record itself is left and it is a policy choice, not a defect"**
+
 19. Exit-code probe on a downloaded/released archive binary (the 75 was proven on a locally built one)
+
 20. Consider a `compliance-hub version` subcommand (release verification without proxy round-trips)
 
 **Docs/docs-health:**
 
 21. Add the hub-deployment demand signal + release-shape notes to ROADMAP/STACK living docs
+
 22. STACK.md decision-log entry: hub stays untagged (now visible in README Install; make the decision record explicit)
-23. Annotate this report's §c items as they close (cadence discipline)
+
+~~23. Annotate this report's §c items as they close (cadence discipline)~~ done — this report's §c items are annotated with verdicts in this sweep; evidence: §c of `docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md` (struck 2026-11-28); Verified 2026-11-28
+
 24. Runbook note: the evidence schema is the frozen v1 contract; document producer-version field expectations
-25. README CI row: confirm the 14-job list matches the workflow file byte-for-byte after the push
-26. Harvest any residual §f items into TODO_LIST rows if they gain real owners
+
+~~25. README CI row: confirm the 14-job list matches the workflow file byte-for-byte after the push~~ done — `.github/workflows/ci.yml` defines exactly 14 jobs (core, hub, lint-core, lint-hub, dupl-gate, format, templ-fmt, stack-drift, citation-gate, cmdguard-lint, brandid-lint, css-freshness, docs-gates, flake-check) and `README.md:171-180` names the same gate set incl. the branded-ID gate; evidence: `rg -n '^  [a-z0-9_-]+:' .github/workflows/ci.yml`; Verified 2026-11-28
+
+~~26. Harvest any residual §f items into TODO_LIST rows if they gain real owners~~ done — this sweep gave every residual §f item a verdict or a route on 2026-11-28; the few without an owned row are listed under NEEDS A HOME below (their "gain real owners" condition is not met); Verified 2026-11-28
 
 **Owner-decision queue:**
 
-27. Q-g1: push authority for go-compliance master (this gates every green claim)
-28. Q-g2: evidence path + hub deployment (host, port, systemd)
-29. Q-g3: consumer propagation timing (ride v0.1.0 vs sweep to v0.2.0 now)
+~~27. Q-g1: push authority for go-compliance master (this gates every green claim)~~ done — pushes to master are routine: `origin/master` tip is a docs commit and CI runs on every master push; evidence: `git log --oneline -1 origin/master` (084f7ce); `gh run list` (master push runs); Verified 2026-11-28
+
+~~28. Q-g2: evidence path + hub deployment (host, port, systemd)~~ done — decided and deployed: the active systemd user unit runs `compliance-hub serve --source file --file ~/.local/state/overview/compliance.json --addr 192.168.1.150:8477` and the bind posture is recorded in `docs/decisions/bind-posture.md`; evidence: `systemctl --user status compliance-hub`; Verified 2026-11-28
+
+~~29. Q-g3: consumer propagation timing (ride v0.1.0 vs sweep to v0.2.0 now)~~ done — the sweep happened: md-go-validator, BuildFlow and library-policy `go.mod` all require core v0.2.0; evidence: `rg -n 'go-compliance v0.2.0'` in those three `go.mod` files; Verified 2026-11-28
 
 **Stretch:**
 
 30. git-cliff-style CHANGELOG automation from commit history
+
 31. GoReleaser evaluation for the compliance-hub binary (GitHub Release ships no artifacts today)
+
 32. Nightly flake-update bot with auto css regen (keeps the pin honest)
-33. Fleet-wide citation checker (go-health-dashboard's citation lives in a sibling repo; its drift is invisible to this gate)
+
+~~33. Fleet-wide citation checker (go-health-dashboard's citation lives in a sibling repo; its drift is invisible to this gate)~~ **→ routed to TODO_LIST Low Impact row "Verify external (lib-side) citations in the docs/review/libs reports against local checkouts when `~/projects/<lib>` exists: `scripts/check-citations.sh` presumes them today"**
+
 34. Consider caching the tailwind store path in CI (css job 26–35s each run)
 
 ## g) Questions I can NOT figure out myself
