@@ -206,7 +206,7 @@ const truthExpression = `JSON.stringify({
 	visibleStates: [...document.querySelectorAll("#fleet-rows tr[data-repo]")].filter((row) => getComputedStyle(row).display !== "none").reduce((counts, row) => { const state = row.children[1]?.textContent?.trim() ?? ""; counts[state] = (counts[state] ?? 0) + 1; return counts; }, {}),
 	statCards: [...document.querySelectorAll("#fleet-summary [role=group] button")].map((chip) => chip.innerText.replace(/\\s+/g, " ").trim()),
 	pressedChips: [...document.querySelectorAll("#fleet-summary [role=group] button")].filter((chip) => chip.getAttribute("aria-pressed") === "true").map((chip) => chip.innerText.trim().split(/\\s+/)[0]),
-	pressedChipHighlighted: [...document.querySelectorAll("#fleet-summary [role=group] button")].some((chip) => chip.getAttribute("aria-pressed") === "true" && chip.classList.contains("bg-accent-50")),
+	pressedChipHighlighted: [...document.querySelectorAll("#fleet-summary [role=group] button")].some((chip) => chip.getAttribute("aria-pressed") === "true" && chip.classList.contains("bg-accent-600") && chip.classList.contains("text-white")),
 	headline: (document.querySelector("#fleet-summary p")?.innerText ?? "").replace(/\\s+/g, " ").trim(),
 	barLabel: document.querySelector("#fleet-summary [role=img]")?.getAttribute("aria-label") ?? "",
 	favicon: document.querySelector("link[rel~='icon']")?.getAttribute("href") ?? "",
