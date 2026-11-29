@@ -65,6 +65,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - TODO_LIST purge (2026-11-29): Finish the docs/status sweep: annotate every open item of the 13 unarchived reports (23-09, 16-12, 11-29, 11-30, 12-06, 16-58, 18-12, 21-34, 25_00-01, the three 11-27 reports, 04-44, 06-10, the 17-xx report) with `scripts/annotate-qa.mjs --base add` after every `dprint fmt`, routed items in the struck-routed form, then `docs-gates archive --apply` — done 2026-11-29: every report swept and archived, 36 rows in the archive manifest
 
+- TODO_LIST purge (2026-11-29): Make CI green on master: the tip `0c65dcf` is pushed (github/master equals HEAD) and 13 of 14 jobs pass; `docs gates` fails its audit-all on 30 open items in ten reports from 2026-11-18 to 2026-11-25, items of earlier sessions that CI's docs-gates build (`nix run github:Artmann-Technologies/docs-gates`, bfdefba) sees and the stale `~/go/bin/docs-gates` dev build on PATH does not — done 2026-11-29: run 46248618074 on 69f6362 is green on all 14 jobs after the docs/status sweep
+- TODO_LIST purge (2026-11-29): Adopt the templ-components signal chip once it is tagged: `datastar.SignalChip` and `SignalChipGroup` sit on that repo's master (`5eaa2696`, `bb6b3197`, 2026-11-27) with no release tag, so the hub cannot pin them; after the tag, bump the hub pin, replace the hand-rolled markup in `chips.templ`, and regenerate the three CSS artifacts — done 2026-11-29: templ-components v1.28.0 tagged and pushed, hub pin bumped, chips.templ renders datastar.SignalChip, CSS artifacts regenerated, harness green
+
 ### Deprecated
 
 ### Removed
