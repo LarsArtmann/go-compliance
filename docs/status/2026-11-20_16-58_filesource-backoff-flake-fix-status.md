@@ -145,7 +145,7 @@ Format: task — Impact / Effort / Category.
 
 ~~22. Tag-watch: check go-daemon for a new tag since 2026-11-19; append executed-addendum to its report on next touch. — Low / S / Cleanup~~ done — checked 2026-11-28: go-daemon now HAS a newer tag — `git describe` in ~/projects/go-daemon → `v0.5.0-15-g27399f0` — while the pin is unchanged (hub/go.mod:7, pseudo-version e8e1a1fff502); the executed-addendum stays owed on the report's next touch (flip trigger docs/review/libs/go-daemon.md:16)
 
-23. Check brandid-lint linter for tags newer than the pinned `v0.5.1`; bump the CI pin if found. — Low / S / Cleanup
+~~23. Check brandid-lint linter for tags newer than the pinned `v0.5.1`; bump the CI pin if found. — Low / S / Cleanup~~ **→ routed to TODO_LIST Low Impact row "Tag-watch addenda: go-daemon v0.5.0 and go-branded-id v0.8.0 lack executed addenda in docs/review/libs (go-filewatcher is current at v2.5.0)" (pin verified stale 2026-11-29: ci.yml:201 runs brandid-lint@v0.5.1 while `git -C ~/projects/go-branded-id tag` shows v0.6.0, v0.7.0, v0.7.1 and v0.8.0; the CI bump rides that row's tag-watch pass)**
 
 ~~24. Run `golangci-lint config verify` on both modules (wrapcheck kebab-case silent-drop guard). — Medium / S / Quality~~ done — BuildFlow's `golangci-lint-config-verify` step ran success in every recent full run, latest 20261127-050216-dd63cc5d (head 6d12b88, 2026-11-27) alongside `golangci-lint [root]` and `[hub]` success — queried from the buildflow DB 2026-11-28
 
