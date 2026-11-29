@@ -34,7 +34,8 @@
 
 ~~2. **No red reproduction.** I fixed a flake I never once observed failing locally. Confidence is high (17ms vs 50ms observed in-window work, plus the shuffle-seed BuildFlow run), but the discipline of "watch it fail, then watch it pass" was skipped.~~ done — standing fact (the skip happened): no red replay was ever run; compensating evidence since — seven green full BuildFlow `-race` runs 2026-11-20→27 (buildflow DB `step_outputs`), the flake never recurred; the replay task itself stays open at §f item 2 below
 
-~~3. **No mutation check of the new trip-wire.** The corrupt-doc design's whole point is a _meaningful_ failure mode if the backoff breaks; proving that costs one temporary one-line change + one test run. Not done.~~ done — remedied 2026-11-28: the trip-wire was mutation-verified — `rememberMiss` no-op makes the spec fail at adapter_test.go:102 with the parse error (§f item 3 verdict in this file; 2026-11-28_04-44 report §a)
+<!-- dprint-ignore -->
+~~3. **No mutation check of the new trip-wire.** The corrupt-doc design's whole point is a *meaningful* failure mode if the backoff breaks; proving that costs one temporary one-line change + one test run. Not done.~~ done — remedied 2026-11-28: the trip-wire was mutation-verified — `rememberMiss` no-op makes the spec fail at adapter_test.go:102 with the parse error (§f item 3 verdict in this file; 2026-11-28_04-44 report §a)
 
 ~~4. **Failure-diff evidence lost to truncation** and I didn't attempt to recover it (BuildFlow run artifacts / DB) before designing the fix. The user instruction limited research, but the failing run's own log is the most related artifact there is.~~ done — bounded: the truncated 1855-byte excerpt is all that exists (DB row `20261120-105922-fc096d59`, verified 2026-11-28; §f item 2's NOT-DO); capture-in-CI remains open at §f item 27
 
