@@ -148,12 +148,18 @@ function matchBase(item, block, baseIndex) {
 			best = base;
 		}
 	}
-	if (best && bestLength >= MIN_COMMON_PREFIX) return { base: best, kind: "diverged", at: bestLength };
+	if (best && bestLength >= MIN_COMMON_PREFIX)
+		return { base: best, kind: "diverged", at: bestLength };
 	return { base: null, kind: "new" };
 }
 
 function missingWords(base, block) {
-	const have = new Set(block.join(" ").split(/\s+/).map((word) => normalize(word)));
+	const have = new Set(
+		block
+			.join(" ")
+			.split(/\s+/)
+			.map((word) => normalize(word)),
+	);
 	return base.block
 		.join(" ")
 		.split(/\s+/)
@@ -195,16 +201,20 @@ function inspect(lines, baseLines) {
 		if (kind === "diverged") {
 			const marker = normalize(block.join("")).slice(Math.max(0, at - 20), at + 50);
 			add("T", item, `diverges from base item ${base.number} at "${marker}"`);
-		}
-		else if (kind === "new" && baseIndex.items.length > 0) add("T", item, "no base item matches");
+		} else if (kind === "new" && baseIndex.items.length > 0) add("T", item, "no base item matches");
 		const closeOffset = item.struck ? rawStrikeOffset(item.text, 0) : -1;
 		const head = item.struck && closeOffset >= 0 ? item.text.slice(0, closeOffset) : item.text;
 		if (base) {
 			if (base.number !== item.number) add("R", item, `base number ${base.number}`);
-			if (base.indent === "" && item.indent !== "") add("I", item, `indent ${item.indent.length}, base 0`);
+			if (base.indent === "" && item.indent !== "")
+				add("I", item, `indent ${item.indent.length}, base 0`);
 			const lost = missingWords(base, block);
 			if (lost.length > 0) add("L", item, `${lost.length} word(s): ${lost.slice(0, 8).join(" ")}`);
-			if (head !== base.text && normalize(head) === normalize(base.headText) && normalize(head) !== "") {
+			if (
+				head !== base.text &&
+				normalize(head) === normalize(base.headText) &&
+				normalize(head) !== ""
+			) {
 				const fixed = insertSpaces(head, base.headText);
 				if (fixed !== head) {
 					add("W", item, `base: ${JSON.stringify(base.headText.slice(0, 60))}`);
@@ -229,14 +239,23 @@ function inspect(lines, baseLines) {
 		if (item.struck && closeLine >= 0 && closeLine !== item.end) {
 			const later = block.slice(closeLine - item.start + 1).join("\n");
 			const nested = block.slice(1).some((line) => /^\s+/.test(line));
-			const repairable = strikeCount(block[0]) === 2 && strikeCount(later) === 0 && strikes === 2 && !nested;
-			add("X", item, `${item.end - closeLine} continuation line(s)${repairable ? "" : " (manual)"}`);
+			const repairable =
+				strikeCount(block[0]) === 2 && strikeCount(later) === 0 && strikes === 2 && !nested;
+			add(
+				"X",
+				item,
+				`${item.end - closeLine} continuation line(s)${repairable ? "" : " (manual)"}`,
+			);
 			item.splitFix = repairable;
 		}
 		if (item.struck) {
 			const next = item.end + 1 < lines.length ? splitHead(lines[item.end + 1]) : null;
 			if (next) {
-				add("B", item, "struck item directly above the next numbered item; dprint eats spaces there");
+				add(
+					"B",
+					item,
+					"struck item directly above the next numbered item; dprint eats spaces there",
+				);
 				item.blankAfterFix = true;
 			}
 			const above = items.find((other) => other.end === item.start - 1);
@@ -247,7 +266,8 @@ function inspect(lines, baseLines) {
 		}
 		if (!item.struck) {
 			const markerOffset = block.findIndex((line) => /→\s*routed/.test(line));
-			if (markerOffset >= 0 && markerOffset !== block.length - 1) add("A", item, "routed marker before the item's last line");
+			if (markerOffset >= 0 && markerOffset !== block.length - 1)
+				add("A", item, "routed marker before the item's last line");
 		}
 	}
 	return { findings, items };
@@ -256,7 +276,11 @@ function inspect(lines, baseLines) {
 function applyFixes(lines, report) {
 	let changes = 0;
 	const codesOf = (item) =>
-		new Set(report.findings.filter((finding) => finding.line === item.start + 1).map((finding) => finding.code));
+		new Set(
+			report.findings
+				.filter((finding) => finding.line === item.start + 1)
+				.map((finding) => finding.code),
+		);
 	for (const item of [...report.items].sort((left, right) => right.start - left.start)) {
 		const codes = codesOf(item);
 		if (codes.size === 0) continue;
@@ -278,12 +302,18 @@ function applyFixes(lines, report) {
 			changes++;
 		}
 		if (codes.has("I") && item.base && item.base.indent === "") {
-			for (let index = item.start; index <= item.end; index++) lines[index] = lines[index].trimStart();
+			for (let index = item.start; index <= item.end; index++)
+				lines[index] = lines[index].trimStart();
 			indent = "";
 			changes++;
 		}
 		lines[item.start] = `${indent}${struck ? "~~" : ""}${number}. ${text}`.trimEnd();
-		if (codes.has("B") && item.blankAfterFix && item.end + 1 < lines.length && lines[item.end + 1].trim() !== "") {
+		if (
+			codes.has("B") &&
+			item.blankAfterFix &&
+			item.end + 1 < lines.length &&
+			lines[item.end + 1].trim() !== ""
+		) {
 			lines.splice(item.end + 1, 0, "");
 			changes++;
 		}
