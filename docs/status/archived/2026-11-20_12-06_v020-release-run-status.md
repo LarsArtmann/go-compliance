@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-11-28 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Status Report: v0.2.0 Release Run — 2026-11-20 12:06 CET
 
 **Session scope:** "Publish a new version!" → go-release skill run on go-compliance (multi-module: core root + hub/).

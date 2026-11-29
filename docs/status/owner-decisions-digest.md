@@ -42,11 +42,12 @@
 
 ## BuildFlow upstream candidates (verify-before-filing, then github-voice; needs the upstream mandate from ROADMAP)
 
-| Candidate                                                                                          | Source     |
-| -------------------------------------------------------------------------------------------------- | ---------- |
-| Root-module go-auto-upgrade scan including `hub/` files (scan-boundary gap)                        | 23-40 §f42 |
-| Resume-checkpoint SQLITE_BUSY resilience (lost timings, unusable `--resume` under lock contention) | 23-40 §f43 |
-| structure-linter FP feedback path (fixture script in `scripts/`, `docs/assets` as `assets/`)       | 23-40 §f44 |
+| Candidate                                                                                                                                | Source                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| Root-module go-auto-upgrade scan including `hub/` files (scan-boundary gap)                                                              | 23-40 §f42                     |
+| Resume-checkpoint SQLITE_BUSY resilience (lost timings, unusable `--resume` under lock contention)                                       | 23-40 §f43                     |
+| structure-linter FP feedback path (fixture script in `scripts/`, `docs/assets` as `assets/`)                                             | 23-40 §f44                     |
+| io_metrics churn-normalized expectation (per-run `files_hashed` expectation tracks tree churn; an upstream idea, not this repo's to fix) | 16-12 §f17 (routed 2026-11-28) |
 
 ## Fleet-layer (outside this repo)
 

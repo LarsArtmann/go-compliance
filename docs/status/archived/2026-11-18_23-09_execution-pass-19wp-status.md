@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-11-28 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Execution-Pass Status: 19-WP Pareto Plan Run — Honesty Audit
 
 **Written:** 2026-11-18 23:09 CET · **Scope:** the 2026-11-18 ~21:55–23:05 execution session that ran the
@@ -237,7 +242,7 @@ verification. Verdicts were executed under the owner's blanket green light with 
 
 ~~45. `FEATURES.md` systemd row is still PARTIALLY_FUNCTIONAL (not yet deployed) — revisit after the first real deployment.~~ done (revisited) — FEATURES.md:51 now records the deployed hardened user unit (deploy-hub.sh: Type=notify, watchdog, read-only FS); PARTIALLY_FUNCTIONAL remains only because the system unit is the undeployed reference. Verified 2026-11-28
 
-46. Benchmarks/baseline.txt: add the freshness-guard overhead note (one atomic store per refresh — measurable? likely noise; verify once). **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" — baseline.txt is still M27-era with no freshness note (head, 2026-11-28); the note belongs to the owner-gated re-record. Verified 2026-11-28**
+~~46. Benchmarks/baseline.txt: add the freshness-guard overhead note (one atomic store per refresh — measurable? likely noise; verify once).~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" — baseline.txt is still M27-era with no freshness note (head, 2026-11-28); the note belongs to the owner-gated re-record. Verified 2026-11-28**
 
 ~~47. Sweep `docs/notes/federation-interop.md` for the new five-check payload (federation consumers will scrape /readyz; the note predates the extra checks).~~ **→ routed to TODO_LIST Low Impact row "Sweep `docs/notes/federation-interop.md` for the five readiness checks (`evidence`, `cache-disk`, `refresh-freshness`, `discovery`, `sse-backpressure`); the note predates them" — TODO row present 2026-11-28. Verified 2026-11-28**
 

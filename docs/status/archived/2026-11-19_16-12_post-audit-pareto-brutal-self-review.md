@@ -1,3 +1,8 @@
+> **Live remainder:** archived 2026-11-28 by the cadence ritual. All open rows were verified
+> harvested/routed at archive time (freshness --audit-all + routing +
+> annotate green over the corpus); owning sections live in the living
+> docs (TODO_LIST.md, ROADMAP.md).
+
 # Post-Audit Pareto — Brutal Self-Review + Full Execution Status
 
 **Date:** 2026-11-19 16:09 CET · **Session:** the resume session that
@@ -130,15 +135,15 @@ delete the 0.51 GB cache DB (owner machine hygiene).~~ **→ routed to TODO_LIST
 
 ~~14. shellcheck + `rg` pin hardening for `scripts/check-citations.sh` / CI job.~~ done — Verified 2026-11-28: CHANGELOG.md:83 records the 2026-11-20 hardening (rg-preferred, grep -ERE fallback, shellcheck clean); re-verified today: shellcheck 0.11.0 clean + checked=427 stale=0 (my runs)
 
-15. Consider verifying EXTERNAL (lib-side) citations against local
-    checkouts when `~/projects/<lib>` exists (140 cites currently
-    presumed).
+~~15. Consider verifying EXTERNAL (lib-side) citations against local
+checkouts when `~/projects/<lib>` exists (140 cites currently
+presumed).~~ **→ routed to TODO_LIST Low Impact row "Verify external (lib-side) citations in the docs/review/libs reports against local checkouts when `~/projects/<lib>` exists"**
 
 ~~16. Watch the cross-process watcher spec on CI for timing flakiness (2s budget; loosen only with evidence).~~ done — Overtaken, Verified 2026-11-28: the watcher spec rides CI's build+test jobs (core/hub -race, ci.yml:37-39, 60), green in the first real runs (CHANGELOG.md:90 full matrix 13/13); no watcher-spec flake recorded in CI to date
 
-17. io_metrics ratchet: now that the churn correlation is understood,
-    consider a per-run churn-normalized expectation (upstream buildflow
-    idea, not this repo's to fix).
+~~17. io_metrics ratchet: now that the churn correlation is understood,
+consider a per-run churn-normalized expectation (upstream buildflow
+idea, not this repo's to fix).~~ **→ routed to docs/status/owner-decisions-digest.md row "io_metrics churn-normalized expectation"**
 
 ~~18. app.min.css + library-classes.txt (3.5 MB) churn on every
 templ-components bump — acceptable per fleet pattern, but a

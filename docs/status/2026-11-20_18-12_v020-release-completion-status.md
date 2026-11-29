@@ -76,9 +76,11 @@
 
 ~~6. `scripts/pre-release-check.sh` + release runbook doc (this session's sequence distilled)~~ done — scripts/pre-release-check.sh (177 lines) and docs/notes/release-runbook.md (82 lines) both exist and cross-reference each other (verified 2026-11-28)
 
-7. FLAKE_PAT decision (hub/flake CI jobs still skip without it — vendorHash has no CI coverage) **→ routed to TODO_LIST Blocked (owner decisions) row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs"**
-8. Benchmark re-record decision (107µs vs 127µs baseline; owner call) **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)"**
-9. Forgejo release mirroring policy
+~~7. FLAKE_PAT decision (hub/flake CI jobs still skip without it — vendorHash has no CI coverage)~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Create `FLAKE_PAT` secrets (GitHub + Forgejo) for CI hub/flake jobs"**
+
+~~8. Benchmark re-record decision (107µs vs 127µs baseline; owner call)~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)"**
+
+~~9. Forgejo release mirroring policy~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
 
 ~~10. AGENTS.md line for "css tool pin moves WITH flake.lock bumps" (drift-check or documented ritual)~~ done — superseded by structure: ci.yml:232 reads the tailwind tool rev from flake.lock at run time (0cf9562, 2026-11-28), so the pin cannot drift from the lock; the ritual is documented anyway (AGENTS.md:29, docs/notes/release-runbook.md:73-77). Verified 2026-11-28
 
@@ -128,7 +130,7 @@
 
 ~~10. Document the v0.2.0 tag's red css check as known-and-fixed-on-master (release notes addendum or AGENTS note)~~ done 2026-11-27: the CI css-freshness job regenerates and diffs the artifacts, AGENTS.md states the rule, and CI re-runs the matrix on v* tags so a tag carries its own verdict
 
-11. `docs-health` HARVEST: real TODO_LIST/ROADMAP rows for the remaining §f items below that aren't incidental token matches **→ routed to TODO_LIST High Impact row "Make CI green on master: the tip `0c65dcf` is pushed" (its docs-gates audit-all failure over ten 2026-11-18..25 reports IS this harvest queue)**
+~~11. `docs-health` HARVEST: real TODO_LIST/ROADMAP rows for the remaining §f items below that aren't incidental token matches~~ **→ routed to TODO_LIST High Impact row "Make CI green on master: the tip `0c65dcf` is pushed" (its docs-gates audit-all failure over ten 2026-11-18..25 reports IS this harvest queue)**
 
 ~~12. `scripts/pre-release-check.sh` (the go-release skill's assumed pre-flight, in-repo)~~ done — scripts/pre-release-check.sh exists (177 lines; its header encodes the v0.2.0 lessons: piped exits lie, canonical buildflow, both remotes before tagging, notes file, proxy verify). Verified 2026-11-28
 
@@ -150,16 +152,22 @@
 ~~20. Pipe-masking lesson → crush-config `references/lessons.md` (by commit, not in-session)~~ done — the entry landed in crush-config references/lessons.md:469 ("Redirect verification output to a file and read $? — never cmd | tail; echo OK") with the pipeline-masking background at lines 60-71 (read 2026-11-28)
 
 21. Crush hook proposal: block `$?` reads after pipelines in this repo's rc (or a lint for the agents' shell snippets)
-22. `--all-systems` flake check or an aarch64 runner eventually (current check omits darwin/arm64)
-23. Forgejo release mirroring policy decision
-24. cmdguard upstream: AssertDescribeContract adoption at next tag; Nd-duration + published-replaces drafts (OG.5 mandate) **→ routed to TODO_LIST Low Impact row "cmdguard follow-ups: cmdguard-lint CI gate DONE 2026-11-19" (AssertDescribeContract at the next tag; both drafts verified in docs/drafts/ on 2026-11-28; filing waits on the OG.5 mandate)**
-25. go-humanize ROADMAP decision: dustin promoted to direct today — confirm the first-party go-humanize queue item is still wanted (swap path documented in the H003 fix) **→ routed to docs/status/owner-decisions-digest.md row "go-humanize adopt/accept-with-reason" (dustin is a direct dep since v0.2.0: hub/go.mod, verified 2026-11-28)**
-26. Benchmark re-record decision (107µs measured vs 127µs baseline; owner g2 call) **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" (the VERIFY half was proven 2026-11-20; same item as docs/status/owner-decisions-digest.md "g2: bench baseline re-record policy")**
+
+~~22. `--all-systems` flake check or an aarch64 runner eventually (current check omits darwin/arm64)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f15 carries the same item
+
+~~23. Forgejo release mirroring policy decision~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f16 carries the same item
+
+~~24. cmdguard upstream: AssertDescribeContract adoption at next tag; Nd-duration + published-replaces drafts (OG.5 mandate)~~ **→ routed to TODO_LIST Low Impact row "cmdguard follow-ups: cmdguard-lint CI gate DONE 2026-11-19" (AssertDescribeContract at the next tag; both drafts verified in docs/drafts/ on 2026-11-28; filing waits on the OG.5 mandate)**
+
+~~25. go-humanize ROADMAP decision: dustin promoted to direct today — confirm the first-party go-humanize queue item is still wanted (swap path documented in the H003 fix)~~ NOT-DO — the owner decision landed on ADOPT, dropping the first-party swap queue item: the digest row "go-humanize adopt/accept-with-reason" was reworded 2026-11-28 to "ADOPTED ... nothing owner-gated left", ROADMAP.md "Fleet adoption waves" records "go-humanize was adopted 2026-11-20", and dustin/go-humanize v1.1.0 is a direct dep (hub/go.mod:10); evidence: docs/status/owner-decisions-digest.md Linter/policy table + ROADMAP.md; Verified 2026-11-28
+
+~~26. Benchmark re-record decision (107µs measured vs 127µs baseline; owner g2 call)~~ **→ routed to TODO_LIST Low Impact row "Re-record `benchmarks/baseline.txt` (owner call g2)" (the VERIFY half was proven 2026-11-20; same item as docs/status/owner-decisions-digest.md "g2: bench baseline re-record policy")**
+
 27. Tag-watch: go-daemon / go-filewatcher / go-branded-id new tags → executed-addenda to lib reports
 
 ~~28. `library-classes.txt` @source inventory: confirm the scanner skips the module cache's `datastar` JS (belt-and-braces after the pin)~~ done — verified 2026-11-28 by reading the scanner: scripts/gen-library-classes.sh:55 concatenates only *.templ and *.go files (never *.js) from the go-list-resolved module dirs, so the module cache's datastar JS structurally cannot enter hub/internal/dashboard/library-classes.txt
 
-29. Consider caching the tailwind store path in CI (`nix build .#tailwindcss` warm) — css job took 26-35s each run
+~~29. Consider caching the tailwind store path in CI (`nix build .#tailwindcss` warm) — css job took 26-35s each run~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f34 carries the same item
 
 ~~30. Retire `/tmp/test-core` scratch dirs (consumer-verify leftovers)~~ done — resolved 2026-11-24: /tmp/test-core does not exist anymore (tmp cleanup retired the consumer-verify leftovers; nothing to delete)
 
@@ -176,16 +184,22 @@
 ~~35. Release-notes file: confirm the in-repo copy (`docs/notes/v0.2.0-release-notes.md`) stays the single source for future regenerations of the GitHub Release body~~ done — verified 2026-11-28: docs/notes/release-runbook.md:24-27 makes the in-repo notes file the single source for the GitHub release body, and docs/notes/v0.2.0-release-notes.md matches the live v0.2.0 release body
 
 **Owner-decision queue (from the digest):**
-36. go-humanize/samber-lo fleet decisions (dustin is now a direct dep — re-affirm or plan the swap) **→ routed to docs/status/owner-decisions-digest.md rows "go-humanize adopt/accept-with-reason" and "samber/lo adopt-or-suppress" (both still open; dustin/go-humanize v1.1.0 is a direct dep in hub/go.mod, verified 2026-11-28)**
-37. Forgejo repo visibility (public?) **→ routed to TODO_LIST Blocked (owner decisions) row "Forgejo repo visibility (lars/go-compliance → public?)"**
-38. `sqlite3` VACUUM + cache-DB deletion machine hygiene rows (blocked, owner-only) **→ routed to TODO_LIST Blocked (owner decisions) rows "`sqlite3 ~/.local/state/buildflow/buildflow.db VACUUM` (1.03 GB)" and "Delete the expendable 0.51 GB cache DB" (same rows in docs/status/owner-decisions-digest.md, Environment hygiene)**
-39. docs-gates fleet pin bump past `e305834` (adds `rows` verb) **→ routed to TODO_LIST Low Impact row "Fleet docs-gates pin bump past `e305834` (adds the `rows` verb)" (same item in docs/status/owner-decisions-digest.md, Fleet-layer)**
-40. README installation section (structure-linter's cheap half) **→ routed to docs/status/owner-decisions-digest.md row "structure-linter layout items (`assets/`, root `internal/`, README install section)" ("README install section is the cheap half")**
+~~36. go-humanize/samber-lo fleet decisions (dustin is now a direct dep — re-affirm or plan the swap)~~ **→ routed to docs/status/owner-decisions-digest.md rows "go-humanize adopt/accept-with-reason" and "samber/lo adopt-or-suppress" (both still open; dustin/go-humanize v1.1.0 is a direct dep in hub/go.mod, verified 2026-11-28)**
+
+~~37. Forgejo repo visibility (public?)~~ **→ routed to TODO_LIST Blocked (owner decisions) row "Forgejo repo visibility (lars/go-compliance → public?)"**
+
+~~38. `sqlite3` VACUUM + cache-DB deletion machine hygiene rows (blocked, owner-only)~~ **→ routed to TODO_LIST Blocked (owner decisions) rows "`sqlite3 ~/.local/state/buildflow/buildflow.db VACUUM` (1.03 GB)" and "Delete the expendable 0.51 GB cache DB" (same rows in docs/status/owner-decisions-digest.md, Environment hygiene)**
+
+~~39. docs-gates fleet pin bump past `e305834` (adds `rows` verb)~~ **→ routed to TODO_LIST Low Impact row "Fleet docs-gates pin bump past `e305834` (adds the `rows` verb)" (same item in docs/status/owner-decisions-digest.md, Fleet-layer)**
+
+~~40. README installation section (structure-linter's cheap half)~~ **→ routed to docs/status/owner-decisions-digest.md row "structure-linter layout items (`assets/`, root `internal/`, README install section)" ("README install section is the cheap half")**
 
 **Stretch/architecture:**
-41. Consider `git-cliff`-style CHANGELOG automation from commit history (the daemon's commit messages are the only signal today)
-42. Consider a `compliance-hub version` subcommand stamping the ldflags version (release verification would stop needing proxy round-trips)
-43. Nightly `nix flake update` bot with auto-regen of css artifacts (keeps the pin honest)
+~~41. Consider `git-cliff`-style CHANGELOG automation from commit history (the daemon's commit messages are the only signal today)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f30 carries the same item
+
+~~42. Consider a `compliance-hub version` subcommand stamping the ldflags version (release verification would stop needing proxy round-trips)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f20 carries the same item
+
+~~43. Nightly `nix flake update` bot with auto-regen of css artifacts (keeps the pin honest)~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f32 carries the same item
 
 ~~44. Add the hub module to the release shape QUESTION: hub/vX.Y.Z tags were deliberately never cut (binary-via-nix posture) — document that decision in STACK.md so future sessions don't re-litigate~~ done — in the release runbook rather than STACK.md: docs/notes/release-runbook.md:12-18 records the never-tagged hub posture and the do-not-re-litigate rule; note the runbook's own pointer "STACK.md records the decision" is dangling — STACK.md carries no such entry (checked 2026-11-28)
 
@@ -194,7 +208,9 @@
 ~~46. Evaluate GoReleaser for the compliance-hub binary (GitHub Release currently ships no artifacts)~~ **Won't implement — the hub ships as a nix flake package built from the committed tree (`scripts/deploy-hub.sh`, `git+file://<repo>?rev=HEAD#compliance-hub`) and the hub module is deliberately not go-get-able; nothing downloads a GitHub Release artifact, so a second release pipeline would be a split brain. Revisit if the hub must run on a host without nix (verdict 2026-11-28).**
 
 47. Wire the exit-code probe + BD003 + stack-drift into a single local `just`-style script (flake.nix app) so the battery is one command
-48. Cross-repo: go-health-dashboard citation (`handlers.go:280`) lives in a SIBLING repo — its own citation drift is invisible to this gate; propose the fleet citation checker
+
+~~48. Cross-repo: go-health-dashboard citation (`handlers.go:280`) lives in a SIBLING repo — its own citation drift is invisible to this gate; propose the fleet citation checker~~ superseded by docs/status/2026-11-24_21-34_full-readiness-status-a-to-g.md — its §f33 carries the same item
+
 49. Consider making the citation gate cover docs/status + docs/guides too (currently only docs/review/libs)
 50. Post-mortem the pipe-masking pattern into a crush-config hook SKETCH (owner mandate needed)
 
