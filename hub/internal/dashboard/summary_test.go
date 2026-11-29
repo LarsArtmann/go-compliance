@@ -90,9 +90,9 @@ var _ = Describe("fleet summary", func() {
 		It("show the selected state on first paint, without JavaScript", func() {
 			html := renderSummary(map[string]int{"failing": 3}, 3, "failing")
 
-			Expect(html).To(MatchRegexp(` class="min-h-8[^"]*bg-accent-50[^"]*" aria-pressed="true">Failing`))
-			Expect(html).To(MatchRegexp(` class="min-h-8[^"]*bg-white[^"]*" aria-pressed="false">All`))
-			Expect(html).To(MatchRegexp(` class="min-h-8[^"]*bg-white[^"]*" aria-pressed="false">Compliant`))
+			Expect(html).To(MatchRegexp(` class="[^"]*\bbg-accent-600\b[^"]*" aria-pressed="true">Failing`))
+			Expect(html).To(MatchRegexp(` class="[^"]*\bbg-white\b[^"]*" aria-pressed="false">All`))
+			Expect(html).To(MatchRegexp(` class="[^"]*\bbg-white\b[^"]*" aria-pressed="false">Compliant`))
 		})
 
 		It("keep the pressed state and the look in step with the filter signal", func() {
@@ -107,8 +107,8 @@ var _ = Describe("fleet summary", func() {
 			// booleans; a class string would be iterated character by
 			// character and the selection would never show.
 			Expect(html).To(MatchRegexp(
-				`data-class="\{ (?:&#39;|')border-accent-600 bg-accent-50[^"=]*: \$stateFilter===(?:&#39;|')failing(?:&#39;|'), ` +
-					`(?:&#39;|')border-gray-200 bg-white[^"=]*: \$stateFilter!==(?:&#39;|')failing(?:&#39;|') \}"`,
+				`data-class="\{ (?:&#39;|')border-accent-600 bg-accent-600 text-white[^"=]*: \$stateFilter===(?:&#39;|')failing(?:&#39;|'), ` +
+					`(?:&#39;|')border-gray-300 bg-white[^"=]*: \$stateFilter!==(?:&#39;|')failing(?:&#39;|') \}"`,
 			))
 		})
 	})

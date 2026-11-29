@@ -313,6 +313,121 @@ templ SDKScript(props SDKScriptProps) {
 }
 package datastar
 
+import (
+	"strconv"
+
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// signalChipBaseClass is the chip shape both looks share. BaseProps.Class
+// merges into it. The focus ring is pinned to black (light) and white (dark)
+// instead of inheriting currentColor: the pressed look paints the label
+// white, so the inherited ring faded into the light page background exactly
+// when the chip was pressed. The pinned pair keeps WCAG 1.4.11 non-text
+// contrast (3:1) against BOTH adjacent surfaces — the pressed chip's accent
+// fill (accent 600 in both themes) and the page background — in either
+// theme, under the demo's branded accent ramp and the library default alike.
+const signalChipBaseClass = "inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white motion-reduce:transition-none motion-reduce:duration-0"
+
+// signalChipSelectedClass is the pressed look: filled with the accent ramp,
+// white label on top. The fill is the accent 600 shade at rest in BOTH
+// themes and darkens to the 700 shade on hover: the lightest default shades
+// that keep the white label at WCAG AA contrast (4.5:1 for its 14px text —
+// the 500 shade measures 3.8:1 under the library's default ramp). A custom
+// accent ramp must keep that pairing. Only the rim lightens in dark mode.
+// Browser-measured by visualtest.TestDatastarSignalChipContrast.
+const signalChipSelectedClass = "border-accent-600 bg-accent-600 text-white hover:bg-accent-700 dark:border-accent-500 dark:bg-accent-600 dark:text-white dark:hover:bg-accent-700"
+
+// signalChipUnselectedClass is the unpressed look: outlined neutral.
+const signalChipUnselectedClass = "border-gray-300 bg-white text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+
+// signalChipCountClass is the numeric badge rendered after the label. It
+// steps the font weight down for hierarchy and never the opacity: a count at
+// 70% opacity measured 3.3:1 on the pressed chip and 4.3:1 on white, both
+// under WCAG AA.
+const signalChipCountClass = "ms-1.5 font-normal tabular-nums"
+
+// SignalChip renders a toggle button bound to one Datastar signal. Clicking
+// assigns Value to Signal; the chip's look and aria-pressed state follow the
+// signal from then on, so every chip bound to the same signal stays in sync
+// with no server round-trip.
+//
+// The server-rendered markup is the no-JS state: class and aria-pressed
+// reflect Selected, and a selected chip declares the signal's initial value.
+// The reactive half rides three runtime plugins, each spelled the way the
+// pinned runtime parses it (docs/datastar-runtime-facts.md):
+//
+//   - data-on:click (COLON). The data-on-click spelling names an unknown
+//     plugin that the runtime drops without a log line, leaving a dead chip.
+//   - data-class takes an object of class names to booleans.
+//   - data-attr:aria-pressed yields the strings 'true' or 'false', so the
+//     attribute is always present and valid.
+//
+// The pressed and unpressed looks are fixed to the accent theme; re-theme
+// them through the accent color family. BaseProps.Class overrides the shape
+// classes both looks share.
+//
+// Both looks meet WCAG AA text contrast (4.5:1) in light and dark mode, at
+// rest and on hover, with the library's default accent ramp. The pressed
+// look puts a white label on the accent 600 shade (the 700 shade on hover),
+// so a custom accent ramp must keep those two shades dark enough for white
+// text; the count badge is set apart by font weight, never by opacity.
+templ SignalChip(props SignalChipProps) {
+	{{ live := signalChipIsLive(props.Signal) }}
+	<button
+		type="button"
+		if live {
+			data-on:click={ signalChipClickExpr(props.Signal, props.Value) }
+			data-class={ signalChipClassExpr(props.Signal, props.Value) }
+			data-attr:aria-pressed={ signalChipPressedExpr(props.Signal, props.Value) }
+		}
+		if live && props.Selected {
+			data-signals={ signalChipSignalsExpr(props.Signal, props.Value) }
+		}
+		class={ utils.Class(signalChipBaseClass, signalChipStateClass(props.Selected), props.Class) }
+		aria-pressed={ signalChipPressedValue(props.Selected) }
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		if props.AriaLabel != "" {
+			aria-label={ props.AriaLabel }
+		}
+		{ props.Attrs... }
+	>
+		if props.Count != nil {
+			{ props.Label } <span class={ signalChipCountClass }>{ strconv.Itoa(*props.Count) }</span>
+		} else {
+			{ props.Label }
+		}
+	</button>
+}
+
+// SignalChipGroup renders a named role="group" row of SignalChips bound to
+// one signal. Items render left to right; the item whose Value equals
+// Selected is pressed at first paint and declares the signal's initial value.
+templ SignalChipGroup(props SignalChipGroupProps) {
+	{{
+		label := props.AriaLabel
+		if label == "" {
+			label = signalChipGroupLabel
+		}
+	}}
+	<div
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		class={ utils.Class("flex flex-wrap items-center gap-2", props.Class) }
+		role="group"
+		aria-label={ label }
+		{ props.Attrs... }
+	>
+		for _, item := range props.Items {
+			@SignalChip(signalChipItemProps(props, item))
+		}
+	</div>
+}
+package datastar
+
 import "github.com/larsartmann/templ-components/utils"
 
 // SSEErrorHandlingConfig configures global DataStar SSE error handling.
@@ -15938,6 +16053,2424 @@ func TestAddSmoke(t *testing.T) {
 		})
 	}
 }
+//nolint:err113,gosec // CLI plumbing: messages are printed verbatim (never matched); every path is the consumer's own tree
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// `tc css` keeps the stylesheet inputs templ-components ships in step with the
+// version a consumer's go.mod pins, and verifies that the consumer's Tailwind
+// build reaches them.
+//
+// The library delivers markup as Go source and its styling through the
+// consumer's Tailwind build: a class corpus the scanner reads plus hand-written
+// CSS that build imports. A stale or missing copy renders a page unstyled and
+// fails nowhere, so every copy `tc css sync` writes carries a stamp naming the
+// library version it came from, and `tc css check` fails on version skew, on a
+// missing or drifted copy, and on an entry that never reaches them.
+
+const (
+	// libraryModulePath is the module that ships the stylesheet inputs.
+	libraryModulePath = "github.com/larsartmann/templ-components"
+	// stampMarker opens the stamp line of every library-owned copy.
+	stampMarker = "tc:sync templ-components "
+	// starterEntryName is the consumer-owned Tailwind entry `tc init` scaffolds.
+	starterEntryName = "app.css"
+	// corpusName is the class corpus a Tailwind entry scans in the synced layout.
+	corpusName = "templ-components-classes.txt"
+	// stylesheetName is the library's stylesheet: one file that imports the rest.
+	stylesheetName = "templ-components.css"
+	// customName is the hand-written component CSS.
+	customName = "custom.css"
+	// vendoredStylesheetPath is where `go mod vendor` ships the stylesheet, relative
+	// to the library directory (layout/ embeds it so Go carries it).
+	vendoredStylesheetPath = "layout/styles/" + stylesheetName
+	// vendoredLibraryPath is the library directory inside a vendor tree, relative to
+	// a Tailwind entry that lives one directory below the project root.
+	vendoredLibraryPath = "../vendor/" + libraryModulePath
+	// cssImportDepth bounds how far the wiring check follows local @import chains.
+	cssImportDepth = 3
+	// goModSearchDepth bounds the upward search for go.mod.
+	goModSearchDepth = 32
+	// syncCommand writes the library files of the version go.mod pins, for builds
+	// that compile CSS without a vendor tree. The explicit -mod=mod matters:
+	// cmd/tc is never vendored (a dependency's command packages are not part of
+	// the main module), so a project with a vendor/ directory cannot run it in
+	// the default vendor mode.
+	syncCommand = "GOFLAGS=-mod=mod go run " + libraryModulePath + "/cmd/tc css sync"
+)
+
+// libraryPinModules are the modules whose go.mod version identifies the
+// stylesheet inputs: the root module ships them, and the sibling pins ride
+// the same release, so an icons-only consumer still resolves a version.
+//
+//nolint:gochecknoglobals // static table, the only configuration of tc css
+var libraryPinModules = []string{
+	libraryModulePath,
+	libraryModulePath + "/utils",
+	libraryModulePath + "/icons",
+}
+
+// libraryFile is one stylesheet input the library owns inside a consumer's CSS
+// directory: `tc css sync` writes it and `tc css check` verifies it byte for byte.
+type libraryFile struct {
+	name string
+	// required marks an input every component consumer needs: check fails when it is absent.
+	required bool
+	// plainText marks the class corpus, whose stamp is a `#` line instead of a comment block.
+	plainText bool
+}
+
+// libraryFiles lists the inputs `tc css sync` writes, in output order.
+//
+//nolint:gochecknoglobals,exhaustruct_v5 // static table; the optional inputs leave required at its zero value
+var libraryFiles = []libraryFile{
+	{name: corpusName, required: true, plainText: true},
+	{name: stylesheetName, required: true},
+	{name: customName, required: true},
+	{name: "templ-components-theme.css"},
+	{name: "safelist.css"},
+}
+
+// cssOptions carries the flags of `tc css sync` and `tc css check`.
+type cssOptions struct {
+	// dir overrides where the library-owned files live (default: derived from the entry).
+	dir string
+	// force lets sync replace a differing copy that carries no stamp.
+	force bool
+	// css names one Tailwind entry to inspect instead of discovering every entry.
+	css string
+	// scaffold is the `tc init` contract: fill gaps only, never replace a file.
+	scaffold bool
+}
+
+// cssWiring reports which library inputs the Tailwind entries reach.
+type cssWiring struct {
+	// corpus is set when an entry scans the class corpus.
+	corpus bool
+	// custom is set when an entry imports the library's stylesheet or component CSS.
+	custom bool
+	// libraryDirectory is the library tree an entry scans (a vendor tree or a
+	// checkout); it replaces the corpus, because the tree holds the real sources.
+	libraryDirectory string
+	// vendoredVersions are the library versions vendor/modules.txt records for
+	// the scanned tree (empty outside a vendor tree).
+	vendoredVersions []string
+	// missingVendor is set when an entry scans the library's vendor tree and that
+	// tree does not exist: `go mod vendor` did not run where CSS is compiled.
+	missingVendor bool
+	// curatedVendorFiles counts @source lines that name single files of the
+	// vendor tree: a hand-curated list ships the next component unstyled.
+	curatedVendorFiles int
+}
+
+// syncAction is what cssSync does with one library file in the target directory.
+type syncAction struct {
+	verb    string
+	target  string
+	version string
+	content []byte
+}
+
+// cssDirective is one @import or @source of a stylesheet that names a local file.
+type cssDirective struct {
+	isImport bool
+	target   string
+}
+
+func cmdCSS(args []string) {
+	mode, opts, err := parseCSSArgs(args)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "tc css: %v\n\n", err)
+		cssUsage()
+
+		os.Exit(2)
+	}
+
+	switch mode {
+	case "sync":
+		if err := cssSync(".", opts, os.Stdout); err != nil {
+			failf("css sync: %v", err)
+		}
+	case "check":
+		if failures := cssCheck(".", opts, os.Stdout); failures > 0 {
+			os.Exit(1)
+		}
+	}
+}
+
+func cssUsage() {
+	fmt.Fprintln(os.Stderr, `Usage:
+  tc css sync [--dir DIR] [--force]   Write the library's files for a CSS build without a vendor tree.
+  tc css check [--dir DIR] [--css PATH]
+                                      Fail when Tailwind cannot reach the library.
+
+  When go mod vendor runs before Tailwind, no sync is needed. The entry reads
+  the library straight from the vendor tree:
+    @source "../vendor/github.com/larsartmann/templ-components";
+    @import "../vendor/github.com/larsartmann/templ-components/layout/styles/templ-components.css";
+
+  sync is the fallback for a CSS build that has no Go toolchain and no vendor
+  tree: it writes the class corpus, templ-components.css, custom.css, the theme
+  and the safelist into the directory of your Tailwind entry (or DIR), stamped
+  with the library version, then prints the lines that entry still needs.
+  check verifies either layout and exits 1 on any finding, so CI can gate on it.
+
+Run tc at the version go.mod pins (this form also works in vendored projects):
+  `+syncCommand)
+}
+
+func parseCSSArgs(args []string) (string, cssOptions, error) {
+	opts := defaultCSSOptions()
+
+	if len(args) == 0 {
+		return "", opts, errors.New("expected `sync` or `check`")
+	}
+
+	mode := args[0]
+	if mode != "sync" && mode != "check" {
+		return "", opts, fmt.Errorf("unknown subcommand %q", mode)
+	}
+
+	for i := 1; i < len(args); i++ {
+		switch args[i] {
+		case "--force":
+			opts.force = true
+		case "--dir", "--css":
+			if i+1 >= len(args) {
+				return "", opts, fmt.Errorf("%s requires a value", args[i])
+			}
+
+			i++
+
+			if args[i-1] == "--dir" {
+				opts.dir = args[i]
+			} else {
+				opts.css = args[i]
+			}
+		default:
+			return "", opts, fmt.Errorf("unknown flag %q", args[i])
+		}
+	}
+
+	return mode, opts, nil
+}
+
+// defaultCSSOptions is the flag configuration both css commands start from.
+func defaultCSSOptions() cssOptions {
+	return cssOptions{dir: "", force: false, css: "", scaffold: false}
+}
+
+// cssSync makes the CSS directory hold the stylesheet inputs of the library
+// version go.mod pins. With scaffold set it only fills gaps (`tc init`) and
+// tolerates a project that does not require the library yet. The root is the
+// directory the go.mod search and the entry discovery start from.
+func cssSync(root string, opts cssOptions, out io.Writer) error {
+	if err := syncPinGate(root, opts, out); err != nil {
+		return err
+	}
+
+	directory, entries, err := resolveCSSDirectory(root, opts)
+	if err != nil {
+		return err
+	}
+
+	actions, err := planLibraryFiles(directory, opts)
+	if err != nil {
+		return err
+	}
+
+	if err := os.MkdirAll(directory, 0o750); err != nil {
+		return fmt.Errorf("create dir: %w", err)
+	}
+
+	for _, action := range actions {
+		if action.content != nil {
+			if err := os.WriteFile(action.target, action.content, 0o600); err != nil {
+				return fmt.Errorf("write %s: %w", action.target, err)
+			}
+		}
+
+		note := ""
+		if action.version != "" {
+			note = " (was stamped " + action.version + ")"
+		}
+
+		fmt.Fprintf(out, "tc: %s %s%s\n", action.verb, action.target, note)
+	}
+
+	hintWiring(out, entries, directory)
+
+	return nil
+}
+
+// syncPinGate decides whether a sync may write: go.mod must pin the version
+// this tc embeds, or replace the library with a directory (the tc built from
+// that tree carries that tree's files). Scaffolding tolerates a missing pin.
+func syncPinGate(root string, opts cssOptions, out io.Writer) error {
+	pin, err := libraryPin(root)
+
+	switch {
+	case err != nil && !opts.scaffold:
+		return err
+	case err != nil:
+		fmt.Fprintf(out, "tc css: %v; scaffolding anyway, run `tc css check` after `go get`\n", err)
+	case libraryReplacedLocally(root):
+		fmt.Fprintf(out, "tc css: go.mod replaces %s with a local directory, so the version check is skipped\n",
+			libraryModulePath)
+	case pin != libraryVersion():
+		return errPinMismatch(pin)
+	}
+
+	return nil
+}
+
+// planLibraryFiles decides per library file whether dir already holds the
+// pinned bytes and what to do otherwise. A copy that carries a stamp belongs
+// to `tc css sync` and is refreshed; an unstamped copy that differs may be the
+// consumer's own (an older scaffold, hand edits) and is only replaced with
+// force. A refusal aborts the whole plan, so a run is all or nothing.
+func planLibraryFiles(dir string, opts cssOptions) ([]syncAction, error) {
+	actions := make([]syncAction, 0, len(libraryFiles))
+
+	for _, file := range libraryFiles {
+		content, err := syncedContent(file)
+		if err != nil {
+			return nil, err
+		}
+
+		action := syncAction{
+			verb: "wrote", target: filepath.Join(dir, file.name), version: "", content: content,
+		}
+
+		existing, readErr := os.ReadFile(action.target)
+
+		switch {
+		case errors.Is(readErr, os.ErrNotExist):
+			// Nothing to compare against: write.
+		case readErr != nil:
+			return nil, fmt.Errorf("read %s: %w", action.target, readErr)
+		default:
+			stamped, body := splitStamp(existing)
+
+			canonical, err := libraryContent(file.name)
+			if err != nil {
+				return nil, err
+			}
+
+			switch {
+			case bytes.Equal(body, canonical):
+				action.verb, action.content = "kept", nil
+			case opts.scaffold:
+				action.verb, action.content = "skipped", nil
+			case opts.force || stamped != "":
+				action.verb, action.version = "refreshed", stamped
+			default:
+				return nil, fmt.Errorf(
+					"refusing to overwrite %s: it differs from %s and carries no tc css stamp, "+
+						"so it may hold your own rules. Move those to a stylesheet of your own, then re-run with --force",
+					action.target, libraryVersion(),
+				)
+			}
+		}
+
+		actions = append(actions, action)
+	}
+
+	return actions, nil
+}
+
+// cssCheck fails on version skew, on a stale vendor tree, and when no Tailwind
+// entry reaches the library. Two layouts pass, and nothing else has to:
+//
+//   - vendored: an entry scans the library tree `go mod vendor` shipped and
+//     imports the stylesheet it carries (layout/styles/). Synced files are not
+//     read in this layout, so they are not checked.
+//   - synced: an entry scans the synced class corpus and imports the synced
+//     stylesheet, and every synced file matches the pinned version.
+//
+// It returns the failure count so the caller maps it to an exit code. The root
+// is the directory the go.mod search and the entry discovery start from.
+func cssCheck(root string, opts cssOptions, out io.Writer) int {
+	fmt.Fprintln(out, "tc css check: templ-components stylesheet delivery")
+	fmt.Fprintln(out)
+
+	failures := checkPin(root, out)
+
+	directory, entries, err := resolveCSSDirectory(root, opts)
+	if err != nil {
+		failures += cssReport(out, "Tailwind entry found", false, err.Error())
+
+		return finishCSSCheck(out, failures)
+	}
+
+	wiring := entriesWiring(entries)
+
+	switch {
+	case wiring.libraryDirectory != "":
+		failures += checkVendorVersion(out, root, wiring)
+	case wiring.missingVendor || wiring.curatedVendorFiles > 0:
+		break // The entry asked for the vendor tree; synced files are not what it reads.
+	default:
+		for _, file := range libraryFiles {
+			failures += checkLibraryFile(out, file, filepath.Join(directory, file.name))
+		}
+	}
+
+	failures += checkWiring(out, entries, directory, wiring)
+
+	return finishCSSCheck(out, failures)
+}
+
+// checkPin verifies that go.mod requires exactly the library version this tc
+// embeds, since the files would otherwise not match the module.
+func checkPin(root string, out io.Writer) int {
+	pin, err := libraryPin(root)
+
+	switch {
+	case err != nil:
+		return cssReport(out, "go.mod requires templ-components", false, err.Error())
+	case libraryReplacedLocally(root):
+		return cssReport(
+			out,
+			"go.mod replaces templ-components with a local directory (version check skipped: that tree supplies the files)",
+			true,
+			"",
+		)
+	case pin != libraryVersion():
+		return cssReport(out, "go.mod pin equals this tc ("+pin+" vs "+libraryVersion()+")", false,
+			errPinMismatch(pin).Error())
+	}
+
+	return cssReport(out, "go.mod pin equals this tc ("+pin+")", true, "")
+}
+
+func finishCSSCheck(out io.Writer, failures int) int {
+	fmt.Fprintln(out)
+
+	if failures > 0 {
+		fmt.Fprintf(out, "result: %d check(s) FAILED; see the fix hints above\n", failures)
+	} else {
+		fmt.Fprintln(out, "result: all checks passed")
+	}
+
+	return failures
+}
+
+func checkLibraryFile(out io.Writer, file libraryFile, target string) int {
+	label := file.name + " (" + target + ")"
+
+	existing, err := os.ReadFile(target)
+	if errors.Is(err, os.ErrNotExist) {
+		if !file.required {
+			return 0
+		}
+
+		return cssReport(out, label+" present", false, "run `tc css sync`")
+	}
+
+	if err != nil {
+		return cssReport(out, label+" readable", false, err.Error())
+	}
+
+	stamped, body := splitStamp(existing)
+
+	canonical, err := libraryContent(file.name)
+	if err != nil {
+		return cssReport(out, label, false, err.Error())
+	}
+
+	switch {
+	case bytes.Equal(body, canonical):
+		return cssReport(out, label+" matches "+libraryVersion(), true, "")
+	case stamped != "":
+		return cssReport(out, label+" differs from "+libraryVersion()+" (copy is stamped "+stamped+")", false,
+			"run `tc css sync`")
+	}
+
+	return cssReport(out, label+" differs from "+libraryVersion()+" and carries no tc css stamp", false,
+		"if it holds your own rules, move them to a stylesheet of your own; then run `tc css sync --force`")
+}
+
+// checkVendorVersion verifies that a scanned vendor tree carries the library
+// version go.mod pins: `go mod vendor` has to run after every bump, and a CSS
+// build alone does not notice a stale tree.
+func checkVendorVersion(out io.Writer, root string, wiring cssWiring) int {
+	if len(wiring.vendoredVersions) == 0 || libraryReplacedLocally(root) {
+		return 0
+	}
+
+	pin, err := libraryPin(root)
+	if err != nil {
+		return 0
+	}
+
+	for _, version := range wiring.vendoredVersions {
+		if version != pin {
+			return cssReport(
+				out,
+				"vendor tree matches the go.mod pin ("+strings.Join(wiring.vendoredVersions, ", ")+" vs "+pin+")",
+				false,
+				"run `go mod vendor`: the vendor tree was not refreshed after the bump",
+			)
+		}
+	}
+
+	return cssReport(out, "vendor tree matches the go.mod pin ("+pin+")", true, "")
+}
+
+// entriesWiring merges what the Tailwind entries reach. An entry that skips
+// the library does not fail the check: a project may compile stylesheets that
+// never render it.
+func entriesWiring(entries []string) cssWiring {
+	merged := emptyWiring()
+
+	for _, entry := range entries {
+		wiring, err := entryWiring(entry)
+		if err != nil {
+			continue
+		}
+
+		merged.corpus = merged.corpus || wiring.corpus
+		merged.custom = merged.custom || wiring.custom
+		merged.missingVendor = merged.missingVendor || wiring.missingVendor
+		merged.curatedVendorFiles += wiring.curatedVendorFiles
+
+		if merged.libraryDirectory == "" {
+			merged.libraryDirectory = wiring.libraryDirectory
+			merged.vendoredVersions = wiring.vendoredVersions
+		}
+	}
+
+	return merged
+}
+
+func emptyWiring() cssWiring {
+	return cssWiring{
+		corpus: false, custom: false, libraryDirectory: "", vendoredVersions: nil, missingVendor: false,
+		curatedVendorFiles: 0,
+	}
+}
+
+// checkWiring verifies that a Tailwind entry reaches the library's classes and
+// its stylesheet, and names one line per layout for whatever is missing.
+func checkWiring(out io.Writer, entries []string, directory string, wiring cssWiring) int {
+	failures := 0
+
+	switch {
+	case wiring.libraryDirectory != "":
+		failures += cssReport(out, "a Tailwind entry scans the library sources ("+wiring.libraryDirectory+")", true, "")
+	case wiring.corpus:
+		failures += cssReport(out, "a Tailwind entry scans "+corpusName, true, "")
+	case wiring.missingVendor:
+		failures += cssReport(out, "a Tailwind entry scans the library's vendor tree", false,
+			"the entry names the vendor tree but it does not exist here; run `go mod vendor` before Tailwind")
+	case wiring.curatedVendorFiles > 0:
+		failures += cssReport(out, "a Tailwind entry reaches the library's classes", false,
+			strconv.Itoa(wiring.curatedVendorFiles)+" single library files are listed by hand; a curated list ships "+
+				"the next component unstyled. Scan the directory instead: "+
+				vendoredSourceLine(entryDirectoryOf(entries)))
+	default:
+		failures += cssReport(out, "a Tailwind entry reaches the library's classes", false,
+			strings.Join(classesHints(entries, directory), "; or "))
+	}
+
+	if wiring.custom {
+		failures += cssReport(out, "a Tailwind entry imports the library stylesheet", true, "")
+	} else {
+		failures += cssReport(out, "a Tailwind entry imports the library stylesheet", false,
+			strings.Join(stylesheetHints(entries, directory), "; or "))
+	}
+
+	return failures
+}
+
+// classesHints names the line that lets an entry reach the library's classes,
+// once per layout.
+func classesHints(entries []string, directory string) []string {
+	entryDirectory := entryDirectoryOf(entries)
+
+	return []string{
+		syncedSourceLine(entryDirectory, directory) + " (after `tc css sync`)",
+		vendoredSourceLine(entryDirectory) + " (when `go mod vendor` runs before Tailwind)",
+	}
+}
+
+// stylesheetHints names the line that lets an entry import the library
+// stylesheet, once per layout.
+func stylesheetHints(entries []string, directory string) []string {
+	entryDirectory := entryDirectoryOf(entries)
+
+	return []string{
+		syncedImportLine(entryDirectory, directory) + " (after `tc css sync`)",
+		vendoredImportLine(entryDirectory) + " (when `go mod vendor` runs before Tailwind)",
+	}
+}
+
+// hintWiring prints the lines the Tailwind entry still needs after a sync.
+func hintWiring(out io.Writer, entries []string, directory string) {
+	wiring := emptyWiring()
+	entry := ""
+
+	if len(entries) > 0 {
+		entry = entries[0]
+
+		resolved, err := entryWiring(entry)
+		if err != nil {
+			return
+		}
+
+		wiring = resolved
+	}
+
+	entryDirectory := entryDirectoryOf(entries)
+
+	lines := []string{}
+	if !wiring.corpus {
+		lines = append(lines, syncedSourceLine(entryDirectory, directory))
+	}
+
+	if !wiring.custom {
+		lines = append(lines, syncedImportLine(entryDirectory, directory))
+	}
+
+	if len(lines) == 0 {
+		fmt.Fprintln(out, "tc css: your Tailwind entry already reaches every library file")
+
+		return
+	}
+
+	if entry == "" {
+		fmt.Fprintln(out, "tc css: no Tailwind entry found; add these lines to yours (paths relative to that file):")
+	} else {
+		fmt.Fprintf(out, "tc css: %s does not reach every library file yet; add these lines to it:\n", entry)
+	}
+
+	for _, line := range lines {
+		fmt.Fprintf(out, "  %s\n", line)
+	}
+
+	fmt.Fprintln(out, "then verify with: tc css check")
+}
+
+func entryDirectoryOf(entries []string) string {
+	if len(entries) == 0 {
+		return ""
+	}
+
+	return filepath.Dir(entries[0])
+}
+
+func syncedSourceLine(entryDirectory, directory string) string {
+	return fmt.Sprintf("@source %q;", entryRelative(entryDirectory, directory)+corpusName)
+}
+
+func syncedImportLine(entryDirectory, directory string) string {
+	return fmt.Sprintf("@import %q;", entryRelative(entryDirectory, directory)+stylesheetName)
+}
+
+func vendoredSourceLine(entryDirectory string) string {
+	return fmt.Sprintf("@source %q;", vendoredLibraryRelative(entryDirectory))
+}
+
+func vendoredImportLine(entryDirectory string) string {
+	return fmt.Sprintf("@import %q;", vendoredLibraryRelative(entryDirectory)+"/"+vendoredStylesheetPath)
+}
+
+// entryRelative is the synced library directory as a CSS path relative to the
+// entry, with a trailing slash.
+func entryRelative(entryDirectory, directory string) string {
+	relative, err := filepath.Rel(entryDirectory, directory)
+	if err != nil || relative == "." {
+		return "./"
+	}
+
+	return cssRelative(relative) + "/"
+}
+
+// vendoredLibraryRelative is the library's vendor directory as a CSS path
+// relative to the entry. When the project has no vendor tree yet, it is the
+// conventional path of an entry one directory below the project root, which
+// is where `go mod vendor` will create it.
+func vendoredLibraryRelative(entryDirectory string) string {
+	directory := entryDirectory
+
+	for range goModSearchDepth {
+		candidate := filepath.Join(directory, "vendor", libraryModulePath)
+		if isLibraryDirectory(candidate) {
+			relative, err := filepath.Rel(entryDirectory, candidate)
+			if err == nil {
+				return cssRelative(relative)
+			}
+		}
+
+		parent := filepath.Dir(directory)
+		if parent == directory {
+			break
+		}
+
+		directory = parent
+	}
+
+	return vendoredLibraryPath
+}
+
+// cssRelative renders a relative path the way a CSS directive wants it:
+// forward slashes, and a leading "./" for plain sibling names.
+func cssRelative(relative string) string {
+	relative = filepath.ToSlash(filepath.Clean(relative))
+	if !strings.HasPrefix(relative, ".") {
+		relative = "./" + relative
+	}
+
+	return relative
+}
+
+// cssReport prints one pass/fail line and returns 1 on failure.
+func cssReport(out io.Writer, name string, ok bool, hint string) int {
+	state := "pass"
+	if !ok {
+		state = "FAIL"
+	}
+
+	fmt.Fprintf(out, "  [%s] %s\n", state, name)
+
+	if !ok && hint != "" {
+		fmt.Fprintf(out, "         fix: %s\n", hint)
+	}
+
+	if !ok {
+		return 1
+	}
+
+	return 0
+}
+
+// resolveCSSDirectory returns where the library-owned files live and the
+// Tailwind entries to inspect. Without --dir the directory is derived from the
+// first entry: the folder holding a library file the entry references, else
+// the folder of the entry itself.
+func resolveCSSDirectory(root string, opts cssOptions) (string, []string, error) {
+	entries, err := tailwindEntries(root, opts)
+	if err != nil {
+		return "", nil, err
+	}
+
+	if opts.dir != "" {
+		absolute, absErr := filepath.Abs(opts.dir)
+		if absErr != nil {
+			return "", entries, fmt.Errorf("resolve %s: %w", opts.dir, absErr)
+		}
+
+		return absolute, entries, nil
+	}
+
+	if len(entries) == 0 {
+		return "", nil, errors.New(
+			"no Tailwind entry found (a css file importing tailwindcss, searched from the current directory, " +
+				"skipping node_modules/vendor/.git); run `tc init` first or pass --dir DIR",
+		)
+	}
+
+	absolute, err := filepath.Abs(libraryDirectory(entries[0]))
+	if err != nil {
+		return "", entries, fmt.Errorf("resolve %s: %w", entries[0], err)
+	}
+
+	return absolute, entries, nil
+}
+
+// libraryDirectory derives the library file directory from what an entry
+// references: a referenced file whose content is a library file, else a
+// referenced path that names one (not synced yet), else the entry's own
+// directory. Matching content first keeps a project's own custom.css from
+// being mistaken for the library's.
+func libraryDirectory(entry string) string {
+	chain := stylesheetChain(entry)
+
+	for _, stylesheet := range chain {
+		for _, reference := range stylesheetReferences(stylesheet) {
+			if fileMatches(reference, isLibraryFile(filepath.Base(reference))) {
+				return filepath.Dir(reference)
+			}
+		}
+	}
+
+	for _, stylesheet := range chain {
+		for _, reference := range stylesheetReferences(stylesheet) {
+			if isLibraryFile(filepath.Base(reference)) != "" {
+				return filepath.Dir(reference)
+			}
+		}
+	}
+
+	return filepath.Dir(entry)
+}
+
+// isLibraryFile maps a canonical file name to itself, or "" for anything else.
+func isLibraryFile(name string) string {
+	for _, file := range libraryFiles {
+		if file.name == name {
+			return name
+		}
+	}
+
+	return ""
+}
+
+// stylesheetReferences lists the local paths a stylesheet's @import and
+// @source directives name, whether or not the files exist.
+func stylesheetReferences(stylesheet string) []string {
+	directives := cssDirectives(textFile(stylesheet))
+	references := make([]string, 0, len(directives))
+
+	for _, directive := range directives {
+		path := directive.target
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(filepath.Dir(stylesheet), filepath.FromSlash(directive.target))
+		}
+
+		references = append(references, path)
+	}
+
+	return references
+}
+
+// tailwindEntries returns the stylesheets the consumer's build compiles: the
+// --css override, or every css file under root that imports tailwindcss.
+func tailwindEntries(root string, opts cssOptions) ([]string, error) {
+	if opts.css != "" {
+		if _, err := os.Stat(opts.css); err != nil {
+			return nil, fmt.Errorf("read %s: %w", opts.css, err)
+		}
+
+		return []string{opts.css}, nil
+	}
+
+	entries := []string{}
+
+	err := filepath.WalkDir(root, func(path string, dirent os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return nil //nolint:nilerr // unreadable entries are not this check's business
+		}
+
+		if dirent.IsDir() && cssDirPruned(root, path, dirent.Name()) {
+			return filepath.SkipDir
+		}
+
+		if dirent.IsDir() || !strings.HasSuffix(path, ".css") {
+			return nil
+		}
+
+		content, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return nil //nolint:nilerr // an unreadable stylesheet is not an entry either
+		}
+
+		text := stripCSSComments(string(content))
+		if strings.Contains(text, `@import "tailwindcss`) || strings.Contains(text, `@import 'tailwindcss`) {
+			entries = append(entries, path)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("walk %s: %w", root, err)
+	}
+
+	return entries, nil
+}
+
+// stylesheetChain returns the entry followed by every local stylesheet it
+// imports, transitively, up to cssImportDepth levels.
+func stylesheetChain(entry string) []string {
+	chain := []string{entry}
+
+	for range cssImportDepth {
+		added := false
+
+		for _, stylesheet := range slices.Clone(chain) {
+			content, err := os.ReadFile(stylesheet)
+			if err != nil {
+				continue
+			}
+
+			for _, directive := range cssDirectives(string(content)) {
+				if !directive.isImport {
+					continue
+				}
+
+				target, ok := resolveCSSReference(stylesheet, directive.target, true)
+				if !ok || slices.Contains(chain, target) {
+					continue
+				}
+
+				chain = append(chain, target)
+				added = true
+			}
+		}
+
+		if !added {
+			break
+		}
+	}
+
+	return chain
+}
+
+// entryWiring reports what an entry reaches, looking through the stylesheets
+// it imports: the synced class corpus or the library's own tree for classes,
+// and the library stylesheet (or its component CSS) for the hand-written rules.
+func entryWiring(entry string) (cssWiring, error) {
+	wiring := emptyWiring()
+
+	for _, stylesheet := range stylesheetChain(entry) {
+		if err := wiring.read(stylesheet); err != nil {
+			return wiring, err
+		}
+	}
+
+	return wiring, nil
+}
+
+// read folds one stylesheet's @import and @source directives into the wiring.
+func (wiring *cssWiring) read(stylesheet string) error {
+	content, err := os.ReadFile(stylesheet)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", stylesheet, err)
+	}
+
+	for _, directive := range cssDirectives(string(content)) {
+		path := lexicalReference(stylesheet, directive.target)
+
+		if directive.isImport {
+			wiring.custom = wiring.custom || fileMatches(path, stylesheetName) || fileMatches(path, customName)
+
+			continue
+		}
+
+		if fileMatches(path, corpusName) {
+			wiring.corpus = true
+
+			continue
+		}
+
+		if isVendoredLibraryPath(path) {
+			info, statErr := os.Stat(path)
+			if statErr != nil {
+				wiring.missingVendor = true
+
+				continue
+			}
+
+			if !info.IsDir() {
+				wiring.curatedVendorFiles++
+
+				continue
+			}
+		}
+
+		if isLibraryDirectory(path) {
+			wiring.corpus = true
+			wiring.libraryDirectory = path
+			wiring.vendoredVersions = vendoredVersions(path)
+		}
+	}
+
+	return nil
+}
+
+// isVendoredLibraryPath reports whether a path lies in the library's vendor
+// directory, whatever exists there. The surrounding slashes make the test
+// work for a relative path too (entries are discovered relative to the project
+// root) and stop a sibling module with a longer name from matching.
+func isVendoredLibraryPath(path string) bool {
+	normalized := "/" + filepath.ToSlash(path) + "/"
+
+	return strings.Contains(normalized, "/vendor/"+libraryModulePath+"/")
+}
+
+// lexicalReference is the path a directive names, relative to the stylesheet
+// that carries it. A glob narrows to the directory it starts from, which is
+// what identifies a library tree.
+func lexicalReference(stylesheet, target string) string {
+	if cut := strings.IndexAny(target, "*?[{"); cut >= 0 {
+		target = target[:cut]
+	}
+
+	if !filepath.IsAbs(target) {
+		target = filepath.Join(filepath.Dir(stylesheet), filepath.FromSlash(target))
+	}
+
+	return filepath.Clean(target)
+}
+
+// isLibraryDirectory reports whether path is the library's own tree: a
+// checkout (its go.mod names the library module) or a vendored copy (the
+// enclosing vendor/modules.txt lists it). Directory names alone would do:
+// consumers have `layout/` and `utils/` directories of their own.
+func isLibraryDirectory(path string) bool {
+	info, err := os.Stat(path)
+	if err != nil || !info.IsDir() {
+		return false
+	}
+
+	content, err := os.ReadFile(filepath.Join(path, "go.mod"))
+	if err == nil {
+		for line := range strings.SplitSeq(string(content), "\n") {
+			if strings.TrimSpace(line) == "module "+libraryModulePath {
+				return true
+			}
+		}
+	}
+
+	return len(vendoredVersions(path)) > 0
+}
+
+// vendoredVersions are the library versions vendor/modules.txt records for a
+// vendored library directory; empty when the directory is not in a vendor tree.
+func vendoredVersions(path string) []string {
+	directory := path
+
+	for range goModSearchDepth {
+		if filepath.Base(directory) == "vendor" {
+			return moduleVersions(filepath.Join(directory, "modules.txt"))
+		}
+
+		parent := filepath.Dir(directory)
+		if parent == directory {
+			break
+		}
+
+		directory = parent
+	}
+
+	return nil
+}
+
+// moduleVersions lists the distinct versions vendor/modules.txt records for
+// the library and its sibling modules.
+func moduleVersions(modulesTxt string) []string {
+	versions := []string{}
+
+	for line := range strings.SplitSeq(textFile(modulesTxt), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 3 || fields[0] != "#" || !isLibraryModule(fields[1]) {
+			continue
+		}
+
+		if !slices.Contains(versions, fields[2]) {
+			versions = append(versions, fields[2])
+		}
+	}
+
+	return versions
+}
+
+func isLibraryModule(module string) bool {
+	return module == libraryModulePath || strings.HasPrefix(module, libraryModulePath+"/")
+}
+
+// textFile reads a file, or "" when it cannot be read.
+func textFile(path string) string {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+
+	return string(content)
+}
+
+// cssDirectives lists the @import and @source directives of a stylesheet that
+// name a local file. Comments, exclusions (`@source not`), inline candidates,
+// the tailwindcss module itself and remote urls are left out.
+func cssDirectives(text string) []cssDirective {
+	directives := []cssDirective{}
+
+	for line := range strings.SplitSeq(stripCSSComments(text), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 || fields[1] == "not" || strings.HasPrefix(fields[1], "inline(") {
+			continue
+		}
+
+		directive := cssDirective{isImport: fields[0] == "@import", target: ""}
+		if fields[0] != "@import" && fields[0] != "@source" {
+			continue
+		}
+
+		directive.target = directiveTarget(line)
+		if namesLocalFile(directive) {
+			directives = append(directives, directive)
+		}
+	}
+
+	return directives
+}
+
+// directiveTarget extracts the path of one directive: the first quoted string,
+// else the bare token after the keyword.
+func directiveTarget(line string) string {
+	if quote := strings.IndexAny(line, `"'`); quote >= 0 {
+		if end := strings.IndexByte(line[quote+1:], line[quote]); end >= 0 {
+			return line[quote+1 : quote+1+end]
+		}
+	}
+
+	return strings.TrimSuffix(strings.Fields(line)[1], ";")
+}
+
+func namesLocalFile(directive cssDirective) bool {
+	if directive.target == "" || strings.Contains(directive.target, "url(") ||
+		strings.Contains(directive.target, "//") {
+		return false
+	}
+
+	if !directive.isImport {
+		return true
+	}
+
+	return directive.target != "tailwindcss" && !strings.HasPrefix(directive.target, "tailwindcss/")
+}
+
+// resolveCSSReference maps a directive target to the file it names, relative
+// to the stylesheet that carries it (Tailwind resolves every @source and
+// @import path against the stylesheet's own directory, never the CWD).
+func resolveCSSReference(stylesheet, target string, isImport bool) (string, bool) {
+	path := target
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(filepath.Dir(stylesheet), filepath.FromSlash(target))
+	}
+
+	if _, err := os.Stat(path); err == nil {
+		return path, true
+	}
+
+	if isImport {
+		if _, err := os.Stat(path + ".css"); err == nil {
+			return path + ".css", true
+		}
+	}
+
+	return "", false
+}
+
+// fileMatches reports whether path holds exactly the canonical library file.
+func fileMatches(path, name string) bool {
+	if name == "" {
+		return false
+	}
+
+	existing, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+
+	canonical, err := libraryContent(name)
+	if err != nil {
+		return false
+	}
+
+	_, body := splitStamp(existing)
+
+	return bytes.Equal(body, canonical)
+}
+
+// stripCSSComments removes /* */ comments, honoring quoted strings: a glob
+// such as "../**/*.templ" contains both comment delimiters and must survive.
+func stripCSSComments(text string) string {
+	var builder strings.Builder
+
+	builder.Grow(len(text))
+
+	var quote byte
+
+	for i := 0; i < len(text); i++ {
+		current := text[i]
+
+		switch {
+		case quote != 0:
+			if current == quote {
+				quote = 0
+			}
+
+			builder.WriteByte(current)
+		case current == '"' || current == '\'':
+			quote = current
+
+			builder.WriteByte(current)
+		case strings.HasPrefix(text[i:], "/*"):
+			end := strings.Index(text[i:], "*/")
+			if end < 0 {
+				return builder.String()
+			}
+
+			i += end + len("*/") - 1
+		default:
+			builder.WriteByte(current)
+		}
+	}
+
+	return builder.String()
+}
+
+// libraryPin returns the templ-components version the nearest go.mod requires.
+func libraryPin(start string) (string, error) {
+	goModPath, found := findGoMod(start)
+	if !found {
+		return "", fmt.Errorf(
+			"no go.mod found from %s upward; run inside the Go module that requires %s",
+			start, libraryModulePath,
+		)
+	}
+
+	content, err := os.ReadFile(goModPath)
+	if err != nil {
+		return "", fmt.Errorf("read %s: %w", goModPath, err)
+	}
+
+	for _, module := range libraryPinModules {
+		if version, found := requireVersion(string(content), module); found {
+			return version, nil
+		}
+	}
+
+	return "", fmt.Errorf(
+		"%s does not require %s; run `go get %s` first", goModPath, libraryModulePath, libraryModulePath,
+	)
+}
+
+// libraryReplacedLocally reports whether the nearest go.mod replaces the
+// library with a directory. Go then records no version for it (tidy writes
+// the zero pseudo-version), and the tc built from the replaced tree carries
+// the files of exactly that tree, so a version comparison would only refuse
+// a correct setup.
+func libraryReplacedLocally(start string) bool {
+	goModPath, found := findGoMod(start)
+	if !found {
+		return false
+	}
+
+	content, err := os.ReadFile(goModPath)
+	if err != nil {
+		return false
+	}
+
+	for raw := range strings.SplitSeq(string(content), "\n") {
+		fields := strings.Fields(stripLineComment(raw))
+
+		singleLine := len(fields) == 4 && fields[0] == "replace" && fields[1] == libraryModulePath &&
+			fields[2] == "=>"
+		inBlock := len(fields) == 3 && fields[0] == libraryModulePath && fields[1] == "=>"
+
+		switch {
+		case singleLine && isLocalReplaceTarget(fields[3]), inBlock && isLocalReplaceTarget(fields[2]):
+			return true
+		}
+	}
+
+	return false
+}
+
+// isLocalReplaceTarget reports whether a replace target is a directory on
+// disk rather than a module version.
+func isLocalReplaceTarget(target string) bool {
+	return filepath.IsAbs(target) || strings.HasPrefix(target, "./") || strings.HasPrefix(target, "../")
+}
+
+// findGoMod locates the nearest go.mod at or above start.
+func findGoMod(start string) (string, bool) {
+	directory := start
+
+	for range goModSearchDepth {
+		candidate := filepath.Join(directory, "go.mod")
+		if _, err := os.Stat(candidate); err == nil {
+			return candidate, true
+		}
+
+		parent := filepath.Dir(directory)
+		if parent == directory {
+			break
+		}
+
+		directory = parent
+	}
+
+	return "", false
+}
+
+func libraryVersion() string {
+	return "v" + utils.Version
+}
+
+// errPinMismatch explains how to reach a tc that matches the pinned module.
+func errPinMismatch(pin string) error {
+	return fmt.Errorf(
+		"go.mod pins %s but this tc is %s, so its files would not match your module. Run: %s",
+		pin, libraryVersion(), syncCommand,
+	)
+}
+
+// requireVersion extracts the version of modulePath from go.mod content
+// WITHOUT golang.org/x/mod (the dependency budget is closed, #35): both the
+// single-line and the block require forms resolve, `// indirect` suffixes and
+// trailing comments are stripped, and other directives (replace/exclude) are
+// ignored because their lines never carry a require-shaped version field.
+func requireVersion(content, modulePath string) (string, bool) {
+	scanner := requireScanner{modulePath: modulePath, inRequireBlock: false}
+
+	for raw := range strings.SplitSeq(content, "\n") {
+		line := stripLineComment(strings.TrimSpace(raw))
+		if line == "" {
+			continue
+		}
+
+		if version, found := scanner.line(strings.Fields(line)); found {
+			return version, true
+		}
+	}
+
+	return "", false
+}
+
+// requireScanner tracks whether the go.mod lines it sees lie inside a require
+// block, and recognizes the lines that pin its module.
+type requireScanner struct {
+	modulePath     string
+	inRequireBlock bool
+}
+
+func (scanner *requireScanner) line(fields []string) (string, bool) {
+	blockStart, blockEnd := requireBlockMarkers(fields)
+
+	switch {
+	case blockStart:
+		scanner.inRequireBlock = true
+	case blockEnd:
+		scanner.inRequireBlock = false
+	case scanner.inRequireBlock && scanner.isBlockPin(fields):
+		return fields[1], true
+	case scanner.isSingleLinePin(fields):
+		return fields[2], true
+	}
+
+	return "", false
+}
+
+// isBlockPin matches `github.com/x/y v1.2.3 [// indirect]` inside a require block.
+func (scanner *requireScanner) isBlockPin(fields []string) bool {
+	return len(fields) >= 2 && fields[0] == scanner.modulePath && isVersionLiteral(fields[1])
+}
+
+// isSingleLinePin matches `require github.com/x/y v1.2.3`.
+func (scanner *requireScanner) isSingleLinePin(fields []string) bool {
+	return len(fields) >= 3 && fields[0] == "require" && fields[1] == scanner.modulePath &&
+		isVersionLiteral(fields[2])
+}
+
+// libraryContent returns the canonical bytes of a library file as this tc
+// embeds them.
+func libraryContent(name string) ([]byte, error) {
+	content, err := sourcesFS.ReadFile(filepath.Join("_sources", "starter", name))
+	if err != nil {
+		return nil, fmt.Errorf("read embedded %s: %w", name, err)
+	}
+
+	return content, nil
+}
+
+// syncedContent is what `tc css sync` writes: the stamp line above the
+// canonical bytes.
+func syncedContent(file libraryFile) ([]byte, error) {
+	content, err := libraryContent(file.name)
+	if err != nil {
+		return nil, err
+	}
+
+	stamp := "/* " + stampText() + " */"
+	if file.plainText {
+		stamp = "# " + stampText()
+	}
+
+	return append([]byte(stamp+"\n"), content...), nil
+}
+
+// stampText names the library version and the command that regenerates a copy.
+func stampText() string {
+	return stampMarker + libraryVersion() +
+		" (library-owned, do not edit; regenerate with: " + syncCommand + ")"
+}
+
+// splitStamp separates the stamp line of a library-owned copy from its body
+// and returns the version the stamp names ("" when the file is unstamped).
+func splitStamp(content []byte) (string, []byte) {
+	first, rest, _ := bytes.Cut(content, []byte("\n"))
+
+	stamp, found := bytes.CutPrefix(first, []byte("/* "+stampMarker))
+	if !found {
+		stamp, found = bytes.CutPrefix(first, []byte("# "+stampMarker))
+	}
+
+	if !found {
+		return "", content
+	}
+
+	version, _, _ := bytes.Cut(stamp, []byte(" "))
+
+	return string(version), rest
+}
+package main
+
+import (
+	"bytes"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestCSSCheckNamesAMissingVendorTree covers the failure that ships unstyled
+// pages silently: the entry names the library's vendor tree, but no tree
+// exists where CSS is compiled (`go mod vendor` did not run). The check must
+// say that, not ask for synced files.
+func TestCSSCheckNamesAMissingVendorTree(t *testing.T) {
+	t.Parallel()
+
+	root := newCSSConsumer(t, libraryVersion())
+	writeCSSFile(t, filepath.Join(root, "css", "app.css"), "@import \"tailwindcss\" source(none);\n"+
+		"@source \"../vendor/"+libraryModulePath+"\";\n")
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 2 {
+		t.Errorf("failures = %d, want 2 (vendor tree missing, stylesheet not imported):\n%s", failures, out.String())
+	}
+
+	if !strings.Contains(out.String(), "a Tailwind entry scans the library's vendor tree") ||
+		!strings.Contains(out.String(), "run `go mod vendor` before Tailwind") {
+		t.Errorf("the missing vendor tree should be named with its fix:\n%s", out.String())
+	}
+
+	if strings.Contains(out.String(), corpusName+" (") {
+		t.Errorf("an entry that names the vendor tree wants vendoring, not synced files:\n%s", out.String())
+	}
+}
+
+// TestCSSCheckFromTheProjectRoot runs the check the way the command does:
+// from the project root, with entry paths relative to it. The glob form of the
+// vendor line is the one consumers write by hand.
+func TestCSSCheckFromTheProjectRoot(t *testing.T) { // t.Chdir cannot run in parallel
+	root := newCSSConsumer(t, libraryVersion())
+	writeCSSFile(t, filepath.Join(root, "css", "app.css"), "@import \"tailwindcss\" source(none);\n"+
+		"@source \"../vendor/"+libraryModulePath+"/**/*.templ\";\n")
+
+	t.Chdir(root)
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(".", defaultCSSOptions(), &out); failures != 2 {
+		t.Errorf("failures = %d, want 2 (vendor tree missing, stylesheet not imported):\n%s", failures, out.String())
+	}
+
+	if !strings.Contains(out.String(), "a Tailwind entry scans the library's vendor tree") ||
+		strings.Contains(out.String(), corpusName+" (") {
+		t.Errorf("a relative entry path must still be recognized as the vendor tree:\n%s", out.String())
+	}
+
+	if isVendoredLibraryPath("/src/vendor/" + libraryModulePath + "-other/x.templ") {
+		t.Errorf("a sibling module name that merely starts with the library path is not the library")
+	}
+}
+package main
+
+import (
+	"bytes"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestCSSSyncAcceptsLocalReplace covers the development layout: a `replace`
+// directive points the library at a checkout, so go.mod carries no version for
+// it. The tc built from that tree ships that tree's files, so the version
+// comparison must not refuse.
+func TestCSSSyncAcceptsLocalReplace(t *testing.T) {
+	t.Parallel()
+
+	root := newCSSConsumer(t, "v0.0.0-00010101000000-000000000000")
+	goModPath := filepath.Join(root, "go.mod")
+
+	var out bytes.Buffer
+
+	err := cssSync(root, defaultCSSOptions(), &out)
+	if err == nil || !strings.Contains(err.Error(), "refuses") && !strings.Contains(err.Error(), "go.mod pins") {
+		t.Fatalf("the zero pseudo-version without a replace should be refused, got: %v", err)
+	}
+
+	writeCSSFile(t, goModPath, readCSSFile(t, goModPath)+"\nreplace "+libraryModulePath+" => ../templ-components\n")
+
+	out.Reset()
+
+	if err := cssSync(root, defaultCSSOptions(), &out); err != nil {
+		t.Fatalf("cssSync with a local replace: %v", err)
+	}
+
+	if !strings.Contains(out.String(), "version check is skipped") {
+		t.Errorf("sync should name the skipped version check:\n%s", out.String())
+	}
+
+	out.Reset()
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 2 {
+		t.Errorf("check with a local replace = %d failure(s), want 2 (only the unwired entry):\n%s", failures,
+			out.String())
+	}
+
+	if !strings.Contains(out.String(), "replaces templ-components with a local directory") {
+		t.Errorf("check should report the local replace:\n%s", out.String())
+	}
+
+	writeCSSFile(
+		t,
+		goModPath,
+		strings.Replace(readCSSFile(t, goModPath), " => ../templ-components", " => "+libraryModulePath+" v0.0.1", 1),
+	)
+
+	if libraryReplacedLocally(root) {
+		t.Errorf("a replace with a module version is not a local replace")
+	}
+}
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestStarterEntryCompilesWithTailwind compiles the starter `app.css` exactly
+// as `tc init` leaves it. A CSS comment in the starter once contained a glob
+// with the comment terminator in it, which broke every project scaffolded
+// from it; only the real compiler sees that. Skips without tailwindcss.
+func TestStarterEntryCompilesWithTailwind(t *testing.T) {
+	t.Parallel()
+
+	tailwind, err := exec.LookPath("tailwindcss")
+	if err != nil {
+		t.Skipf("tailwindcss not on PATH: %v", err)
+	}
+
+	starter, err := os.ReadFile(filepath.Join("..", "..", "templates", starterEntryName))
+	if err != nil {
+		t.Fatalf("read the starter entry: %v", err)
+	}
+
+	root := t.TempDir()
+	entry := filepath.Join(root, starterEntryName)
+	writeCSSFile(t, entry, string(starter))
+
+	opts := defaultCSSOptions()
+	opts.dir = root
+	opts.scaffold = true
+
+	if err := cssSync(root, opts, &strings.Builder{}); err != nil {
+		t.Fatalf("cssSync beside the starter: %v", err)
+	}
+
+	output := filepath.Join(t.TempDir(), "styles.css")
+
+	buildErr := exec.CommandContext(t.Context(), tailwind, "--input", entry, "--output", output).Run()
+	if buildErr != nil {
+		t.Fatalf("the starter entry does not compile; `tc init` would scaffold a broken project: %v", buildErr)
+	}
+
+	if compiled := readCSSFile(t, output); !strings.Contains(compiled, ".tc-modal") {
+		t.Errorf("the compiled starter lacks the library's component CSS")
+	}
+}
+package main
+
+import (
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestCSSSyncCompilesWithTailwind is the compile proof behind `tc css sync`:
+// string tests cannot show that Tailwind turns the synced files into CSS. A
+// consumer that syncs and wires its entry gets the library's utility classes
+// (from Go lookup maps and from .templ sources), its component CSS and the
+// safelist in the compiled stylesheet; the same consumer without the library
+// files gets none of them. Skips when tailwindcss is not on PATH.
+func TestCSSSyncCompilesWithTailwind(t *testing.T) {
+	t.Parallel()
+
+	tailwind, err := exec.LookPath("tailwindcss")
+	if err != nil {
+		t.Skipf("tailwindcss not on PATH: %v", err)
+	}
+
+	root := newCSSConsumer(t, libraryVersion())
+	entry := filepath.Join(root, "css", "app.css")
+	writeCSSFile(t, filepath.Join(root, "internal", "views", "page.templ"), `<div class="text-center">own</div>`)
+
+	compile := func() string {
+		output := filepath.Join(t.TempDir(), "styles.css")
+
+		buildErr := exec.CommandContext(t.Context(), tailwind, "--input", entry, "--output", output).Run()
+		if buildErr != nil {
+			t.Fatalf("tailwindcss: %v", buildErr)
+		}
+
+		return readCSSFile(t, output)
+	}
+
+	proofs := []struct {
+		name     string
+		selector string
+	}{
+		{name: "utility from a Go lookup map", selector: ".border-amber-200"},
+		{name: "utility from a .templ source", selector: `.focus\:ring-inset`},
+		{name: "component CSS", selector: ".tc-modal"},
+		{name: "safelisted Grid class", selector: "minmax(160px,1fr)"},
+	}
+
+	before := compile()
+	if !strings.Contains(before, ".text-center") {
+		t.Fatalf("the consumer's own class is missing before the sync, so the compile proof is blind:\n%s", before)
+	}
+
+	for _, proof := range proofs {
+		if strings.Contains(before, proof.selector) {
+			t.Errorf("%s (%s) is present before the sync; the proof cannot show the sync added it", proof.selector,
+				proof.name)
+		}
+	}
+
+	if err := cssSync(root, defaultCSSOptions(), &strings.Builder{}); err != nil {
+		t.Fatalf("cssSync: %v", err)
+	}
+
+	writeCSSFile(t, entry, strings.Replace(readCSSFile(t, entry), "@source ", wiringBlock+"@source ", 1))
+
+	if failures := cssCheck(root, defaultCSSOptions(), &strings.Builder{}); failures != 0 {
+		t.Fatalf("cssCheck reported %d failure(s) on the synced, wired consumer", failures)
+	}
+
+	after := compile()
+
+	for _, proof := range proofs {
+		if !strings.Contains(after, proof.selector) {
+			t.Errorf("%s (%s) is missing from the compiled stylesheet after the sync", proof.selector, proof.name)
+		}
+	}
+}
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const consumerEntry = `@import "tailwindcss" source(none);
+@source "../**/*.templ";
+@custom-variant dark (&:where(.dark, .dark *));
+`
+
+// wiringBlock is what a consumer adds to its entry after the first sync.
+const wiringBlock = `@source "./templ-components-classes.txt";
+@import "./templ-components.css";
+`
+
+// newCSSConsumer writes the smallest project `tc css` operates on: a go.mod
+// pinning the library, and a Tailwind entry at css/app.css.
+func newCSSConsumer(t *testing.T, pin string) string {
+	t.Helper()
+
+	root := t.TempDir()
+	writeCSSFile(t, filepath.Join(root, "go.mod"), "module example.com/app\n\ngo 1.27\n\nrequire (\n\t"+
+		libraryModulePath+" "+pin+"\n\tgithub.com/a-h/templ v0.3.1100 // indirect\n)\n")
+	writeCSSFile(t, filepath.Join(root, "css", "app.css"), consumerEntry)
+
+	return root
+}
+
+// syncedWiredConsumer is a project whose library files are synced and wired.
+func syncedWiredConsumer(t *testing.T) (string, cssOptions) {
+	t.Helper()
+
+	root := newCSSConsumer(t, libraryVersion())
+	opts := defaultCSSOptions()
+
+	if err := cssSync(root, opts, &bytes.Buffer{}); err != nil {
+		t.Fatalf("cssSync: %v", err)
+	}
+
+	entry := filepath.Join(root, "css", "app.css")
+	writeCSSFile(t, entry, strings.Replace(readCSSFile(t, entry), "@source ", wiringBlock+"@source ", 1))
+
+	return root, opts
+}
+
+func writeCSSFile(t *testing.T, path, content string) {
+	t.Helper()
+
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		t.Fatalf("mkdir %s: %v", path, err)
+	}
+
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatalf("write %s: %v", path, err)
+	}
+}
+
+func readCSSFile(t *testing.T, path string) string {
+	t.Helper()
+
+	content, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+
+	return string(content)
+}
+
+func TestCSSSyncWritesStampedLibraryFiles(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+
+	root := newCSSConsumer(t, libraryVersion())
+
+	if err := cssSync(root, defaultCSSOptions(), &out); err != nil {
+		t.Fatalf("cssSync: %v", err)
+	}
+
+	for _, file := range libraryFiles {
+		content := readCSSFile(t, filepath.Join(root, "css", file.name))
+
+		canonical, err := libraryContent(file.name)
+		if err != nil {
+			t.Fatalf("libraryContent(%s): %v", file.name, err)
+		}
+
+		version, body := splitStamp([]byte(content))
+		if version != libraryVersion() {
+			t.Errorf("%s stamped %q, want %q", file.name, version, libraryVersion())
+		}
+
+		if !bytes.Equal(body, canonical) {
+			t.Errorf("%s body differs from the embedded canonical file", file.name)
+		}
+	}
+
+	for _, want := range []string{
+		`@source "./templ-components-classes.txt";`, `@import "./templ-components.css";`,
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("sync output lacks the wiring line %s; got:\n%s", want, out.String())
+		}
+	}
+}
+
+func TestCSSCheckPassesOnSyncedWiredConsumer(t *testing.T) {
+	t.Parallel()
+
+	root, opts := syncedWiredConsumer(t)
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(root, opts, &out); failures != 0 {
+		t.Fatalf("cssCheck reported %d failure(s) on a synced, wired consumer:\n%s", failures, out.String())
+	}
+
+	var syncOut bytes.Buffer
+
+	if err := cssSync(root, opts, &syncOut); err != nil {
+		t.Fatalf("second cssSync: %v", err)
+	}
+
+	if strings.Contains(syncOut.String(), "wrote") || strings.Contains(syncOut.String(), "refreshed") {
+		t.Errorf("second sync rewrote up-to-date files:\n%s", syncOut.String())
+	}
+
+	if !strings.Contains(syncOut.String(), "already reaches every library file") {
+		t.Errorf("second sync should confirm the wiring instead of hinting:\n%s", syncOut.String())
+	}
+}
+
+func TestCSSCheckFailsWhileEntryIsNotWired(t *testing.T) {
+	t.Parallel()
+
+	var out bytes.Buffer
+
+	root := newCSSConsumer(t, libraryVersion())
+
+	if err := cssSync(root, defaultCSSOptions(), &out); err != nil {
+		t.Fatalf("cssSync: %v", err)
+	}
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 2 {
+		t.Errorf("failures = %d, want 2 (classes not reached, stylesheet not imported):\n%s", failures, out.String())
+	}
+
+	for _, want := range []string{
+		"a Tailwind entry reaches the library's classes",
+		"a Tailwind entry imports the library stylesheet",
+		`@source "./templ-components-classes.txt"; (after ` + "`tc css sync`" + `)`,
+		"when `go mod vendor` runs before Tailwind",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("check output lacks %q:\n%s", want, out.String())
+		}
+	}
+}
+
+func TestCSSCheckFailsOnDriftAndMissingFiles(t *testing.T) {
+	t.Parallel()
+
+	root, opts := syncedWiredConsumer(t)
+	custom := filepath.Join(root, "css", customName)
+	corpus := filepath.Join(root, "css", corpusName)
+
+	writeCSSFile(t, custom, readCSSFile(t, custom)+"\n.my-rule {}\n")
+
+	var out bytes.Buffer
+
+	// The entry still imports the synced stylesheet, so only the drifted file counts.
+	failures := cssCheck(root, opts, &out)
+	if failures != 1 || !strings.Contains(out.String(), "differs from "+libraryVersion()) {
+		t.Errorf("drifted custom.css not reported (failures = %d):\n%s", failures, out.String())
+	}
+
+	if err := cssSync(root, opts, &bytes.Buffer{}); err != nil {
+		t.Fatalf("cssSync repairs a stamped copy without --force: %v", err)
+	}
+
+	if err := os.Remove(corpus); err != nil {
+		t.Fatalf("remove corpus: %v", err)
+	}
+
+	out.Reset()
+
+	failures = cssCheck(root, opts, &out)
+	if failures != 2 || !strings.Contains(out.String(), "templ-components-classes.txt ("+corpus+") present") ||
+		!strings.Contains(out.String(), "a Tailwind entry reaches the library's classes") {
+		t.Errorf("missing corpus not reported (failures = %d):\n%s", failures, out.String())
+	}
+
+	if err := cssSync(root, opts, &bytes.Buffer{}); err != nil {
+		t.Fatalf("cssSync restores the corpus: %v", err)
+	}
+
+	out.Reset()
+
+	if failures = cssCheck(root, opts, &out); failures != 0 {
+		t.Errorf("check after repair reported %d failure(s):\n%s", failures, out.String())
+	}
+}
+
+func TestCSSCheckReportsUnstampedDivergentCopy(t *testing.T) {
+	t.Parallel()
+
+	root, opts := syncedWiredConsumer(t)
+	custom := filepath.Join(root, "css", customName)
+
+	writeCSSFile(t, custom, "/* an older scaffold */\n.mine {}\n")
+
+	var out bytes.Buffer
+
+	failures := cssCheck(root, opts, &out)
+	if failures != 1 || !strings.Contains(out.String(), "carries no tc css stamp") ||
+		!strings.Contains(out.String(), "tc css sync --force") {
+		t.Errorf("unstamped divergent copy not reported with the --force hint (failures = %d):\n%s", failures,
+			out.String())
+	}
+}
+
+func TestCSSSyncRefusesVersionMismatch(t *testing.T) {
+	t.Parallel()
+
+	root := newCSSConsumer(t, "v0.0.1")
+
+	err := cssSync(root, defaultCSSOptions(), &bytes.Buffer{})
+	if err == nil || !strings.Contains(err.Error(), "go.mod pins v0.0.1 but this tc is "+libraryVersion()) ||
+		!strings.Contains(err.Error(), syncCommand) {
+		t.Fatalf("mismatched pin should refuse with the pinned-version command, got: %v", err)
+	}
+
+	for _, file := range libraryFiles {
+		if _, statErr := os.Stat(filepath.Join(root, "css", file.name)); statErr == nil {
+			t.Errorf("%s was written although the pin does not match this tc", file.name)
+		}
+	}
+}
+
+func TestCSSSyncRefusesUnstampedDivergentCopy(t *testing.T) {
+	t.Parallel()
+
+	root := newCSSConsumer(t, libraryVersion())
+	custom := filepath.Join(root, "css", customName)
+
+	writeCSSFile(t, custom, "/* mine */\n.mine {}\n")
+
+	err := cssSync(root, defaultCSSOptions(), &bytes.Buffer{})
+	if err == nil || !strings.Contains(err.Error(), "refusing to overwrite") {
+		t.Fatalf("unstamped divergent copy should be refused, got: %v", err)
+	}
+
+	for _, file := range libraryFiles {
+		if file.name == customName {
+			continue
+		}
+
+		if _, statErr := os.Stat(filepath.Join(root, "css", file.name)); statErr == nil {
+			t.Errorf("%s was written although the run was refused (sync must be all or nothing)", file.name)
+		}
+	}
+
+	opts := defaultCSSOptions()
+	opts.force = true
+
+	if err := cssSync(root, opts, &bytes.Buffer{}); err != nil {
+		t.Fatalf("--force cssSync: %v", err)
+	}
+
+	if !strings.HasPrefix(readCSSFile(t, custom), "/* "+stampMarker+libraryVersion()) {
+		t.Errorf("--force did not replace the copy with the stamped canonical file")
+	}
+
+	opts = defaultCSSOptions()
+	opts.scaffold = true
+
+	writeCSSFile(t, custom, "/* mine again */\n.mine {}\n")
+
+	if err := cssSync(root, opts, &bytes.Buffer{}); err != nil {
+		t.Fatalf("scaffold cssSync: %v", err)
+	}
+
+	if readCSSFile(t, custom) != "/* mine again */\n.mine {}\n" {
+		t.Errorf("scaffold mode must never replace an existing file")
+	}
+}
+
+func TestCSSSyncScaffoldsWithoutGoMod(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	opts := defaultCSSOptions()
+	opts.dir = filepath.Join(root, "styles")
+	opts.scaffold = true
+
+	var out bytes.Buffer
+
+	if err := cssSync(root, opts, &out); err != nil {
+		t.Fatalf("scaffold cssSync: %v", err)
+	}
+
+	if !strings.Contains(out.String(), "scaffolding anyway") {
+		t.Errorf("scaffold mode should warn about the missing pin:\n%s", out.String())
+	}
+
+	for _, file := range libraryFiles {
+		if _, err := os.Stat(filepath.Join(opts.dir, file.name)); err != nil {
+			t.Errorf("%s missing after scaffold: %v", file.name, err)
+		}
+	}
+
+	if err := cssSync(root, defaultCSSOptions(), &bytes.Buffer{}); err == nil {
+		t.Errorf("a project without go.mod must not sync outside scaffold mode")
+	}
+}
+
+func TestCSSDirectoryDerivesFromReferencedPaths(t *testing.T) {
+	t.Parallel()
+
+	root := newCSSConsumer(t, libraryVersion())
+	writeCSSFile(
+		t,
+		filepath.Join(root, "css", "app.css"),
+		"@import \"tailwindcss\" source(none);\n@import \"./base.css\";\n",
+	)
+	writeCSSFile(t, filepath.Join(root, "css", "base.css"),
+		"@source \"../lib/tc/templ-components-classes.txt\";\n@import \"../lib/tc/custom.css\";\n"+
+			"@import \"../lib/tc/templ-components-theme.css\";\n@import \"../lib/tc/safelist.css\";\n")
+
+	if err := cssSync(root, defaultCSSOptions(), &bytes.Buffer{}); err != nil {
+		t.Fatalf("cssSync: %v", err)
+	}
+
+	for _, file := range libraryFiles {
+		if _, err := os.Stat(filepath.Join(root, "lib", "tc", file.name)); err != nil {
+			t.Errorf("%s should be synced next to the paths the entry references: %v", file.name, err)
+		}
+
+		if _, err := os.Stat(filepath.Join(root, "css", file.name)); err == nil {
+			t.Errorf("%s was synced beside the entry although the wiring points elsewhere", file.name)
+		}
+	}
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 0 {
+		t.Errorf("cssCheck reported %d failure(s):\n%s", failures, out.String())
+	}
+}
+
+func TestCSSDiscoveryIgnoresCompiledOutputAndVendor(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writeCSSFile(t, filepath.Join(root, "app.css"), consumerEntry)
+	writeCSSFile(t, filepath.Join(root, "static", "app.css"), "@layer theme{:root{}}")
+	writeCSSFile(t, filepath.Join(root, "vendor", "lib", "index.css"), consumerEntry)
+	writeCSSFile(t, filepath.Join(root, "other", "site.css"), "@import 'tailwindcss';\n")
+	writeCSSFile(t, filepath.Join(root, "commented", "x.css"), "/* @import \"tailwindcss\"; */\n.mine{}\n")
+
+	entries, err := tailwindEntries(root, defaultCSSOptions())
+	if err != nil {
+		t.Fatalf("tailwindEntries: %v", err)
+	}
+
+	want := []string{filepath.Join(root, "app.css"), filepath.Join(root, "other", "site.css")}
+	if len(entries) != len(want) {
+		t.Fatalf("entries = %v, want %v", entries, want)
+	}
+
+	for i := range want {
+		if entries[i] != want[i] {
+			t.Errorf("entries[%d] = %s, want %s", i, entries[i], want[i])
+		}
+	}
+}
+
+func TestSplitStamp(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		content string
+		version string
+		body    string
+	}{
+		{
+			name:    "css stamp",
+			content: "/* tc:sync templ-components v1.2.3 (x) */\n.a{}\n",
+			version: "v1.2.3",
+			body:    ".a{}\n",
+		},
+		{name: "text stamp", content: "# tc:sync templ-components v1.2.3 (x)\na\n", version: "v1.2.3", body: "a\n"},
+		{name: "unstamped", content: ".a{}\n", version: "", body: ".a{}\n"},
+		{
+			name: "stamp not on first line", content: ".a{}\n/* tc:sync templ-components v1.2.3 */\n", version: "",
+			body: ".a{}\n/* tc:sync templ-components v1.2.3 */\n",
+		},
+		{
+			name: "stamp not at line start", content: ".a{} /* tc:sync templ-components v1.2.3 */\n", version: "",
+			body: ".a{} /* tc:sync templ-components v1.2.3 */\n",
+		},
+		{name: "empty", content: "", version: "", body: ""},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			version, body := splitStamp([]byte(test.content))
+			if version != test.version || string(body) != test.body {
+				t.Errorf("splitStamp() = (%q, %q), want (%q, %q)", version, body, test.version, test.body)
+			}
+		})
+	}
+}
+
+func TestCSSDirectives(t *testing.T) {
+	t.Parallel()
+
+	text := `@import "tailwindcss" source(none);
+@import "tailwindcss/theme.css";
+/* @import "./commented.css"; */
+@source not "../docs";
+@source "./templ-components-classes.txt";
+@source inline("[p-4]");
+@source "../views/**/*.templ";
+@import "../lib/custom.css" layer(components);
+@import url("https://example.com/x.css");
+@import 'single quoted.css';
+@import "../noext";
+.mine { content: "@import fake.css"; }
+`
+	directives := cssDirectives(text)
+
+	want := []string{
+		"source ./templ-components-classes.txt",
+		"source ../views/**/*.templ",
+		"import ../lib/custom.css",
+		"import single quoted.css",
+		"import ../noext",
+	}
+
+	if len(directives) != len(want) {
+		t.Fatalf("cssDirectives() returned %d directive(s), want %d: %+v", len(directives), len(want), directives)
+	}
+
+	for i, expected := range want {
+		kind := "source"
+		if directives[i].isImport {
+			kind = "import"
+		}
+
+		if got := kind + " " + directives[i].target; got != expected {
+			t.Errorf("directive[%d] = %q, want %q", i, got, expected)
+		}
+	}
+}
+
+func TestRequireVersionFindsModuleInBothForms(t *testing.T) {
+	t.Parallel()
+
+	content := "module x\n\nrequire github.com/a-h/templ v0.3.1100\n\nrequire (\n\t" + libraryModulePath +
+		" v1.27.2 // indirect\n\t" + libraryModulePath + "/utils v1.27.2\n)\n\nreplace " + libraryModulePath +
+		" => ../templ-components\n"
+
+	tests := []struct {
+		module string
+		want   string
+		found  bool
+	}{
+		{module: libraryModulePath, want: "v1.27.2", found: true},
+		{module: libraryModulePath + "/utils", want: "v1.27.2", found: true},
+		{module: "github.com/a-h/templ", want: "v0.3.1100", found: true},
+		{module: "example.com/absent", want: "", found: false},
+	}
+
+	for _, test := range tests {
+		version, found := requireVersion(content, test.module)
+		if version != test.want || found != test.found {
+			t.Errorf("requireVersion(%q) = (%q, %v), want (%q, %v)", test.module, version, found, test.want, test.found)
+		}
+	}
+}
+
+func TestFindGoModWalksUpward(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writeCSSFile(t, filepath.Join(root, "go.mod"), "module x\n")
+
+	found, ok := findGoMod(filepath.Join(root, "a", "b"))
+	if !ok || found != filepath.Join(root, "go.mod") {
+		t.Errorf("findGoMod() = (%q, %v), want (%q, true)", found, ok, filepath.Join(root, "go.mod"))
+	}
+
+	if _, ok := findGoMod(t.TempDir()); ok {
+		t.Errorf("findGoMod() found a go.mod above a directory that has none")
+	}
+}
+
+func TestParseCSSArgs(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		args    []string
+		mode    string
+		opts    cssOptions
+		wantErr bool
+	}{
+		{args: []string{"sync"}, mode: "sync", opts: defaultCSSOptions()},
+		{
+			args: []string{"sync", "--force", "--dir", "styles"}, mode: "sync",
+			opts: cssOptions{dir: "styles", force: true, css: "", scaffold: false},
+		},
+		{
+			args: []string{"check", "--css", "css/app.css"}, mode: "check",
+			opts: cssOptions{dir: "", force: false, css: "css/app.css", scaffold: false},
+		},
+		{args: nil, wantErr: true},
+		{args: []string{"build"}, wantErr: true},
+		{args: []string{"sync", "--dir"}, wantErr: true},
+		{
+			args: []string{"check", "--force"}, mode: "check",
+			opts: cssOptions{dir: "", force: true, css: "", scaffold: false},
+		},
+	}
+
+	for _, test := range tests {
+		mode, opts, err := parseCSSArgs(test.args)
+		if (err != nil) != test.wantErr || mode != test.mode || opts != test.opts {
+			t.Errorf("parseCSSArgs(%v) = (%q, %+v, %v), want (%q, %+v, err=%v)", test.args, mode, opts, err,
+				test.mode, test.opts, test.wantErr)
+		}
+	}
+}
+
+// TestStarterFilesMatchTemplates keeps the embedded starter identical to
+// templates/: the starter is excluded from the mirror guard ("curated, no
+// twins"), which let its theme copy drift once. `tc css sync` writes these
+// bytes, so drift here ships stale CSS to every consumer.
+func TestStarterFilesMatchTemplates(t *testing.T) {
+	t.Parallel()
+
+	names := make([]string, 0, len(libraryFiles)+1)
+	names = append(names, starterEntryName)
+
+	for _, file := range libraryFiles {
+		names = append(names, file.name)
+	}
+
+	for _, name := range names {
+		starter, err := sourcesFS.ReadFile(filepath.Join("_sources", "starter", name))
+		if err != nil {
+			t.Errorf("starter does not embed %s: %v", name, err)
+
+			continue
+		}
+
+		template, err := os.ReadFile(filepath.Join("..", "..", "templates", name))
+		if err != nil {
+			t.Errorf("templates/%s unreadable: %v", name, err)
+
+			continue
+		}
+
+		if !bytes.Equal(starter, template) {
+			t.Errorf("cmd/tc/_sources/starter/%s differs from templates/%s; re-copy it (tc css sync ships these bytes)",
+				name, name)
+		}
+	}
+
+	corpus, err := libraryContent(corpusName)
+	if err != nil || !strings.Contains(string(corpus), "package display") {
+		t.Errorf("the embedded class corpus should carry the library sources, got (%v, %d bytes)", err, len(corpus))
+	}
+}
+package main
+
+import (
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestCSSVendoredLayoutCompilesWithTailwind is the compile proof for the
+// vendored layout, the one that needs no tooling: `go mod vendor` ships the
+// library sources and its stylesheet, and two native Tailwind lines reach
+// both. The entry scans three vendored packages and imports the stylesheet
+// from the vendor tree; the compiled output must carry a utility from a Go
+// lookup map, one from a .templ source, the component CSS and the safelist.
+// Skips when tailwindcss is not on PATH.
+func TestCSSVendoredLayoutCompilesWithTailwind(t *testing.T) {
+	t.Parallel()
+
+	tailwind, err := exec.LookPath("tailwindcss")
+	if err != nil {
+		t.Skipf("tailwindcss not on PATH: %v", err)
+	}
+
+	root := vendoredConsumer(t, libraryVersion())
+	entry := filepath.Join(root, "css", "app.css")
+	writeCSSFile(t, entry, "@import \"tailwindcss\" source(none);\n"+
+		"@source \"../vendor/"+libraryModulePath+"/{display,feedback,layout}\";\n"+
+		"@import \"../vendor/"+libraryModulePath+"/"+vendoredStylesheetPath+"\";\n")
+
+	output := filepath.Join(t.TempDir(), "styles.css")
+
+	buildErr := exec.CommandContext(t.Context(), tailwind, "--input", entry, "--output", output).Run()
+	if buildErr != nil {
+		t.Fatalf("tailwindcss: %v", buildErr)
+	}
+
+	compiled := readCSSFile(t, output)
+
+	for _, proof := range []struct {
+		name     string
+		selector string
+	}{
+		{name: "utility from a Go lookup map", selector: ".border-amber-200"},
+		{name: "utility from a .templ source", selector: `.focus\:ring-inset`},
+		{name: "component CSS", selector: ".tc-modal"},
+		{name: "safelisted Grid class", selector: "minmax(160px,1fr)"},
+	} {
+		if !strings.Contains(compiled, proof.selector) {
+			t.Errorf(
+				"%s (%s) is missing from the compiled stylesheet of the vendored layout",
+				proof.selector,
+				proof.name,
+			)
+		}
+	}
+}
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// vendoredConsumer is a project whose Tailwind entry reads the library from a
+// vendor tree, the way `go mod vendor` ships it. The vendored library is a
+// symlink to this repository, so the test reads the real sources.
+func vendoredConsumer(t *testing.T, vendoredVersion string) string {
+	t.Helper()
+
+	root := newCSSConsumer(t, libraryVersion())
+	library := filepath.Join(root, "vendor", libraryModulePath)
+
+	if err := os.MkdirAll(filepath.Dir(library), 0o750); err != nil {
+		t.Fatalf("mkdir vendor: %v", err)
+	}
+
+	repository, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatalf("resolve repository: %v", err)
+	}
+
+	if err := os.Symlink(repository, library); err != nil {
+		t.Fatalf("symlink the vendored library: %v", err)
+	}
+
+	writeCSSFile(t, filepath.Join(root, "vendor", "modules.txt"),
+		"# "+libraryModulePath+" "+vendoredVersion+"\n\n## explicit; go 1.27\n"+libraryModulePath+"/layout\n")
+	writeCSSFile(t, filepath.Join(root, "css", "app.css"), "@import \"tailwindcss\" source(none);\n"+
+		"@source \"../vendor/"+libraryModulePath+"\";\n"+
+		"@import \"../vendor/"+libraryModulePath+"/"+vendoredStylesheetPath+"\";\n")
+
+	return root
+}
+
+func TestCSSCheckPassesOnVendoredLayout(t *testing.T) {
+	t.Parallel()
+
+	root := vendoredConsumer(t, libraryVersion())
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 0 {
+		t.Fatalf("cssCheck reported %d failure(s) on a vendored layout:\n%s", failures, out.String())
+	}
+
+	for _, want := range []string{
+		"a Tailwind entry scans the library sources", "vendor tree matches the go.mod pin",
+		"a Tailwind entry imports the library stylesheet",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("check output lacks %q:\n%s", want, out.String())
+		}
+	}
+
+	if strings.Contains(out.String(), "templ-components-classes.txt") {
+		t.Errorf("a vendored layout reads no synced file, so none should be checked:\n%s", out.String())
+	}
+}
+
+func TestCSSCheckFailsOnStaleVendorTree(t *testing.T) {
+	t.Parallel()
+
+	root := vendoredConsumer(t, "v0.0.1")
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 1 {
+		t.Errorf("stale vendor tree should fail exactly once, got %d:\n%s", failures, out.String())
+	}
+
+	if !strings.Contains(out.String(), "vendor tree matches the go.mod pin (v0.0.1 vs "+libraryVersion()+")") ||
+		!strings.Contains(out.String(), "run `go mod vendor`") {
+		t.Errorf("the stale vendor tree should be named with its fix:\n%s", out.String())
+	}
+}
+
+func TestCSSCheckNamesVendoredLinesWhenTheImportIsMissing(t *testing.T) {
+	t.Parallel()
+
+	root := vendoredConsumer(t, libraryVersion())
+	entry := filepath.Join(root, "css", "app.css")
+
+	writeCSSFile(t, entry, strings.Replace(readCSSFile(t, entry),
+		"@import \"../vendor/"+libraryModulePath+"/"+vendoredStylesheetPath+"\";", "", 1))
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 1 {
+		t.Errorf("a vendored layout without the stylesheet import should fail exactly once, got %d:\n%s", failures,
+			out.String())
+	}
+
+	want := "@import \"../vendor/" + libraryModulePath + "/" + vendoredStylesheetPath + "\"; (when `go mod vendor` runs before Tailwind)"
+	if !strings.Contains(out.String(), want) {
+		t.Errorf("the fix should name the vendored import relative to the entry, want %s:\n%s", want, out.String())
+	}
+}
+
+func TestVendoredLibraryRelativeFindsTheVendorTree(t *testing.T) {
+	t.Parallel()
+
+	root := vendoredConsumer(t, libraryVersion())
+
+	for _, test := range []struct {
+		entryDirectory string
+		want           string
+	}{
+		{entryDirectory: filepath.Join(root, "css"), want: "../vendor/" + libraryModulePath},
+		{entryDirectory: filepath.Join(root, "a", "b", "c"), want: "../../../vendor/" + libraryModulePath},
+	} {
+		if got := vendoredLibraryRelative(test.entryDirectory); got != test.want {
+			t.Errorf("vendoredLibraryRelative(%s) = %q, want %q", test.entryDirectory, got, test.want)
+		}
+	}
+
+	if got := vendoredLibraryRelative(
+		filepath.Join(newCSSConsumer(t, libraryVersion()), "css"),
+	); got != vendoredLibraryPath {
+		t.Errorf("without a vendor tree the conventional path applies, got %q", got)
+	}
+}
+
+// TestCSSCheckNamesAHandCuratedVendorList covers the layout that ships the
+// next adopted component unstyled: an entry that lists single files of the
+// vendor tree. The check names the directory line that replaces the list.
+func TestCSSCheckNamesAHandCuratedVendorList(t *testing.T) {
+	t.Parallel()
+
+	root := vendoredConsumer(t, libraryVersion())
+	entry := filepath.Join(root, "css", "app.css")
+
+	writeCSSFile(t, entry, "@import \"tailwindcss\" source(none);\n"+
+		"@source \"../vendor/"+libraryModulePath+"/layout/base.templ\";\n"+
+		"@source \"../vendor/"+libraryModulePath+"/layout/theme.templ\";\n"+
+		"@import \"../vendor/"+libraryModulePath+"/"+vendoredStylesheetPath+"\";\n")
+
+	var out bytes.Buffer
+
+	if failures := cssCheck(root, defaultCSSOptions(), &out); failures != 1 {
+		t.Errorf("a curated vendor list should fail exactly once, got %d:\n%s", failures, out.String())
+	}
+
+	if !strings.Contains(out.String(), "2 single library files are listed by hand") ||
+		!strings.Contains(out.String(), vendoredSourceLine(filepath.Join(root, "css"))) {
+		t.Errorf("the fix should replace the list with the directory line:\n%s", out.String())
+	}
+}
 package main
 
 import (
@@ -16313,31 +18846,9 @@ func checkTemplVersionPinnedAt(path string) int {
 // (replace/exclude) are ignored — their lines never carry a require-shaped
 // version field for templ.
 func templRequireVersion(content string) (string, bool) {
-	inRequireBlock := false
+	version, found := requireVersion(content, templModulePath)
 
-	for raw := range strings.SplitSeq(content, "\n") {
-		line := stripLineComment(strings.TrimSpace(raw))
-		if line == "" {
-			continue
-		}
-
-		fields := strings.Fields(line)
-
-		blockStart, blockEnd := requireBlockMarkers(fields)
-
-		switch {
-		case blockStart:
-			inRequireBlock = true
-		case blockEnd:
-			inRequireBlock = false
-		case inRequireBlock && isTemplRequire(fields):
-			return strings.TrimPrefix(fields[1], "v"), true
-		case isSingleLineTemplRequire(fields):
-			return strings.TrimPrefix(fields[2], "v"), true
-		}
-	}
-
-	return "", false
+	return strings.TrimPrefix(version, "v"), found
 }
 
 // stripLineComment removes a trailing // comment (go.mod has no other
@@ -16356,18 +18867,6 @@ func requireBlockMarkers(fields []string) (bool, bool) {
 	end := len(fields) == 1 && fields[0] == ")"
 
 	return start, end
-}
-
-// isTemplRequire matches a block-form line naming templ with a version:
-// `github.com/a-h/templ v0.3.1100 [// indirect]`.
-func isTemplRequire(fields []string) bool {
-	return len(fields) >= 2 && fields[0] == templModulePath && isVersionLiteral(fields[1])
-}
-
-// isSingleLineTemplRequire matches the one-line form:
-// `require github.com/a-h/templ v0.3.1100`.
-func isSingleLineTemplRequire(fields []string) bool {
-	return len(fields) >= 3 && fields[0] == "require" && fields[1] == templModulePath
 }
 
 // isVersionLiteral reports whether s looks like a semver literal (v1.2.3) —
@@ -17914,7 +20413,7 @@ var packageDeps = map[string][]string{
 	pkgDatastar: {
 		"cancellation.go", enumsGoFile, "indicator.go",
 		"attributes.go", "live_region.go", "loading_button.go", "polled_region.go",
-		"retry.go", "sdk_script.go",
+		"retry.go", "sdk_script.go", "signal_chip.go",
 		// version.go additionally pulls in go-datastar/static (embedded
 		// runtime bundle) + utils/cdn — SDKScript consumers only.
 		"version.go",
@@ -17948,6 +20447,8 @@ func main() {
 		cmdAdd(r, os.Args[2:])
 	case "doctor":
 		cmdDoctor(r, os.Args[2:])
+	case "css":
+		cmdCSS(os.Args[2:])
 	case "lint":
 		cmdLint(r, os.Args[2:])
 	case "version", "-v", "--version":
@@ -17965,7 +20466,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, `tc — templ-components scaffolding
 
 Usage:
-  tc init                   Scaffold the four starter CSS files in the current directory.
+  tc init                   Scaffold the Tailwind starter plus the library-owned CSS files here.
   tc ls                     Print every component, grouped by package.
   tc add <component>        Copy <component>.templ (and _types.go if present) to ./components/.
   tc add <component> --out DIR   Copy to a custom directory.
@@ -17976,6 +20477,19 @@ Usage:
                             --css checks one concrete css entry.
   tc lint [flags] [DIR ...] Scan sources for compliance violations (--rtl, --dark,
                             --motion, --icons). Exit 1 on findings — CI-gateable.
+  tc css sync [--dir DIR] [--force]
+                            For a CSS build without a vendor tree: write the library's
+                            files (class corpus, templ-components.css, custom.css, theme,
+                            safelist) and print what your Tailwind entry still needs.
+                            Re-run after every library bump.
+  tc css check [--dir DIR] [--css PATH]
+                            Fail when Tailwind cannot reach the library: a stale vendor
+                            tree, a missing or stale synced file, or an unwired entry.
+                            Exit 1 on findings: CI-gateable.
+
+With go mod vendor before Tailwind you need no sync at all; the entry reads
+  @source "../vendor/github.com/larsartmann/templ-components";
+  @import "../vendor/github.com/larsartmann/templ-components/layout/styles/templ-components.css";
 
 Examples:
   tc init
@@ -17991,23 +20505,27 @@ func cmdInit(_ *registry, _ []string) {
 		failf("create dir: %v", err)
 	}
 
-	for _, name := range []string{"app.css", "custom.css", "templ-components-theme.css", "safelist.css"} {
-		content, err := sourcesFS.ReadFile(filepath.Join("_sources", "starter", name))
+	if _, err := os.Stat(starterEntryName); err == nil {
+		fmt.Fprintf(os.Stderr, "tc: skip %s (already exists)\n", starterEntryName)
+	} else {
+		content, err := sourcesFS.ReadFile(filepath.Join("_sources", "starter", starterEntryName))
 		if err != nil {
-			failf("read starter %s: %v", name, err)
+			failf("read starter %s: %v", starterEntryName, err)
 		}
 
-		if _, err := os.Stat(name); err == nil {
-			fmt.Fprintf(os.Stderr, "tc: skip %s (already exists)\n", name)
-
-			continue
+		if err := os.WriteFile(starterEntryName, content, 0o600); err != nil {
+			failf("write %s: %v", starterEntryName, err)
 		}
 
-		if err := os.WriteFile(name, content, 0o600); err != nil {
-			failf("write %s: %v", name, err)
-		}
+		status("wrote", starterEntryName)
+	}
 
-		status("wrote", name)
+	opts := defaultCSSOptions()
+	opts.dir = "."
+	opts.scaffold = true
+
+	if err := cssSync(".", opts, os.Stdout); err != nil {
+		failf("css sync: %v", err)
 	}
 }
 
@@ -47009,6 +49527,7 @@ import (
 	"github.com/larsartmann/templ-components/datastar"
 	"github.com/larsartmann/templ-components/display"
 	"github.com/larsartmann/templ-components/feedback"
+	"github.com/larsartmann/templ-components/utils"
 )
 
 templ datastarDemo() {
@@ -47153,6 +49672,51 @@ templ datastarDemo() {
 			Count exceeds 3 (data-show binding).
 		</p>
 	</div>
+	@demoSection("Datastar SignalChip", "datastar-signal-chip")
+	<p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+		Filter chips bound to one signal: a click assigns the chip's value to
+		<code>$taskFilter</code>, and every chip's pressed look and
+		<code>aria-pressed</code> follow that signal with no server round-trip.
+		The pressed chip declares the signal's initial value, so the
+		server-rendered state is also the no-JS state. The same signal drives the
+		<code>data-show</code> bindings on the task list:
+	</p>
+	{{ openCount, doneCount := 2, 1 }}
+	@datastar.SignalChipGroup(datastar.SignalChipGroupProps{
+		BaseProps: utils.BaseProps{ID: "task-filter-chips", AriaLabel: "Filter tasks by status"},
+		Signal:    "taskFilter",
+		Selected:  "open",
+		Items: []datastar.SignalChipItem{
+			{Label: "All"},
+			{Label: "Open", Value: "open", Count: &openCount},
+			{Label: "Done", Value: "done", Count: &doneCount},
+		},
+	})
+	<ul id="task-filter-list" class="mt-3 space-y-1 text-sm" aria-label="Tasks">
+		for _, task := range []struct{ status, label, text string }{
+			{"open", "Open", "Review pull request #42"},
+			{"open", "Open", "Write the release notes"},
+			{"done", "Done", "Upgrade the Go toolchain"},
+		} {
+			<li
+				data-status={ task.status }
+				{ datastar.Show("$taskFilter==='' || $taskFilter==='" + task.status + "'")... }
+				class="rounded border border-gray-200 dark:border-gray-700 px-3 py-2 text-gray-700 dark:text-gray-300"
+			>
+				<span class="font-medium">{ task.label }</span> — { task.text }
+			</li>
+		}
+	</ul>
+	@demoCodeSnippet("templ", `@datastar.SignalChipGroup(datastar.SignalChipGroupProps{
+	AriaLabel: "Filter tasks by status",
+	Signal:    "taskFilter",
+	Selected:  "open",
+	Items: []datastar.SignalChipItem{
+		{Label: "All"},
+		{Label: "Open", Value: "open"},
+		{Label: "Done", Value: "done"},
+	},
+})`)
 	@demoSection("Datastar Action Expressions", "datastar-actions")
 	<p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
 		Typed helpers for building Datastar action expressions:
@@ -47445,7 +50009,7 @@ import (
 // Canonical counts from FEATURES.md ("Totals:" line, drift-guard verified).
 // demo_counts_test.go asserts these against FEATURES.md so they cannot drift.
 const (
-	componentCount = "138"
+	componentCount = "140"
 	packageCount   = "19"
 )
 
@@ -73838,12 +76402,14 @@ import (
 // interface contract breakage for consumers using generic wrappers.
 func componentTypes() []any {
 	return []any{
-		// datastar (3)
+		// datastar (7)
 		datastar.SDKScriptProps{},
 		datastar.LiveRegionProps{},
 		datastar.IndicatorProps{},
 		datastar.LoadingButtonProps{},
 		datastar.PolledRegionProps{},
+		datastar.SignalChipProps{},
+		datastar.SignalChipGroupProps{},
 
 		// display (34)
 		display.BadgeProps{},
@@ -74520,6 +77086,8 @@ func TestPropsIDRendersInOutput(t *testing.T) {
 	}{
 		{"datastar.LiveRegion", renderPropsID(t, datastar.LiveRegion)},
 		{"datastar.Indicator", renderPropsID(t, datastar.Indicator)},
+		{"datastar.SignalChip", renderPropsID(t, datastar.SignalChip)},
+		{"datastar.SignalChipGroup", renderPropsID(t, datastar.SignalChipGroup)},
 
 		{"display.Badge", renderPropsID(t, display.Badge)},
 		{"display.Avatar", renderPropsID(t, display.Avatar)},
@@ -77421,7 +79989,7 @@ package layout
 
 import (
 	"context"
-	_ "embed"
+	"embed"
 	"fmt"
 	"html"
 	"io"
@@ -77431,6 +79999,16 @@ import (
 
 //go:embed static/htmx.min.js
 var htmxSource string
+
+// stylesheetInputs is the stylesheet a consumer's Tailwind build imports from
+// a vendor tree. Nothing in this package reads it: the directive exists so
+// `go mod vendor` ships layout/styles/ next to the sources, because Go
+// vendors package directories and the files they embed, and templates/ is
+// neither. TestStylesheetInputsEmbedTemplates keeps the embedded copies equal
+// to templates/.
+//
+//go:embed styles/*.css
+var stylesheetInputs embed.FS
 
 // HTMXSelfHost is the sentinel value for PageProps.HTMXSrc that triggers
 // inline embedding of the HTMX source (v2.0 default). When HTMXSrc is set
@@ -79137,6 +81715,66 @@ type StackProps struct {
 func DefaultStackProps() StackProps {
 	return StackProps{
 		Gap: StackGapDefault,
+	}
+}
+package layout
+
+import (
+	"bytes"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// TestStylesheetInputsEmbedTemplates pins the vendor carrier: `go mod vendor`
+// ships layout/styles/ because embed.go embeds it, so those files have to be
+// byte-identical twins of templates/ and the embed has to cover exactly them.
+// A drifted twin reaches a consumer's Tailwind build from vendor/ as a wrong
+// stylesheet; a missing one arrives as an unresolved import.
+func TestStylesheetInputsEmbedTemplates(t *testing.T) {
+	t.Parallel()
+
+	embedded := map[string]bool{}
+
+	err := fs.WalkDir(stylesheetInputs, "styles", func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil || entry.IsDir() {
+			return walkErr
+		}
+
+		embedded[entry.Name()] = true
+
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk the embedded stylesheet inputs: %v", err)
+	}
+
+	for _, name := range []string{"templ-components.css", "custom.css", "templ-components-theme.css", "safelist.css"} {
+		twin, readErr := stylesheetInputs.ReadFile("styles/" + name)
+		if readErr != nil {
+			t.Errorf("layout/styles/%s is not embedded, so go mod vendor does not ship it: %v", name, readErr)
+
+			continue
+		}
+
+		template, templateErr := os.ReadFile(filepath.Join("..", "templates", name))
+		if templateErr != nil {
+			t.Errorf("templates/%s unreadable: %v", name, templateErr)
+
+			continue
+		}
+
+		if !bytes.Equal(twin, template) {
+			t.Errorf("layout/styles/%s differs from templates/%s; re-copy it (go mod vendor ships these bytes)",
+				name, name)
+		}
+
+		delete(embedded, name)
+	}
+
+	for stray := range embedded {
+		t.Errorf("layout/styles/%s is embedded but is not one of the library's stylesheet inputs", stray)
 	}
 }
 package layout
@@ -87462,6 +90100,7 @@ package datastar
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -87560,6 +90199,14 @@ func TestPinnedRuntimeBundleContract(t *testing.T) {
 		"filterSignals",
 		"openWhenHidden",
 		"onlyIfMissing",
+		// Reactive plugins consumed by SignalChip (the event, class, attr and
+		// signals attributes). Their STRUCTURE is pinned by
+		// TestPinnedRuntimeSignalChipContract below; these literals only prove
+		// the plugins are still registered under these names.
+		`name:"on"`,
+		`name:"class"`,
+		`name:"attr"`,
+		`name:"signals"`,
 	} {
 		if !strings.Contains(bundle, token) {
 			t.Errorf(
@@ -87589,6 +90236,103 @@ func TestPinnedRuntimeBundleContract(t *testing.T) {
 			pinnedBundleSHA256,
 			static.Version,
 		)
+	}
+}
+
+// bundleWhitespaceRe collapses the bundle's line breaks and indentation so a
+// structural pattern can match across statements.
+//
+
+var bundleWhitespaceRe = regexp.MustCompile(`\s+`)
+
+// bundlePluginWindow returns the minified source of one plugin registration
+// (from its name literal up to the next registration), whitespace-collapsed.
+func bundlePluginWindow(t *testing.T, bundle, plugin string) string {
+	t.Helper()
+
+	marker := `name:"` + plugin + `"`
+
+	start := strings.Index(bundle, marker)
+
+	if start < 0 {
+		t.Fatalf("pinned runtime bundle v%s no longer registers the %q plugin", static.Version, plugin)
+	}
+
+	const next = `m({name:`
+
+	rel := strings.Index(bundle[start+len(marker):], next)
+
+	if rel < 0 {
+		t.Fatalf("no plugin registration follows %s in the bundle", marker)
+	}
+
+	return bundleWhitespaceRe.ReplaceAllString(bundle[start:start+len(marker)+rel], " ")
+}
+
+// TestPinnedRuntimeSignalChipContract pins, in the pinned bundle's own bytes,
+// the four runtime facts SignalChip depends on. String assertions on the
+// component's output cannot tell whether the runtime still parses that
+// output; a pin bump that changes any structure below fails here first.
+// Identifier names are minified and may change; every pattern matches them
+// as placeholders and pins only the shape.
+func TestPinnedRuntimeSignalChipContract(t *testing.T) {
+	t.Parallel()
+
+	bundle := string(static.Bytes())
+
+	collapsed := bundleWhitespaceRe.ReplaceAllString(bundle, " ")
+
+	tests := []struct {
+		name    string
+		subject string
+		pattern string
+		fact    string
+	}{
+		{
+			name:    "attribute dispatcher",
+			subject: collapsed,
+			pattern: `pluginName:\w+,key:\w+,mods:\w+\}=\w+\(\w+\),\w+=\w+\.get\(\w+\);if\(\(!\w+\|\|\w+\.has\(\w+\)\)&&!!\w+\)\{`,
+			fact:    "an attribute name is split into pluginName/key and the plugin is applied only when a registration is found, with no else branch: data-on-click (an unknown plugin name) is dropped silently, which is why the chip must spell data-on:click",
+		},
+		{
+			name:    "class plugin",
+			subject: bundlePluginWindow(t, bundle, "class"),
+			pattern: `for\(let \w+ in \w+\)\{let \w+=\w+\.split\(/\\s\+/\)`,
+			fact:    "the key-less form iterates the evaluated value with for..in and splits each key on whitespace: data-class takes an OBJECT of class names to booleans",
+		},
+		{
+			name:    "class plugin truthiness",
+			subject: bundlePluginWindow(t, bundle, "class"),
+			pattern: `if\(\w+\[\w+\]\)for\(let \w+ of \w+\)\w+\.classList\.contains\(\w+\)\|\|\w+\.classList\.add\(\w+\);else for\(let \w+ of \w+\)\w+\.classList\.contains\(\w+\)&&\w+\.classList\.remove\(\w+\)`,
+			fact:    "a truthy key adds its classes and a falsy one removes them, so both looks can travel in one data-class object",
+		},
+		{
+			name:    "attr plugin true and false",
+			subject: bundlePluginWindow(t, bundle, "attr"),
+			pattern: `===""\|\|\w+===!0\?\w+\.setAttribute\(\w+,""\):\w+===!1\|\|\w+==null\?\w+\.removeAttribute\(\w+\):typeof \w+=="string"\?\w+\.setAttribute\(\w+,\w+\)`,
+			fact:    "a boolean value sets an EMPTY attribute or REMOVES it, only a string sets a real value: aria-pressed must be driven by a string expression",
+		},
+		{
+			name:    "signals plugin merges the object",
+			subject: bundlePluginWindow(t, bundle, "signals"),
+			pattern: `Object\.assign\(\{\},\w+\?\.\(\)\);\w+\(\w+,\{ifMissing:\w+\}\)`,
+			fact:    "a key-less data-signals value is evaluated and merged into the signal store at init, which is how a selected chip declares the signal's initial value",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if !regexp.MustCompile(tt.pattern).MatchString(tt.subject) {
+				t.Errorf(
+					"pinned runtime bundle v%s changed the %s structure this fact rests on: %s — re-audit SignalChip against the new bundle",
+					static.Version,
+					tt.name,
+					tt.fact,
+				)
+			}
+		})
 	}
 }
 
@@ -87741,6 +90485,28 @@ func requestCancellationValue(c RequestCancellation) RequestCancellation {
 // patched elements instead (bundle-proven fact — see
 // docs/datastar-runtime-facts.md, "Fragments carry no executable scripts").
 //
+// # Client-side filter state
+//
+// SignalChip and SignalChipGroup render toggle buttons that write one signal
+// and follow it: the signal-driven twin of the zero-JS forms.FilterChips for
+// pages that filter without a server round-trip. The server-rendered markup
+// is the no-JS state, and the attribute spellings the pinned runtime parses
+// are baked into the component (docs/datastar-runtime-facts.md, "Attribute
+// syntax"). Both looks meet WCAG AA text contrast (4.5:1) in light and dark
+// mode, at rest and on hover, under the library's default accent ramp; a
+// custom ramp must keep its 600 and 700 shades dark enough for the pressed
+// look's white label.
+//
+//	@datastar.SignalChipGroup(datastar.SignalChipGroupProps{
+//	    AriaLabel: "Filter by state",
+//	    Signal:    "stateFilter",
+//	    Selected:  "open",
+//	    Items: []datastar.SignalChipItem{
+//	        {Label: "All"},
+//	        {Label: "Open", Value: "open"},
+//	    },
+//	})
+//
 // # When to choose Datastar over HTMX
 //
 // See docs/research/datastar-integration-analysis.md for the full analysis.
@@ -87759,6 +90525,9 @@ func requestCancellationValue(c RequestCancellation) RequestCancellation {
 //   - datastar.TestPinnedRuntimeBundleContract pins the bundle sha256 plus
 //     every integration token (event names, retry literals) — a pin bump
 //     that changes any pinned byte fails there first.
+//   - datastar.TestPinnedRuntimeSignalChipContract pins the plugin structure
+//     SignalChip's markup relies on (the event, class, attr and signals
+//     plugins).
 //   - examples/demo/sse_test.go pins the SSE wire format the demo streams.
 //
 // When bumping the pin, follow docs/external-dependency-bumps.md end to end:
@@ -87898,6 +90667,30 @@ func ExampleSDKScript() {
 
 func ExampleSSEErrorHandling() {
 	_ = datastar.SSEErrorHandling(datastar.DefaultSSEErrorHandlingConfig())
+	// Output:
+}
+
+func ExampleSignalChip() {
+	_ = datastar.SignalChip(datastar.SignalChipProps{
+		Signal:   "stateFilter",
+		Value:    "open",
+		Label:    "Open",
+		Selected: true,
+	})
+	// Output:
+}
+
+func ExampleSignalChipGroup() {
+	_ = datastar.SignalChipGroup(datastar.SignalChipGroupProps{
+		AriaLabel: "Filter by state",
+		Signal:    "stateFilter",
+		Selected:  "open",
+		Items: []datastar.SignalChipItem{
+			{Label: "All"},
+			{Label: "Open", Value: "open"},
+			{Label: "Done", Value: "done"},
+		},
+	})
 	// Output:
 }
 package datastar
@@ -88126,6 +90919,40 @@ func TestGoldenSweepSSEErrorHandling(t *testing.T) {
 		{Name: "sse_error_handling_default", HTML: utils.Render(t, SSEErrorHandling(SSEErrorHandlingConfig{
 			Nonce:      "test-nonce",
 			DurationMS: 6000,
+		}))},
+	})
+}
+
+func TestGoldenSweepSignalChip(t *testing.T) {
+	t.Parallel()
+
+	five := 5
+
+	golden.AssertSnapshots(t, []golden.Snapshot{
+		// Three chips on one signal: the middle one pressed and carrying a count.
+		{Name: "signal_chip_group", HTML: utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			AriaLabel: "Filter by state",
+			Signal:    "stateFilter",
+			Selected:  "open",
+			Items: []SignalChipItem{
+				{Label: "All"},
+				{Label: "Open", Value: "open", Count: &five},
+				{Label: "Done", Value: "done"},
+			},
+		}))},
+		// Standalone pressed chip with every BaseProps slot populated.
+		{Name: "signal_chip_single", HTML: utils.Render(t, SignalChip(SignalChipProps{
+			ID: "chip-open", Class: "rounded-md", Attrs: templ.Attributes{"data-tc": "x"},
+			Signal:   "stateFilter",
+			Value:    "open",
+			Label:    "Open",
+			Count:    &five,
+			Selected: true,
+		}))},
+		// Empty signal: no data-* bindings, only the server-rendered state.
+		{Name: "signal_chip_inert", HTML: utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			Selected: "open",
+			Items:    []SignalChipItem{{Label: "Open", Value: "open"}},
 		}))},
 	})
 }
@@ -89946,6 +92773,1341 @@ func TestSDKScriptDefaultProps(t *testing.T) {
 	if props.Version != DatastarVersion1_0_4 {
 		t.Errorf("expected Version=%s, got %s", DatastarVersion1_0_4, props.Version)
 	}
+}
+package datastar
+
+import (
+	"regexp"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// SignalChipItem is one chip in a SignalChipGroup.
+type SignalChipItem struct {
+	// Label is the visible chip text.
+	Label string
+
+	// Value is what the group's signal becomes when the chip is clicked, and
+	// the value the chip is compared against to decide whether it is pressed.
+	Value string
+
+	// Count, when non-nil, renders a numeric badge after the label.
+	Count *int
+}
+
+// SignalChipProps configures one signal chip: a toggle button that assigns a
+// value to a Datastar signal on click and swaps its own styling and
+// aria-pressed state as that signal changes. It is the signal-driven twin of
+// the zero-JS forms.FilterChips for pages that filter client-side.
+//
+//	@datastar.SignalChip(datastar.SignalChipProps{
+//	    Signal:   "stateFilter",
+//	    Value:    "open",
+//	    Label:    "Open",
+//	    Selected: true,
+//	})
+type SignalChipProps struct {
+	utils.BaseProps
+
+	// Signal is the signal name without the $ prefix (for example
+	// "stateFilter" or "filters.state"). Clicking the chip assigns Value to
+	// it. An empty or invalid name (anything but dot-separated identifier
+	// segments) renders a static chip with no data-* bindings.
+	Signal string
+
+	// Value is assigned to Signal on click and is the chip's comparison
+	// target: the chip is pressed while the signal equals Value. An empty
+	// Value is a valid "all" option.
+	Value string
+
+	// Label is the visible chip text.
+	Label string
+
+	// Count, when non-nil, renders a numeric badge after the label.
+	Count *int
+
+	// Selected marks the chip as pressed at first paint, before and without
+	// JavaScript. A selected chip also declares the signal's initial value
+	// (data-signals) so the runtime starts in the state the server rendered;
+	// an undeclared signal reads as empty and the runtime would strip the
+	// pressed look on load.
+	Selected bool
+}
+
+// DefaultSignalChipProps returns sensible defaults for a signal chip.
+func DefaultSignalChipProps() SignalChipProps {
+	return SignalChipProps{} //nolint:exhaustruct_v5 // intentionally minimal defaults
+}
+
+// SignalChipGroupProps configures a single-select row of signal chips that
+// all write the same signal.
+//
+//	@datastar.SignalChipGroup(datastar.SignalChipGroupProps{
+//	    AriaLabel: "Filter by state",
+//	    Signal:    "stateFilter",
+//	    Selected:  "open",
+//	    Items: []datastar.SignalChipItem{
+//	        {Label: "All"},
+//	        {Label: "Open", Value: "open", Count: &openCount},
+//	        {Label: "Done", Value: "done"},
+//	    },
+//	})
+type SignalChipGroupProps struct {
+	utils.BaseProps
+
+	// Signal is the signal name every chip assigns to (see SignalChipProps).
+	Signal string
+
+	// Items render left to right. Provide an empty-Value item so users can
+	// clear the filter.
+	Items []SignalChipItem
+
+	// Selected is the Value of the chip that renders pressed at first paint.
+	// It is compared to each item's Value, so an empty Selected presses an
+	// item whose Value is empty.
+	Selected string
+}
+
+// DefaultSignalChipGroupProps returns sensible defaults for a signal chip group.
+func DefaultSignalChipGroupProps() SignalChipGroupProps {
+	return SignalChipGroupProps{} //nolint:exhaustruct_v5 // intentionally minimal defaults
+}
+
+// signalChipGroupLabel names a chip row whose consumer set neither AriaLabel
+// nor a visible heading. Chip rows are filter groups and must be named.
+const signalChipGroupLabel = "Filters"
+
+// signalChipStateClass returns the look matching the server-rendered state.
+func signalChipStateClass(selected bool) string {
+	return utils.Ternary(selected, signalChipSelectedClass, signalChipUnselectedClass)
+}
+
+// signalChipPressedValue returns the server-rendered aria-pressed token.
+func signalChipPressedValue(selected bool) string {
+	return utils.Ternary(selected, "true", "false")
+}
+
+// signalChipSignalGrammar is the signal grammar a chip can bind: dot-separated
+// JavaScript identifier segments. The name is interpolated into EXPRESSION
+// values (never attribute names), so camelCase is fine, but anything outside
+// this grammar could terminate the expression or address an unintended signal.
+// Dotted names address nested signals.
+var signalChipSignalGrammar = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$`)
+
+// signalChipIsLive reports whether the signal name can be bound. Anything
+// else renders a static chip (the graceful-degradation rule).
+func signalChipIsLive(signal string) bool {
+	return signalChipSignalGrammar.MatchString(signal)
+}
+
+// signalChipRef returns the expression reference to the signal ($name).
+// Only valid for a name that passed signalChipIsLive.
+func signalChipRef(signal string) string {
+	return "$" + signal
+}
+
+// signalChipClickExpr returns the click expression that assigns value to the
+// signal: $name='value'.
+func signalChipClickExpr(signal, value string) string {
+	return signalChipRef(signal) + "=" + jsStringLiteral(value)
+}
+
+// signalChipIsExpr returns the equality test used by every reactive binding:
+// $name==='value'.
+func signalChipIsExpr(signal, value string) string {
+	return signalChipRef(signal) + "===" + jsStringLiteral(value)
+}
+
+// signalChipClassExpr returns the data-class expression that swaps the chip
+// between its pressed and unpressed looks as the signal changes. The runtime's
+// class plugin expects an OBJECT of class names to booleans: a plain class
+// string is iterated character by character (each index becomes a class).
+func signalChipClassExpr(signal, value string) string {
+	notExpr := signalChipRef(signal) + "!==" + jsStringLiteral(value)
+
+	return "{ " + jsStringLiteral(signalChipSelectedClass) + ": " + signalChipIsExpr(signal, value) +
+		", " + jsStringLiteral(signalChipUnselectedClass) + ": " + notExpr + " }"
+}
+
+// signalChipPressedExpr returns the data-attr:aria-pressed expression. It
+// yields the STRING 'true' or 'false' on purpose: a boolean expression makes
+// the runtime toggle the attribute off when false (and set an empty value
+// when true), which leaves assistive tech without a pressed state.
+func signalChipPressedExpr(signal, value string) string {
+	return signalChipIsExpr(signal, value) + " ? 'true' : 'false'"
+}
+
+// signalChipSignalsExpr returns the data-signals expression that declares the
+// signal's initial value. A dotted name becomes a nested object literal.
+func signalChipSignalsExpr(signal, value string) string {
+	var b strings.Builder
+
+	segments := strings.Split(signal, ".")
+
+	for _, segment := range segments {
+		b.WriteString("{")
+		b.WriteString(jsStringLiteral(segment))
+		b.WriteString(":")
+	}
+
+	b.WriteString(jsStringLiteral(value))
+
+	for range segments {
+		b.WriteString("}")
+	}
+
+	return b.String()
+}
+
+// signalChipItemProps builds the chip props for one item of a group.
+func signalChipItemProps(group SignalChipGroupProps, item SignalChipItem) SignalChipProps {
+	return SignalChipProps{ //nolint:exhaustruct_v5 // chips carry no BaseProps of their own
+		Signal:   group.Signal,
+		Value:    item.Value,
+		Label:    item.Label,
+		Count:    item.Count,
+		Selected: item.Value == group.Selected,
+	}
+}
+
+// jsStringLiteral renders s as a single-quoted JavaScript string literal.
+// Backslashes and quotes are escaped before anything else, so no input can
+// terminate the literal. Control characters, the Unicode line and paragraph
+// separators, and invalid UTF-8 bytes use short escapes; everything else is
+// passed through verbatim.
+func jsStringLiteral(s string) string {
+	var b strings.Builder
+
+	b.Grow(len(s) + 2)
+	b.WriteByte('\'')
+
+	for i := 0; i < len(s); {
+		currentByte := s[i]
+		if currentByte < utf8.RuneSelf {
+			i++
+
+			writeASCIIByte(&b, currentByte)
+
+			continue
+		}
+
+		r, size := utf8.DecodeRuneInString(s[i:])
+		writeRuneBytes(&b, r, currentByte, s[i:i+size])
+
+		i += size
+	}
+
+	b.WriteByte('\'')
+
+	return b.String()
+}
+
+// writeASCIIByte appends one ASCII byte (anything below utf8.RuneSelf):
+// quotes and backslashes are escaped, line breaks use their short escapes,
+// control characters and DEL use hex escapes, everything printable passes
+// through verbatim.
+func writeASCIIByte(b *strings.Builder, currentByte byte) {
+	switch currentByte {
+	case '\\', '\'':
+		b.WriteByte('\\')
+		b.WriteByte(currentByte)
+	case '\n':
+		b.WriteString(`\n`)
+	case '\r':
+		b.WriteString(`\r`)
+	default:
+		if currentByte < 0x20 || currentByte == 0x7f {
+			writeHexEscape(b, currentByte)
+
+			return
+		}
+
+		b.WriteByte(currentByte)
+	}
+}
+
+// writeRuneBytes appends one non-ASCII rune to the literal. Invalid UTF-8
+// (RuneError decoded from a single byte) falls back to the hex escape of the
+// offending lead byte; the Unicode line and paragraph separators are always
+// escaped (the two separators a JS string literal must not carry verbatim);
+// every other rune passes through verbatim. raw is the rune's UTF-8 encoding.
+func writeRuneBytes(b *strings.Builder, r rune, leadByte byte, raw string) {
+	switch {
+	case r == utf8.RuneError && len(raw) == 1:
+		writeHexEscape(b, leadByte)
+	case r == '\u2028':
+		b.WriteString(`\u2028`)
+	case r == '\u2029':
+		b.WriteString(`\u2029`)
+	default:
+		b.WriteString(raw)
+	}
+}
+
+// writeHexEscape appends \xNN for one non-printable byte.
+func writeHexEscape(b *strings.Builder, c byte) {
+	const hexDigits = "0123456789abcdef"
+
+	b.WriteString(`\x`)
+	b.WriteByte(hexDigits[c>>4])
+	b.WriteByte(hexDigits[c&0x0f])
+}
+package datastar
+
+import (
+	"strconv"
+
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// signalChipBaseClass is the chip shape both looks share. BaseProps.Class
+// merges into it. The focus ring is pinned to black (light) and white (dark)
+// instead of inheriting currentColor: the pressed look paints the label
+// white, so the inherited ring faded into the light page background exactly
+// when the chip was pressed. The pinned pair keeps WCAG 1.4.11 non-text
+// contrast (3:1) against BOTH adjacent surfaces — the pressed chip's accent
+// fill (accent 600 in both themes) and the page background — in either
+// theme, under the demo's branded accent ramp and the library default alike.
+const signalChipBaseClass = "inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black dark:focus-visible:outline-white motion-reduce:transition-none motion-reduce:duration-0"
+
+// signalChipSelectedClass is the pressed look: filled with the accent ramp,
+// white label on top. The fill is the accent 600 shade at rest in BOTH
+// themes and darkens to the 700 shade on hover: the lightest default shades
+// that keep the white label at WCAG AA contrast (4.5:1 for its 14px text —
+// the 500 shade measures 3.8:1 under the library's default ramp). A custom
+// accent ramp must keep that pairing. Only the rim lightens in dark mode.
+// Browser-measured by visualtest.TestDatastarSignalChipContrast.
+const signalChipSelectedClass = "border-accent-600 bg-accent-600 text-white hover:bg-accent-700 dark:border-accent-500 dark:bg-accent-600 dark:text-white dark:hover:bg-accent-700"
+
+// signalChipUnselectedClass is the unpressed look: outlined neutral.
+const signalChipUnselectedClass = "border-gray-300 bg-white text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+
+// signalChipCountClass is the numeric badge rendered after the label. It
+// steps the font weight down for hierarchy and never the opacity: a count at
+// 70% opacity measured 3.3:1 on the pressed chip and 4.3:1 on white, both
+// under WCAG AA.
+const signalChipCountClass = "ms-1.5 font-normal tabular-nums"
+
+// SignalChip renders a toggle button bound to one Datastar signal. Clicking
+// assigns Value to Signal; the chip's look and aria-pressed state follow the
+// signal from then on, so every chip bound to the same signal stays in sync
+// with no server round-trip.
+//
+// The server-rendered markup is the no-JS state: class and aria-pressed
+// reflect Selected, and a selected chip declares the signal's initial value.
+// The reactive half rides three runtime plugins, each spelled the way the
+// pinned runtime parses it (docs/datastar-runtime-facts.md):
+//
+//   - data-on:click (COLON). The data-on-click spelling names an unknown
+//     plugin that the runtime drops without a log line, leaving a dead chip.
+//   - data-class takes an object of class names to booleans.
+//   - data-attr:aria-pressed yields the strings 'true' or 'false', so the
+//     attribute is always present and valid.
+//
+// The pressed and unpressed looks are fixed to the accent theme; re-theme
+// them through the accent color family. BaseProps.Class overrides the shape
+// classes both looks share.
+//
+// Both looks meet WCAG AA text contrast (4.5:1) in light and dark mode, at
+// rest and on hover, with the library's default accent ramp. The pressed
+// look puts a white label on the accent 600 shade (the 700 shade on hover),
+// so a custom accent ramp must keep those two shades dark enough for white
+// text; the count badge is set apart by font weight, never by opacity.
+templ SignalChip(props SignalChipProps) {
+	{{ live := signalChipIsLive(props.Signal) }}
+	<button
+		type="button"
+		if live {
+			data-on:click={ signalChipClickExpr(props.Signal, props.Value) }
+			data-class={ signalChipClassExpr(props.Signal, props.Value) }
+			data-attr:aria-pressed={ signalChipPressedExpr(props.Signal, props.Value) }
+		}
+		if live && props.Selected {
+			data-signals={ signalChipSignalsExpr(props.Signal, props.Value) }
+		}
+		class={ utils.Class(signalChipBaseClass, signalChipStateClass(props.Selected), props.Class) }
+		aria-pressed={ signalChipPressedValue(props.Selected) }
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		if props.AriaLabel != "" {
+			aria-label={ props.AriaLabel }
+		}
+		{ props.Attrs... }
+	>
+		if props.Count != nil {
+			{ props.Label } <span class={ signalChipCountClass }>{ strconv.Itoa(*props.Count) }</span>
+		} else {
+			{ props.Label }
+		}
+	</button>
+}
+
+// SignalChipGroup renders a named role="group" row of SignalChips bound to
+// one signal. Items render left to right; the item whose Value equals
+// Selected is pressed at first paint and declares the signal's initial value.
+templ SignalChipGroup(props SignalChipGroupProps) {
+	{{
+		label := props.AriaLabel
+		if label == "" {
+			label = signalChipGroupLabel
+		}
+	}}
+	<div
+		if props.ID != "" {
+			id={ props.ID }
+		}
+		class={ utils.Class("flex flex-wrap items-center gap-2", props.Class) }
+		role="group"
+		aria-label={ label }
+		{ props.Attrs... }
+	>
+		for _, item := range props.Items {
+			@SignalChip(signalChipItemProps(props, item))
+		}
+	</div>
+}
+package datastar
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// TestSignalChipA11y is the accessibility lens for the signal chip.
+func TestSignalChipA11y(t *testing.T) {
+	t.Parallel()
+
+	render := func() string {
+		return utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			AriaLabel: "Filter by state",
+			Signal:    "stateFilter",
+			Selected:  "open",
+			Items: []SignalChipItem{
+				{Label: "All"},
+				{Label: "Open", Value: "open"},
+			},
+		}))
+	}
+
+	t.Run("pressed state is exposed on every chip, in both states", func(t *testing.T) {
+		t.Parallel()
+
+		output := render()
+
+		utils.AssertContains(t, output, `aria-pressed="true"`)
+
+		utils.AssertContains(t, output, `aria-pressed="false"`)
+	})
+
+	t.Run("the reactive pressed state stays a valid token", func(t *testing.T) {
+		t.Parallel()
+
+		// A boolean data-attr expression makes the runtime REMOVE the
+		// attribute when false and set an empty value when true, which leaves
+		// assistive tech without a state. The string form always yields one
+		// of the four aria-pressed tokens.
+		output := render()
+
+		utils.AssertContains(
+			t,
+			output,
+			`data-attr:aria-pressed="$stateFilter===&#39;open&#39; ? &#39;true&#39; : &#39;false&#39;"`,
+		)
+	})
+
+	t.Run("the chip row is a named group", func(t *testing.T) {
+		t.Parallel()
+
+		output := render()
+
+		utils.AssertContains(t, output, `role="group"`)
+
+		utils.AssertContains(t, output, `aria-label="Filter by state"`)
+	})
+
+	t.Run("an unnamed row still gets an accessible name", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{Signal: "stateFilter"}))
+
+		if !strings.Contains(output, "aria-label=") {
+			t.Error("unnamed chip row renders no aria-label")
+		}
+	})
+
+	t.Run("chips are native buttons that never submit a form", func(t *testing.T) {
+		t.Parallel()
+
+		// A native button is keyboard and switch operable for free. Without
+		// type="button" a chip inside a form would submit it.
+		output := render()
+
+		if got := strings.Count(output, `<button type="button"`); got != 2 {
+			t.Errorf(`<button type="button" rendered %d times, want 2`, got)
+		}
+	})
+
+	t.Run("AriaLabel on a chip overrides its accessible name", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			AriaLabel: "Show open findings",
+			Signal:    "stateFilter",
+			Value:     "open",
+			Label:     "Open",
+		}))
+
+		utils.AssertContains(t, output, `aria-label="Show open findings"`)
+	})
+
+	t.Run("the count is text, announced with the label", func(t *testing.T) {
+		t.Parallel()
+
+		count := 12
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "open", Label: "Open", Count: &count,
+		}))
+
+		utils.AssertContainsAll(t, output, `>Open <span`, `>12</span></button>`)
+
+		utils.AssertContainsAll(t, output, "ms-1.5", "tabular-nums")
+
+		// A purely decorative badge would be hidden; the count is information.
+		utils.AssertNotContains(t, output, `aria-hidden="true"`)
+	})
+
+	t.Run("focus ring and reduced motion", func(t *testing.T) {
+		t.Parallel()
+
+		output := render()
+
+		utils.AssertContainsAll(
+			t,
+			output,
+			"focus-visible:outline-2",
+			"motion-reduce:transition-none",
+			"motion-reduce:duration-0",
+		)
+	})
+
+	t.Run("logical properties only (RTL)", func(t *testing.T) {
+		t.Parallel()
+
+		count := 3
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "open", Label: "Open", Count: &count,
+		}))
+
+		utils.AssertContains(t, output, "ms-1.5")
+
+		utils.AssertNotContains(t, output, "ml-")
+	})
+
+	t.Run("both looks carry dark variants", func(t *testing.T) {
+		t.Parallel()
+
+		output := render()
+
+		utils.AssertContainsAll(t, output, "dark:bg-accent-600", "dark:bg-gray-800", "dark:text-gray-300")
+	})
+
+	t.Run("the pressed pairing keeps white text at WCAG AA contrast", func(t *testing.T) {
+		t.Parallel()
+
+		// visualtest.TestDatastarSignalChipContrast measures the real ratios
+		// in a browser, at rest and on hover, in both themes. This pins the
+		// class pairing that measurement rests on: white sits on the accent
+		// 600 shade at rest and the 700 shade on hover, in BOTH themes.
+		utils.AssertContainsAll(t, signalChipSelectedClass,
+			"text-white", "dark:text-white",
+			"bg-accent-600", "hover:bg-accent-700", "dark:bg-accent-600", "dark:hover:bg-accent-700")
+
+		// A white label on the 500 or 400 shade measures 3.8:1 or worse.
+		utils.AssertNotContains(t, signalChipSelectedClass, "bg-accent-500")
+		utils.AssertNotContains(t, signalChipSelectedClass, "bg-accent-400")
+	})
+
+	t.Run("the count is set apart by weight, never by opacity", func(t *testing.T) {
+		t.Parallel()
+
+		// A count at 70% opacity measured 3.3:1 on the pressed chip.
+		utils.AssertContains(t, signalChipCountClass, "font-normal")
+
+		utils.AssertNotContains(t, signalChipCountClass, "opacity")
+	})
+}
+package datastar
+
+import (
+	"testing"
+
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// --- SignalChip Behavior ---
+
+func TestSignalChipUserSeesActiveFilter(t *testing.T) {
+	t.Parallel()
+
+	t.Run("the pressed chip is marked in the server-rendered HTML", func(t *testing.T) {
+		t.Parallel()
+
+		// Before JavaScript, and without it entirely, class and aria-pressed
+		// already tell which filter is active.
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "open", Label: "Open", Selected: true,
+		}))
+
+		utils.AssertContainsAll(t, output, `aria-pressed="true"`, "bg-accent-600")
+	})
+
+	t.Run("an unpressed chip is marked unpressed", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "open", Label: "Open",
+		}))
+
+		utils.AssertContains(t, output, `aria-pressed="false"`)
+
+		utils.AssertContains(t, output, "bg-white")
+	})
+}
+
+func TestSignalChipUserClicksToFilter(t *testing.T) {
+	t.Parallel()
+
+	t.Run("clicking a chip assigns its value to the signal", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "done", Label: "Done",
+		}))
+
+		utils.AssertContains(t, output, `data-on:click="$stateFilter=&#39;done&#39;"`)
+	})
+
+	t.Run("every chip in a group follows the same signal", func(t *testing.T) {
+		t.Parallel()
+
+		// One signal, many chips: each click rewrites it and each chip's look
+		// is keyed on the same comparison, so they stay in sync with no
+		// server round-trip and no component-side JavaScript.
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			Signal: "stateFilter",
+			Items:  []SignalChipItem{{Label: "Open", Value: "open"}, {Label: "Done", Value: "done"}},
+		}))
+
+		utils.AssertContainsAll(t, output,
+			`data-on:click="$stateFilter=&#39;open&#39;"`,
+			`data-on:click="$stateFilter=&#39;done&#39;"`,
+			`$stateFilter===&#39;open&#39;`,
+			`$stateFilter===&#39;done&#39;`,
+		)
+	})
+
+	t.Run("the pressed look is swapped by the runtime, not by a re-render", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{Signal: "stateFilter", Value: "open", Label: "Open"}))
+
+		// Both looks travel inside data-class so the runtime can swap them.
+		classExpr := signalChipAttrExpr(output, "data-class")
+
+		utils.AssertContainsAll(t, classExpr, signalChipSelectedClass, signalChipUnselectedClass)
+
+		utils.AssertNotContains(t, output, "<script")
+	})
+}
+
+func TestSignalChipUserKeepsActiveFilterOnLoad(t *testing.T) {
+	t.Parallel()
+
+	t.Run("the pressed chip starts the runtime in the rendered state", func(t *testing.T) {
+		t.Parallel()
+
+		// An undeclared signal reads as empty, so without the initial value
+		// the runtime would strip the pressed look from the selected chip on
+		// load. The selected chip declares it.
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			Signal:   "stateFilter",
+			Selected: "open",
+			Items:    []SignalChipItem{{Label: "Open", Value: "open"}},
+		}))
+
+		utils.AssertContains(t, output, `data-signals="{&#39;stateFilter&#39;:&#39;open&#39;}"`)
+	})
+}
+
+func TestSignalChipUserCanClearTheFilter(t *testing.T) {
+	t.Parallel()
+
+	t.Run("an empty-value chip resets the signal to empty", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{Signal: "stateFilter", Label: "All"}))
+
+		utils.AssertContains(t, output, `data-on:click="$stateFilter=&#39;&#39;"`)
+
+		utils.AssertContains(
+			t,
+			output,
+			`data-attr:aria-pressed="$stateFilter===&#39;&#39; ? &#39;true&#39; : &#39;false&#39;"`,
+		)
+	})
+}
+
+func TestSignalChipUserWithBrokenConfigGetsAHarmlessChip(t *testing.T) {
+	t.Parallel()
+
+	t.Run("an unbindable signal name renders a static chip", func(t *testing.T) {
+		t.Parallel()
+
+		// Nothing is emitted for the runtime to misparse, and the chip still
+		// reads as a (pressable-looking) button with its server state.
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "state filter", Value: "open", Label: "Open", Selected: true,
+		}))
+
+		utils.AssertNotContains(t, output, "data-on")
+
+		utils.AssertContains(t, output, `aria-pressed="true"`)
+	})
+}
+package datastar
+
+import (
+	"html"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/a-h/templ"
+	"github.com/larsartmann/templ-components/utils"
+)
+
+// signalChipAttrValue returns the raw, still HTML-escaped value of the first
+// attribute named name in output ("" when absent). templ entity-escapes
+// quotes inside attribute values, so the closing quote is the first quote
+// after the opening one.
+func signalChipAttrValue(output, name string) string {
+	const prefix = `="`
+
+	start := strings.Index(output, " "+name+prefix)
+	if start < 0 {
+		return ""
+	}
+
+	rest := output[start+1+len(name)+len(prefix):]
+	before, _, ok := strings.Cut(rest, `"`)
+
+	if !ok {
+		return ""
+	}
+
+	return before
+}
+
+// signalChipAttrExpr returns the attribute value the way the runtime reads
+// it: after the HTML parser decoded templ's entity escaping.
+func signalChipAttrExpr(output, name string) string {
+	return html.UnescapeString(signalChipAttrValue(output, name))
+}
+
+func TestSignalChipExpressions(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		signal      string
+		value       string
+		wantClick   string
+		wantClass   string
+		wantPressed string
+		wantSignals string
+	}{
+		{
+			name:        "camelCase signal",
+			signal:      "stateFilter",
+			value:       "open",
+			wantClick:   "$stateFilter='open'",
+			wantClass:   "{ '" + signalChipSelectedClass + "': $stateFilter==='open', '" + signalChipUnselectedClass + "': $stateFilter!=='open' }",
+			wantPressed: "$stateFilter==='open' ? 'true' : 'false'",
+			wantSignals: "{'stateFilter':'open'}",
+		},
+		{
+			name:        "nested signal with an empty all value",
+			signal:      "filters.state",
+			value:       "",
+			wantClick:   "$filters.state=''",
+			wantClass:   "{ '" + signalChipSelectedClass + "': $filters.state==='', '" + signalChipUnselectedClass + "': $filters.state!=='' }",
+			wantPressed: "$filters.state==='' ? 'true' : 'false'",
+			wantSignals: "{'filters':{'state':''}}",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := signalChipClickExpr(tc.signal, tc.value); got != tc.wantClick {
+				t.Errorf("signalChipClickExpr = %q, want %q", got, tc.wantClick)
+			}
+
+			if got := signalChipClassExpr(tc.signal, tc.value); got != tc.wantClass {
+				t.Errorf("signalChipClassExpr = %q, want %q", got, tc.wantClass)
+			}
+
+			if got := signalChipPressedExpr(tc.signal, tc.value); got != tc.wantPressed {
+				t.Errorf("signalChipPressedExpr = %q, want %q", got, tc.wantPressed)
+			}
+
+			if got := signalChipSignalsExpr(tc.signal, tc.value); got != tc.wantSignals {
+				t.Errorf("signalChipSignalsExpr = %q, want %q", got, tc.wantSignals)
+			}
+		})
+	}
+}
+
+// TestSignalChipRuntimeContract pins the attribute spellings and expression
+// shapes the pinned Datastar runtime actually parses. Each line below is a
+// contract that shipped broken in a consumer once (docs/datastar-runtime-facts.md).
+func TestSignalChipRuntimeContract(t *testing.T) {
+	t.Parallel()
+
+	output := utils.Render(t, SignalChip(SignalChipProps{
+		Signal:   "stateFilter",
+		Value:    "open",
+		Label:    "Open",
+		Selected: true,
+	}))
+
+	// The event attribute uses the COLON spelling. The dash spelling names
+	// an unknown plugin that the runtime drops without a log line.
+	utils.AssertContains(t, output, `data-on:click="`)
+
+	utils.AssertNotContains(t, output, "data-on-click")
+
+	// The click expression assigns the configured value to the configured signal.
+	if got, want := signalChipAttrExpr(output, "data-on:click"), "$stateFilter='open'"; got != want {
+		t.Errorf("data-on:click = %q, want %q", got, want)
+	}
+
+	// data-class is an OBJECT of class names to booleans. A plain class
+	// string is iterated character by character by the runtime.
+	classExpr := signalChipAttrExpr(output, "data-class")
+
+	if !strings.HasPrefix(classExpr, "{") || !strings.HasSuffix(classExpr, "}") {
+		t.Errorf("data-class is not an object expression: %q", classExpr)
+	}
+
+	wantClass := "{ '" + signalChipSelectedClass + "': $stateFilter==='open', '" +
+		signalChipUnselectedClass + "': $stateFilter!=='open' }"
+
+	if classExpr != wantClass {
+		t.Errorf("data-class = %q, want %q", classExpr, wantClass)
+	}
+
+	// aria-pressed is driven by a STRING expression so the attribute stays
+	// present and valid in both states (a boolean would toggle it off).
+	if got, want := signalChipAttrExpr(output, "data-attr:aria-pressed"),
+		"$stateFilter==='open' ? 'true' : 'false'"; got != want {
+		t.Errorf("data-attr:aria-pressed = %q, want %q", got, want)
+	}
+
+	// The attribute spelling agrees with the typed On builder, so the two
+	// can never drift apart.
+	if _, ok := On("click", "$a=1").Attrs()["data-on:click"]; !ok {
+		t.Error(`On("click", …).Attrs() no longer emits the data-on:click key the chip relies on`)
+	}
+}
+
+func TestSignalChipPressedState(t *testing.T) {
+	t.Parallel()
+
+	output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+		Signal:   "stateFilter",
+		Selected: "open",
+		Items: []SignalChipItem{
+			{Label: "All"},
+			{Label: "Open", Value: "open"},
+			{Label: "Done", Value: "done"},
+		},
+	}))
+
+	if got := strings.Count(output, `aria-pressed="true"`); got != 1 {
+		t.Errorf("aria-pressed=true rendered %d times, want exactly 1 (the selected chip)", got)
+	}
+
+	if got := strings.Count(output, `aria-pressed="false"`); got != 2 {
+		t.Errorf("aria-pressed=false rendered %d times, want 2 (the other chips)", got)
+	}
+
+	// Only the pressed chip wears the pressed look in its static class; the
+	// others carry the unpressed one. (Every chip's data-class object names
+	// both looks, so the class list is read per chip element.)
+	for i, chip := range strings.Split(output, "<button")[1:] {
+		class := signalChipAttrValue(chip, "class")
+
+		wantPressed := i == 1
+
+		if got := strings.Contains(class, "bg-accent-600"); got != wantPressed {
+			t.Errorf("chip %d pressed look = %v, want %v (class %q)", i, got, wantPressed, class)
+		}
+
+		if got := strings.Contains(class, "bg-white"); got == wantPressed {
+			t.Errorf("chip %d unpressed look = %v, want %v (class %q)", i, got, !wantPressed, class)
+		}
+	}
+
+	// Exactly one chip declares the signal's initial value.
+	if got := strings.Count(output, `data-signals=`); got != 1 {
+		t.Errorf("data-signals rendered %d times, want 1", got)
+	}
+}
+
+func TestSignalChipCount(t *testing.T) {
+	t.Parallel()
+
+	t.Run("nil count renders no badge", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{Signal: "s", Value: "v", Label: "Open"}))
+
+		utils.AssertContains(t, output, ">Open</button>")
+
+		utils.AssertNotContains(t, output, "<span")
+	})
+
+	t.Run("count renders a tabular badge", func(t *testing.T) {
+		t.Parallel()
+
+		count := 42
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "s", Value: "v", Label: "Open", Count: &count,
+		}))
+
+		utils.AssertContainsAll(t, output, `>Open <span`, `>42</span></button>`)
+
+		utils.AssertNotContains(t, output, `>Open</button>`)
+	})
+
+	t.Run("a zero count still renders", func(t *testing.T) {
+		t.Parallel()
+
+		count := 0
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "s", Value: "v", Label: "Open", Count: &count,
+		}))
+
+		utils.AssertContains(t, output, `>0</span>`)
+	})
+}
+
+func TestSignalChipInertWithoutBindableSignal(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		signal string
+	}{
+		{"empty", ""},
+		{"whitespace", "   "},
+		{"dollar prefix is not part of the name", "$stateFilter"},
+		{"dash", "state-filter"},
+		{"space", "state filter"},
+		{"empty segment", "filters..state"},
+		{"leading dot", ".state"},
+		{"trailing dot", "state."},
+		{"leading digit", "1state"},
+		{"expression injection", "state'; alert(1); '"},
+		{"newline", "state\nfilter"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if signalChipIsLive(tc.signal) {
+				t.Fatalf("signalChipIsLive(%q) = true, want false", tc.signal)
+			}
+
+			output := utils.Render(t, SignalChip(SignalChipProps{
+				Signal: tc.signal, Value: "open", Label: "Open", Selected: true,
+			}))
+
+			// No data-* binding at all: nothing for the runtime to misparse.
+			utils.AssertNotContains(t, output, "data-on")
+			utils.AssertNotContains(t, output, "data-class")
+			utils.AssertNotContains(t, output, "data-attr")
+			utils.AssertNotContains(t, output, "data-signals")
+
+			// The server-rendered state still reads correctly.
+			utils.AssertContains(t, output, `aria-pressed="true"`)
+			utils.AssertContains(t, output, "bg-accent-600")
+		})
+	}
+}
+
+// TestSignalChipEscaping pins that no quote, bracket, or tag sequence in a
+// value or label can terminate the attribute or the JavaScript string literal
+// it contains, and that no signal NAME can smuggle code into an expression.
+func TestSignalChipEscaping(t *testing.T) {
+	t.Parallel()
+
+	t.Run("hostile value stays one string literal", func(t *testing.T) {
+		t.Parallel()
+
+		value := `it's "quoted" </button><script>alert(1)</script>\`
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: value, Label: "Open", Selected: true,
+		}))
+
+		if got, want := signalChipAttrExpr(output, "data-on:click"),
+			`$stateFilter='it\'s "quoted" </button><script>alert(1)</script>\\'`; got != want {
+			t.Errorf("data-on:click = %q, want %q", got, want)
+		}
+
+		// The HTML attribute itself is intact: templ entity-escaped the value.
+		utils.AssertContains(
+			t,
+			output,
+			`data-on:click="$stateFilter=&#39;it\&#39;s &#34;quoted&#34; &lt;/button&gt;&lt;script&gt;`,
+		)
+
+		utils.AssertNotContains(t, output, "<script")
+
+		utils.AssertNotContains(t, output, "</button><")
+
+		if got := strings.Count(output, "<button"); got != 1 {
+			t.Errorf("<button rendered %d times, want 1", got)
+		}
+
+		if got := strings.Count(output, "</button>"); got != 1 {
+			t.Errorf("</button> rendered %d times, want 1", got)
+		}
+
+		// The following attribute still opens where it must.
+		utils.AssertContains(t, output, ` data-class="{ `)
+
+		// The signal declaration carries the same value, escaped alike.
+		if got, want := signalChipAttrExpr(output, "data-signals"),
+			`{'stateFilter':'it\'s "quoted" </button><script>alert(1)</script>\\'}`; got != want {
+			t.Errorf("data-signals = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("hostile label is escaped as text", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "open", Label: `"><script>alert('x')</script>`,
+		}))
+
+		utils.AssertContains(t, output, `>&#34;&gt;&lt;script&gt;alert(&#39;x&#39;)&lt;/script&gt;</button>`)
+
+		utils.AssertNotContains(t, output, "<script")
+	})
+
+	t.Run("hostile signal name never reaches an expression", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: `x'); fetch('//evil.example'); ('`, Value: "open", Label: "Open", Selected: true,
+		}))
+
+		utils.AssertNotContains(t, output, "fetch(")
+
+		utils.AssertNotContains(t, output, "evil.example")
+
+		utils.AssertNotContains(t, output, "data-on")
+	})
+
+	t.Run("class names in the object are string literals", func(t *testing.T) {
+		t.Parallel()
+
+		classExpr := signalChipAttrExpr(
+			utils.Render(t, SignalChip(SignalChipProps{Signal: "s", Value: "v", Label: "L"})),
+			"data-class",
+		)
+
+		if !strings.HasPrefix(classExpr, "{ '"+signalChipSelectedClass+"': ") {
+			t.Errorf("data-class keys are not the quoted class sets: %q", classExpr)
+		}
+	})
+}
+
+func TestSignalChipSelectedDeclaresInitialSignal(t *testing.T) {
+	t.Parallel()
+
+	t.Run("selected chip declares the signal", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "open", Label: "Open", Selected: true,
+		}))
+
+		utils.AssertContains(t, output, `data-signals="{&#39;stateFilter&#39;:&#39;open&#39;}"`)
+	})
+
+	t.Run("unselected chip leaves the signal alone", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Signal: "stateFilter", Value: "open", Label: "Open",
+		}))
+
+		utils.AssertNotContains(t, output, "data-signals")
+
+		utils.AssertContains(t, output, `aria-pressed="false"`)
+	})
+
+	t.Run("a selected chip with no signal stays undeclared", func(t *testing.T) {
+		t.Parallel()
+
+		// Declaring a signal needs a bindable name; an inert chip must not
+		// emit data-signals either.
+		output := utils.Render(t, SignalChip(SignalChipProps{Value: "open", Label: "Open", Selected: true}))
+
+		utils.AssertNotContains(t, output, "data-signals")
+	})
+}
+
+func TestSignalChipBaseProps(t *testing.T) {
+	t.Parallel()
+
+	t.Run("ID, Class, Attrs and AriaLabel reach the root", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			ID:        "chip-open",
+			Class:     "rounded-md",
+			Attrs:     templ.Attributes{"data-tc": "x"},
+			AriaLabel: "Show open findings",
+			Signal:    "stateFilter",
+			Value:     "open",
+			Label:     "Open",
+		}))
+
+		utils.AssertContainsAll(t, output, `id="chip-open"`, `data-tc="x"`, `aria-label="Show open findings"`)
+
+		// Class wins the shape conflict (tailwind-merge).
+		utils.AssertContains(t, output, "rounded-md")
+
+		utils.AssertNotContains(t, output, "rounded-full")
+	})
+
+	t.Run("the pressed look survives a Class override", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChip(SignalChipProps{
+			Class:    "rounded-md",
+			Signal:   "stateFilter",
+			Value:    "open",
+			Label:    "Open",
+			Selected: true,
+		}))
+
+		utils.AssertContains(t, output, "bg-accent-600")
+	})
+}
+
+func TestSignalChipGroupProps(t *testing.T) {
+	t.Parallel()
+
+	t.Run("AriaLabel names the group", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			AriaLabel: "Filter by state",
+			Signal:    "stateFilter",
+		}))
+
+		utils.AssertContains(t, output, `role="group"`)
+		utils.AssertContains(t, output, `aria-label="Filter by state"`)
+	})
+
+	t.Run("unnamed group falls back to a generic filter label", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{Signal: "stateFilter"}))
+
+		utils.AssertContains(t, output, `role="group" aria-label="Filters"`)
+	})
+
+	t.Run("ID, Class and Attrs reach the wrapper", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			ID:     "state-chips",
+			Class:  "gap-3",
+			Attrs:  templ.Attributes{"data-tc": "y"},
+			Signal: "stateFilter",
+		}))
+
+		utils.AssertContainsAll(t, output, `id="state-chips"`, `data-tc="y"`, `gap-3`)
+
+		utils.AssertNotContains(t, output, "gap-2")
+	})
+
+	t.Run("every chip writes the group's signal", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			Signal: "stateFilter",
+			Items:  []SignalChipItem{{Label: "All"}, {Label: "Open", Value: "open"}},
+		}))
+
+		utils.AssertContainsAll(
+			t,
+			output,
+			`data-on:click="$stateFilter=&#39;&#39;"`,
+			`data-on:click="$stateFilter=&#39;open&#39;"`,
+		)
+	})
+
+	t.Run("items render in order", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{
+			Signal: "stateFilter",
+			Items:  []SignalChipItem{{Label: "A", Value: "a"}, {Label: "B", Value: "b"}, {Label: "C", Value: "c"}},
+		}))
+
+		utils.AssertContains(t, output, `>A</button><button`)
+
+		utils.AssertContains(t, output, `>B</button><button`)
+
+		utils.AssertContains(t, output, `>C</button></div>`)
+	})
+
+	t.Run("zero-value group renders an empty named row", func(t *testing.T) {
+		t.Parallel()
+
+		output := utils.Render(t, SignalChipGroup(SignalChipGroupProps{}))
+
+		if want := `<div class="flex flex-wrap gap-2 items-center" role="group" aria-label="Filters"></div>`; output != want {
+			t.Errorf("zero-value group = %q, want %q", output, want)
+		}
+	})
+}
+
+func TestSignalChipDefaults(t *testing.T) {
+	t.Parallel()
+
+	chip := DefaultSignalChipProps()
+
+	if chip.Signal != "" || chip.Value != "" || chip.Label != "" || chip.Count != nil || chip.Selected {
+		t.Errorf("SignalChip defaults must be zero-valued; got %+v", chip)
+	}
+
+	group := DefaultSignalChipGroupProps()
+
+	if group.Signal != "" || len(group.Items) != 0 || group.Selected != "" {
+		t.Errorf("SignalChipGroup defaults must be zero-valued; got %+v", group)
+	}
+}
+
+func TestJSStringLiteral(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{"empty", "", `''`},
+		{"plain", "open", `'open'`},
+		{"apostrophe", "it's", `'it\'s'`},
+		{"double quote passes through", `a"b`, `'a"b'`},
+		{"trailing backslash", `a\`, `'a\\'`},
+		{"backslash before quote cannot team up", `a\'; alert(1); '`, `'a\\\'; alert(1); \''`},
+		{"newline", "a\nb", `'a\nb'`},
+		{"carriage return", "a\rb", `'a\rb'`},
+		{"control byte", "a\x00b", `'a\x00b'`},
+		{"delete byte", "a\x7fb", `'a\x7fb'`},
+		{"line separator", "a\u2028b", `'a\u2028b'`},
+		{"paragraph separator", "a\u2029b", `'a\u2029b'`},
+		{"unicode passes through", "caf\u00e9 \U0001F600", "'caf\u00e9 \U0001F600'"},
+		{"invalid utf-8 byte", string([]byte{'a', 0xff, 'b'}), `'a\xffb'`},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := jsStringLiteral(tc.input); got != tc.want {
+				t.Errorf("jsStringLiteral(%q) = %q, want %q", tc.input, got, tc.want)
+			}
+		})
+	}
+}
+
+// FuzzJSStringLiteral pins the escaping primitive every chip expression is
+// built on: for ANY input the result is a single-quoted JavaScript string
+// literal that no quote or backslash in the input can terminate early.
+func FuzzJSStringLiteral(f *testing.F) {
+	f.Add("")
+	f.Add("open")
+	f.Add("it's \"quoted\" </button><script>alert(1)</script>")
+	f.Add("back\\slash \\")
+	f.Add("a\\'; fetch('//evil.example'); '")
+	f.Add("line\nbreak\r\nand\x00control\x7f")
+	f.Add("\u2028\u2029 caf\u00e9 \U0001F600")
+	f.Add(string([]byte{'a', 0xff, 0xfe, 'b'}))
+
+	f.Fuzz(func(t *testing.T, s string) {
+		lit := jsStringLiteral(s)
+
+		if len(lit) < 2 || lit[0] != '\'' || lit[len(lit)-1] != '\'' {
+			t.Fatalf("not a single-quoted literal: %q", lit)
+		}
+
+		inner := lit[1 : len(lit)-1]
+
+		// JavaScript string scanning: an escape consumes the next character,
+		// and no other quote may appear before the closing delimiter.
+		for i := 0; i < len(inner); i++ {
+			switch inner[i] {
+			case '\\':
+				i++
+			case '\'':
+				t.Fatalf("quote terminates the literal early: %q", lit)
+			}
+
+			if inner[i] < 0x20 || inner[i] == 0x7f {
+				t.Fatalf("raw control byte %d in literal: %q", inner[i], lit)
+			}
+		}
+
+		if strings.ContainsAny(inner, "\u2028\u2029") {
+			t.Fatalf("raw line separator in literal: %q", lit)
+		}
+
+		// Round trip through Go's own unquoter. The literal only uses escapes
+		// Go understands (\n, \r, \xNN, \uNNNN, \\) plus two spellings Go keeps
+		// for other literal kinds: \', which Go allows in rune literals only, and
+		// the raw double quotes a JavaScript single-quoted string may carry. Swap
+		// the delimiters and re-spell both.
+		goLiteral := strings.ReplaceAll(inner, `\'`, `'`)
+		goLiteral = strings.ReplaceAll(goLiteral, `"`, `\"`)
+
+		decoded, err := strconv.Unquote(`"` + goLiteral + `"`)
+		if err != nil {
+			t.Fatalf("literal does not decode: %v (%q)", err, lit)
+		}
+
+		if decoded != s {
+			t.Fatalf("round trip lost data:\n got: %q\nwant: %q", decoded, s)
+		}
+	})
 }
 package datastar
 
@@ -101510,7 +105672,7 @@ import (
 // (nix eval --inputs-from . nixpkgs#playwright-driver.version), then update
 // THIS constant, the package.json pin, and the lockfile in one commit — the
 // same one-commit lockstep rule as the Tailwind lanes.
-const expectedPlaywrightVersion = "1.64.1"
+const expectedPlaywrightVersion = "1.65.1"
 
 // TestCrossbrowserLockstep pins the crossbrowser spike's playwright-core
 // version against the nix-side playwright-driver version. Drift here fails
@@ -104467,7 +108629,18 @@ import (
 //nolint:gochecknoglobals // CLI flag for golden file updates
 var update = flag.Bool("update", false, "update golden files instead of comparing")
 
-var classRe = regexp.MustCompile(`class="([^"]*)"`)
+// classRe matches a class attribute only at an attribute-name boundary (line
+// start, or the whitespace that separates attributes). Without the boundary
+// the pattern also matches inside longer attribute names, and sorting the
+// whitespace-separated tokens of a data-class="{ 'a b': true }" EXPRESSION
+// rewrites the expression instead of normalizing it.
+var classRe = regexp.MustCompile(`(?m)(^|\s)class="([^"]*)"`)
+
+// classReSubmatches is the number of strings classRe's FindStringSubmatch
+// returns: the full match, the boundary prefix (group 1), and the class value
+// (group 2). A shorter slice means the regex shape changed, and
+// normalizeClasses leaves the match untouched rather than corrupt it.
+const classReSubmatches = 3
 
 // autoIDRe matches EnsureID-generated identifiers (utils.EnsureID):
 // tc-<prefix>-<digits>-<digits> (fallback: timestamp + counter — tried first because digits are valid hex)
@@ -104591,17 +108764,18 @@ func normalizeIDs(html string) string {
 }
 
 // normalizeClasses sorts CSS class values in class="" attributes for deterministic comparison.
+// The matched boundary (line start or whitespace) is re-emitted unchanged.
 func normalizeClasses(html string) string {
 	return classRe.ReplaceAllStringFunc(html, func(match string) string {
 		sub := classRe.FindStringSubmatch(match)
-		if len(sub) < 2 {
+		if len(sub) < classReSubmatches {
 			return match
 		}
 
-		classes := strings.Fields(sub[1])
+		classes := strings.Fields(sub[2])
 		sort.Strings(classes)
 
-		return `class="` + strings.Join(classes, " ") + `"`
+		return sub[1] + `class="` + strings.Join(classes, " ") + `"`
 	})
 }
 
@@ -105106,6 +109280,47 @@ func TestNormalizeClassesMultiple(t *testing.T) {
 	got := normalizeClasses(input)
 	if got != `<div class="flex items-center z-50">text</div>` {
 		t.Errorf("unexpected: %s", got)
+	}
+}
+
+// TestNormalizeClassesSkipsLongerAttributeNames pins the attribute-name
+// boundary: a data-class value is a JavaScript OBJECT expression whose token
+// order is its meaning, so only the real class attribute may be sorted.
+func TestNormalizeClassesSkipsLongerAttributeNames(t *testing.T) {
+	t.Parallel()
+
+	input := `<button data-class="{ 'b a': $x==='y', 'd c': $x!=='y' }" class="z y" data-attr:data-class="q p">`
+
+	want := `<button data-class="{ 'b a': $x==='y', 'd c': $x!=='y' }" class="y z" data-attr:data-class="q p">`
+
+	if got := normalizeClasses(input); got != want {
+		t.Errorf("normalizeClasses:\n got: %s\nwant: %s", got, want)
+	}
+}
+
+// TestNormalizeClassesKeepsBoundary pins that the matched boundary character
+// survives the rewrite (a dropped space or newline would glue attributes).
+func TestNormalizeClassesKeepsBoundary(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		html string
+		want string
+	}{
+		{"space boundary", `<div id="a" class="b a">`, `<div id="a" class="a b">`},
+		{"newline boundary", "<div\nclass=\"b a\">", "<div\nclass=\"a b\">"},
+		{"line start", `class="b a"`, `class="a b"`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := normalizeClasses(tt.html); got != tt.want {
+				t.Errorf("normalizeClasses(%q) = %q, want %q", tt.html, got, tt.want)
+			}
+		})
 	}
 }
 package golden
@@ -109489,7 +113704,7 @@ package utils
 // Version is the semantic version of the templ-components library.
 // It is the single source of truth for the current release and should be
 // bumped in lockstep with the CHANGELOG and Git tag.
-const Version = "1.27.2"
+const Version = "1.28.0"
 package utils
 
 import (
