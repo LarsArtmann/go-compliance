@@ -13,6 +13,7 @@ import (
 
 	"github.com/larsartmann/go-compliance"
 )
+
 func inlineV1Document(repo string) []byte {
 	now := time.Date(2026, time.November, 17, 12, 0, 0, 0, time.UTC)
 	evidence := []compliance.RepoEvidence{{
@@ -248,4 +249,3 @@ var _ = Describe("FileSource missing-file backoff window", func() {
 		Expect(total.misses).To(BeNumerically(">", 0), "the file was never observed absent")
 	})
 })
-
