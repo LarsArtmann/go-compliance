@@ -2,13 +2,13 @@
 
 - Reviewed: 2026-11-19 (group A library-utilization audit)
 - Pin moved 2026-11-28: `v0.5.0` (release tag) from the Go proxy. go-daemon went public on 2026-11-27, so the flake input, the `postPatchExtra` replace and the private-dep status described below are history.
-- Consumer module: hub; pin `github.com/LarsArtmann/go-daemon v0.4.1-0.20261103232705-e8e1a1fff502` (direct, `hub/go.mod`; also flake input `rev=e8e1a1fff5028d1e7fc292d0eeb87f8d65e2cf36` in `flake.nix:20` + `postPatchExtra` replace at `flake.nix:146-147`). The hub's ONLY private dep (STACK.md errata 2026-11-18; AGENTS.md documents the PAT-gated CI).
+- Audit-time (2026-11-19): Consumer module: hub; pin `github.com/LarsArtmann/go-daemon v0.4.1-0.20261103232705-e8e1a1fff502` (direct, `hub/go.mod`; also flake input `rev=e8e1a1fff5028d1e7fc292d0eeb87f8d65e2cf36` in `flake.nix:20` + `postPatchExtra` replace at `flake.nix:146-147`). The hub's ONLY private dep (STACK.md errata 2026-11-18; AGENTS.md documents the PAT-gated CI).
 - Library reviewed at: `git -C /home/lars/projects/go-daemon describe --tags --abbrev=0` → `v0.4.0`; `git log -1` → `b6af9f1 2026-11-18 chore: update flake.lock nixpkgs input to latest revision`.
-- Newest tags: `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.1.1`, `v0.1.0`. **The pin is AHEAD of the newest tag** — pseudo-version on commit `e8e1a1f` (2026-11-04). It is Go-code-current: `git diff e8e1a1fff502..HEAD --stat -- '*.go'` is EMPTY (6 post-pin commits are flake.lock/auto-commit chores).
+- Audit-time (2026-11-19): Newest tags: `v0.4.0`, `v0.3.0`, `v0.2.0`, `v0.1.1`, `v0.1.0`. **The pin is AHEAD of the newest tag** — pseudo-version on commit `e8e1a1f` (2026-11-04). It is Go-code-current: `git diff e8e1a1fff502..HEAD --stat -- '*.go'` is EMPTY (6 post-pin commits are flake.lock/auto-commit chores).
 
 ## What the pinned commit adds over the v0.4.0 tag
 
-`git diff v0.4.0..e8e1a1f --stat -- '*.go' go.mod`: `jsonv2.go` (+67, new `JSONv2Codec` — `encoding/json/v2` adapter with caller-chosen marshal options), `negotiation.go` (+102/−22: injectable `WithJSONCodec`/`WithCBORCodec`, `ResolveRequestCodec`/`ResolveResponseCodec`/`CodecForContentType` hardening), `negotiation_contract_test.go` (+168), `notify.go` (nil-logger defaulting consolidated into `loggerOrDefault`, no API change), go.mod dep bumps (Go 1.27.2, prometheus 1.25, error-family 0.12). **None of the gap content is used by this consumer** — the hub calls only the four notify functions, whose API is identical at v0.4.0. Socket activation (`LISTEN_FDS`) is NOT in the library at any revision (ROADMAP raw idea only — `docs/status/2026-10-08*:57`).
+Audit-time (2026-11-19): `git diff v0.4.0..e8e1a1f --stat -- '*.go' go.mod`: `jsonv2.go` (+67, new `JSONv2Codec` — `encoding/json/v2` adapter with caller-chosen marshal options), `negotiation.go` (+102/−22: injectable `WithJSONCodec`/`WithCBORCodec`, `ResolveRequestCodec`/`ResolveResponseCodec`/`CodecForContentType` hardening), `negotiation_contract_test.go` (+168), `notify.go` (nil-logger defaulting consolidated into `loggerOrDefault`, no API change), go.mod dep bumps (Go 1.27.2, prometheus 1.25, error-family 0.12). **None of the gap content is used by this consumer** — the hub calls only the four notify functions, whose API is identical at v0.4.0. Socket activation (`LISTEN_FDS`) is NOT in the library at any revision (ROADMAP raw idea only — `docs/status/2026-10-08*:57`).
 
 ## Verdict: UNDERUSED — severe
 
@@ -76,7 +76,7 @@ err := srv.Start(ctx, daemon.Lifecycle{
 })
 ```
 
-(TCP support is in the pinned revision: `NewServer("tcp", …)` at `socket.go:158`, verified via `git show e8e1a1f:socket.go`.)
+(TCP support is in the audit-time pin: `NewServer("tcp", …)` at `socket.go:158`, verified via `git show e8e1a1f:socket.go`.)
 
 ### 2. Discovery client: two building blocks re-implemented
 
@@ -84,7 +84,7 @@ What the lib offers: `NewHTTPClient(socketPath, timeout)` / `NewHTTPClientNoTime
 
 What the consumer does instead: a hand-rolled `http.Transport` with unix `DialContext` (client.go:84-92 — one client serves both the 60 s-bounded Discover and the unbounded Watch), and a `bufio.Scanner` that keeps only lines with a `data:` prefix (client.go:184-198).
 
-Impact: the privacy posture cannot get worse — go-daemon is already the hub's private dep, so the client.go:1-4 comment's "no SDK dependency" rationale is untouched. `ParseSSEData` fixes a real latent mismatch: a multi-line `data:` frame (legal SSE, and what json/v2-free encoders can emit) is silently dropped by the hand-rolled scanner. The project-discovery daemon currently emits single-line frames, so this is correctness-insurance, not an active bug.
+Impact: the privacy posture cannot get worse — go-daemon was already the hub's private dep at audit time, so the client.go:1-4 comment's "no SDK dependency" rationale is untouched. `ParseSSEData` fixes a real latent mismatch: a multi-line `data:` frame (legal SSE, and what json/v2-free encoders can emit) is silently dropped by the hand-rolled scanner. The project-discovery daemon currently emits single-line frames, so this is correctness-insurance, not an active bug.
 
 ```go
 // client.go — transport:
@@ -108,8 +108,8 @@ The lib instruments every sd_notify outcome for a `/metrics` endpoint (notify.go
 
 ## Version currency
 
-- Pin `v0.4.1-0.20261103232705-e8e1a1fff502` vs newest tag `v0.4.0` (2026-10-03): the pin adds the json/v2 codec + negotiation hardening + dep bumps (see header) — none used here, so v0.4.0 would serve this consumer identically. Post-pin: zero Go-file changes.
-- Upgrade risk: none. Recommendation: ask upstream to cut `v0.4.1` at (or after) `e8e1a1f` and repin to the tag — a pseudo-version pin forces every reader to diff commits to learn "what am I on", and the flake (`flake.nix:20`) already pins the same rev explicitly, so a shared tag makes the two pin sites self-documenting.
+- Audit-time (2026-11-19): Pin `v0.4.1-0.20261103232705-e8e1a1fff502` vs newest tag `v0.4.0` (2026-10-03): the pin adds the json/v2 codec + negotiation hardening + dep bumps (see header) — none used here, so v0.4.0 would serve this consumer identically. Post-pin: zero Go-file changes.
+- Audit-time (2026-11-19): Upgrade risk: none. Recommendation: ~~ask upstream to cut `v0.4.1` at (or after) `e8e1a1f` and repin to the tag — a pseudo-version pin forces every reader to diff commits to learn "what am I on", and the flake (`flake.nix:20`) already pins the same rev explicitly, so a shared tag makes the two pin sites self-documenting.~~ done 2026-11-28 (pin at v0.5.0, see the addendum below).
 
 ## Fleet leverage: ADOPT (expand)
 
@@ -119,21 +119,21 @@ go-daemon is young (v0.4.x; bank-sync noted as first v0.4.0 consumer in-repo), a
 
 1. **Swap `serveListener`+`bindAddress` for `daemon.Server.Start`** — high impact (correctness: live-socket probe, both-path cleanup, IdleTimeout; deletes ~90 LOC), medium ease (tests in `bind_internal_test.go` need re-pointing).
 2. **Use `NewHTTPClientNoTimeout` + `ParseSSEData` in discovery/client.go** — medium impact (WHATWG-correct frames), high ease (~20 LOC).
-3. **Request a `v0.4.1` tag; repin go.mod + flake to it** — low impact (legibility), trivial ease.
+3. ~~**Request a `v0.4.1` tag; repin go.mod + flake to it** — low impact (legibility), trivial ease.~~ done 2026-11-28 (pin at v0.5.0, see the addendum below)
 4. **Expose `ReadNotifyCounters`** when any metrics surface exists — low impact now, trivial later.
 
 ## Appendix: how to verify
 
 ```bash
 # pin + module graph
-cd /home/lars/projects/go-compliance/hub && GOWORK=off go list -m github.com/LarsArtmann/go-daemon  # v0.4.1-0.20261103232705-e8e1a1fff502
+cd /home/lars/projects/go-compliance/hub && GOWORK=off go list -m github.com/LarsArtmann/go-daemon  # v0.5.0
 # the only usage sites (four calls)
 rg -n 'daemon\.(NotifyReady|NotifyStopping|Watchdog)' /home/lars/projects/go-compliance/hub --glob '!vendor/**' --glob '*.go'  # bind.go:103,105,106,114
 # the hand-rolled lifecycle it duplicates
 rg -n 'MkdirAll|os.Remove|Chmod|ListenConfig|Shutdown' /home/lars/projects/go-compliance/hub/internal/cli/bind.go  # 33,42,46,50,55,121,124
 # hand-rolled unix transport + SSE scan in discovery
 rg -n 'DialContext|bufio.NewScanner|"data:"' /home/lars/projects/go-compliance/hub/internal/discovery/client.go  # 86-89, 184, 189
-# pin-vs-tag gap and post-pin drift
+# pin-vs-tag gap and post-pin drift — these commands describe the audit-time pin (superseded 2026-11-28: the hub now pins the v0.5.0 release)
 git -C /home/lars/projects/go-daemon diff v0.4.0..e8e1a1fff502 --stat -- '*.go' go.mod   # jsonv2.go, negotiation.go, notify.go
 git -C /home/lars/projects/go-daemon diff e8e1a1fff502..HEAD --stat -- '*.go'            # empty
 git -C /home/lars/projects/go-daemon tag --sort=-creatordate | head -5                   # v0.4.0 v0.3.0 v0.2.0 v0.1.1 v0.1.0
