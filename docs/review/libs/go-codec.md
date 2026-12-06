@@ -40,8 +40,8 @@ sorting). Any `Codec`-shaped indirection in that path adds a translation
 layer between the golden fixture and the stdlib behavior it pins, for zero
 capability gain — the hub's other JSON surfaces (SSE event payloads
 `hub/internal/events/events.go:5,37`, discovery wire types
-`hub/internal/discovery/client.go:11`, cache column marshaling
-`hub/internal/cache/cache.go:11`) are likewise direct `encoding/json/v2`.
+`hub/internal/discovery/client.go:10`, cache column marshaling
+`hub/internal/cache/queries.go:9`) are likewise direct `encoding/json/v2`.
 
 Strictly, go-codec is first-party (larsartmann), so the "third-party JSON
 libs banned" line does not name it; but the policy's _mechanism_ — JSON goes
@@ -114,9 +114,9 @@ Bands: 85-100 excellent · 70-84 good · 50-69 fair · <50 poor.
 
 | Capability                            | Status                | Library evidence (path)                        | Consumer evidence (path:line)                                                                                                |
 | ------------------------------------- | --------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| JSON encode/decode                    | Covered elsewhere — 1 | `json.go` (`JSONCodec`)                        | direct `encoding/json/v2` at every JSON site: `v1.go:5`, `events/events.go:5`, `discovery/client.go:11`, `cache/cache.go:11` |
+| JSON encode/decode                    | Covered elsewhere — 1 | `json.go` (`JSONCodec`)                        | direct `encoding/json/v2` at every JSON site: `v1.go:5`, `hub/internal/events/events.go:5`, `hub/internal/discovery/client.go:10`, `hub/internal/cache/queries.go:9` |
 | Byte-stable wire marshaling           | Covered elsewhere — 1 | deterministic codecs, golden tests             | golden fixture byte-exactness pinned natively (`v1_golden_test.go`, `testdata/buildflow-v1-fixture.json`, 341 repos)         |
-| CBOR payloads                         | N/A                   | `cbor.go` (`CBORCodec`, recommended)           | no CBOR surface exists in the consumer; SQLite cache uses JSON TEXT (`cache/queries.go:168-183`)                             |
+| CBOR payloads                         | N/A                   | `cbor.go` (`CBORCodec`, recommended)           | no CBOR surface exists in the consumer; SQLite cache uses JSON TEXT (`hub/internal/cache/queries.go:168-183`)             |                             |
 | Compact/schema-drift-rejecting decode | N/A                   | `cbor_compact.go`                              | all inbound shapes are frozen contracts with explicit decoders (`DecodeV1Report`, discovery wire structs)                    |
 | Zero-alloc / pooled encoding          | N/A                   | `pool.go`, `BufferEncoder`, `streaming.go`     | hot paths are SSE event sends (already go-sse) and a 5-min-cadence derive — no alloc-bound encode path                       |
 | Observable codec (hooks/metrics)      | N/A                   | `observability.go`                             | no codec telemetry need                                                                                                      |
@@ -213,3 +213,15 @@ v2.10.0.
 The `hub/internal/cache/cache.go` marshalCounts citation (324-338) moved
 to `hub/internal/cache/queries.go:168-183` in the cache split (verified
 by `scripts/check-citations.sh`).
+
+## Citation drift addendum (2026-12-06)
+
+The JSON-import cites reflowed: discovery's import sits at
+`hub/internal/discovery/client.go:10` (was line 11), and the cache column
+marshaling moved files in the cache split — cache.go itself no longer
+imports encoding/json; the counts marshal helpers live in
+`hub/internal/cache/queries.go` (import at line 9, marshalCounts at
+lines 168-179), so the cache JSON-site cite is now
+`hub/internal/cache/queries.go:9`. The JSON-sites rg line under "How to
+verify" above therefore hits queries.go, not cache.go, when re-run today
+(verified by `scripts/check-citations.sh`).
