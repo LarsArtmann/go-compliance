@@ -21,6 +21,7 @@ golangci-lint run ./...                                    # core lint
 cd hub && golangci-lint run -c ../.golangci.yml ./...      # hub lint
 buildflow; nix flake check   # canonical gate (--dry-run --verbose first); then both modules, sandboxed
 scripts/pre-release-check.sh vX.Y.Z                        # release (docs/notes/release-runbook.md)
+nix run .#battery            # the 9 local checks in one command (scripts/battery.sh)
 scripts/bench.sh          # core benchmarks vs benchmarks/baseline.txt; exits 1 past 15% regression
 scripts/bench.sh --record # re-records the baseline; owner call only (benchmarks/README.md)
 
@@ -123,7 +124,7 @@ scripts/deploy-fleet-evidence.sh --run                     # producer build, dai
   `git+file://<repo>?rev=HEAD#compliance-hub`, GC-roots it at
   `~/.local/state/compliance-hub/current`, renders
   `deploy/compliance-hub.user.service` into `~/.config/systemd/user/`, and
-  restarts the unit, names the concrete store path, binds `192.168.1.150:8477`
+  restarts the unit. The unit names the store path, binds `192.168.1.150:8477`
   (LAN unicast, never `0.0.0.0`), reads `~/.local/state/overview/compliance.json`,
   and runs on a read-only filesystem. The script gates itself (answers, every
   `/readyz` check, the harness on the live address) and rolls back the unit file
@@ -148,7 +149,7 @@ scripts/deploy-fleet-evidence.sh --run                     # producer build, dai
   compiles expressions with `new Function`, so `script-src` needs
   `'unsafe-eval'`. Removing it goes inert with no server-side error; only
   `scripts/screenshot.sh` (console-error check) sees it.
-- NEVER sudo: root cannot fetch the private Go dependencies and the system
+- NEVER sudo: the units, caches and sockets are this user's, and the system
   evidence path is another user's. The non-loopback bind warning is the
   documented speed bump (`docs/decisions/bind-posture.md`). The units are plain
   user files, not home-manager managed, pending the owner's SystemNix decision.
@@ -182,28 +183,28 @@ scripts/deploy-fleet-evidence.sh --run                     # producer build, dai
 
 - Dedup: `art-dupl -t 1 --type-aware`; intentional clones take `// art-dupl:accept <why>`
   within 5 lines above; CI ratchets `.art-dupl-baseline.json`; policy: `docs/notes/dedup-audit-policy.md`.
-- Docs: `nix run github:Artmann-Technologies/docs-gates -- run .` (only
-  `~/go/bin/docs-gates` runs it: the `~/.local/bin` and system copies are stale
-  builds that report green while CI's audit-all fails) and `dprint check`. After
-  a feature, `rg` its new terms in `docs/DOMAIN_LANGUAGE.md`. Run the battery
-  before AND after every annotation sweep. `dprint fmt` runs inside the write
-  loop, in the same minute as a markdown edit (the daemon commits unformatted
-  files; CI's dprint job goes red). Multi-section annotate keys need the
-  `N@substring` disambiguator; run `emit-keys` and `--dry-run` first
-  (`docs/notes/docs-health-annotate-writer.md`). After `dprint fmt` on a swept
-  report run `node scripts/annotate-qa.mjs --base add --fix <file>` (it undoes
-  dprint's renumbering and de-spacing around struck items). The CI docs-gates
-  job needs the full history for `done at <sha>`. Session rituals: before a push
-  is called green, `dprint check` and the docs-gates battery run over the WHOLE
-  repo; a change spanning repos verifies both repos' gates. When a first-run
-  gate fails on plumbing, audit every other job's plumbing in the same pass.
-  Read a fleet sibling's formatter config before its first execution there, and
-  sibling conventions before pattern-copying. One status report per session.
-- Library audits: `docs/review/libs/`; rerun `scripts/check-citations.sh` after
-  any refactor that moves cited code. Nix: go.mod changes flip `vendorHash` —
-  tidy per module, then `buildflow -s nix-hash-fix --fix`, and finish with
-  `nix flake check` (four hash sites: one templ-gen source `hash`, three `vendorHash`). Fixture: `testdata/buildflow-v1-fixture.json` pins 341
-  redacted repos; `scripts/refresh-fixture.sh` is the refresh ritual.
+- Docs: `nix run github:Artmann-Technologies/docs-gates -- run .` (CI's own build; the
+  system `docs-gates` matched its verdict on 2026-12-06) and `dprint check`. After a
+  feature, `rg` its new terms in `docs/DOMAIN_LANGUAGE.md`. Run the battery before AND
+  after every annotation sweep. `dprint fmt` runs inside the write loop, in the same minute
+  as a markdown edit (the daemon commits unformatted files; CI's dprint job goes red).
+  Multi-section annotate keys need the `N@substring` disambiguator; run `emit-keys` and
+  `--dry-run` first (`docs/notes/docs-health-annotate-writer.md`). After `dprint fmt` on a
+  swept report run `node scripts/annotate-qa.mjs --base add --fix <file>` (it undoes
+  dprint's renumbering and de-spacing around struck items). The CI docs-gates job needs
+  the full history for `done at <sha>`. A struck report item needs a verdict word (`done`,
+  `routed`, ...): a bare `->` pointer is none, and three of them kept CI's docs gates red
+  for a week. Session rituals: before a push is called green, `dprint check` and the
+  docs-gates battery run over the WHOLE repo; a change spanning repos verifies both
+  repos' gates. When a first-run gate fails on plumbing, audit every other job's plumbing
+  in the same pass. Read a fleet sibling's formatter config before its first execution
+  there, and sibling conventions before pattern-copying. One status report per session.
+- Library audits: `docs/review/libs/`; rerun `scripts/check-citations.sh` after any refactor
+  that moves cited code. Nix: go.mod changes flip `vendorHash`: tidy per module, then
+  `buildflow -s nix-hash-fix --fix`, and finish with `nix flake check` (four hash sites: one
+  templ-gen source `hash`, three `vendorHash`; the two Linux systems build, aarch64-darwin
+  only evaluates, `checks.all-systems`). Fixture: `testdata/buildflow-v1-fixture.json` pins
+  341 redacted repos; `scripts/refresh-fixture.sh` is the refresh ritual.
 - BuildFlow warning triage (2026-11-27, plain `buildflow` exits 0; these warning
   groups are deliberate non-fixes, do not "fix" them again): branching-flow and
   erraudit (style, both modules), go-auto-upgrade (dependency pins move only in
