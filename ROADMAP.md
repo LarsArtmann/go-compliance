@@ -140,12 +140,16 @@ history (the daemon's auto-commits make conventional-commit parsing weak);
 a GoReleaser evaluation for the compliance-hub binary (the GitHub Release
 ships no artifacts today); a nightly flake-update bot with automatic CSS
 regen (keeps the templ-components pin honest); caching the tailwind store
-path in CI (the css job spends 26 to 35 seconds per run fetching it).
+path in CI (the css job spends 26 to 35 seconds per run fetching it); a
+macOS runner so `aarch64-darwin` gets a real build (today the flake only
+evaluates it, through `checks.all-systems`).
 
 ## Library usage widening (2026-11-29)
 
 - **go-datastar** — widen usage per its UNDERUSED verdict (library
   utilization audit); demand-gated, no concrete consumer yet.
+- **templ-components `search-pair` branch** — merge it into master or
+  close it; the hub does not need it, so the decision belongs to that repo.
 
 ## Evidence source ideas (raw, 2026-11-20 flake-fix session)
 

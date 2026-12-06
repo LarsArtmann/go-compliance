@@ -92,6 +92,11 @@ var _ = Describe("evidence watch", func() {
 // proves the directory watch is live; it fails the spec after ten probes.
 // The probe window spans the refresher's debounce, the longest a seen
 // probe takes to become a row; a probe the watch missed costs one window.
+//
+// The spec this replaced (a 300ms sleep before the first read) could not
+// be made to fail in a replay: five loaded `-race` runs of the old body
+// under `-shuffle=1795172402955618615` stayed green (2026-12-05), so the
+// fix rests on this probe-until-armed design, not on a reproduced red.
 func armWatch(ctx context.Context, other *cache.Store, hub *events.Hub) {
 	before := len(hub.Rows())
 

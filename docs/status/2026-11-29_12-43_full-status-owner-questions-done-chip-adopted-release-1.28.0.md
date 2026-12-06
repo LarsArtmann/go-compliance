@@ -47,12 +47,12 @@ after the go-daemon bump another actor committed (`7253429`).
 
 ## b) Partially done
 
-1. ~~CI green on master at the current tip: green on `f848348`, red on `9f86686` for one annotate finding that the uncommitted edit of the 12:20 report already repairs; waiting for the daemon to commit it, then push~~ -> TODO_LIST.md row "Record the first-execution rituals in the AGENTS.md \"Gates and Notes\" section" (the lesson) plus this report §g question 1
+1. ~~CI green on master at the current tip: green on `f848348`, red on `9f86686` for one annotate finding that the uncommitted edit of the 12:20 report already repairs; waiting for the daemon to commit it, then push~~ → routed to TODO_LIST.md row "Record the first-execution rituals in the AGENTS.md \"Gates and Notes\" section" (the lesson; that row was purged as done on 2026-12-06) plus this report §g question 1, and to the 2026-12-06 TODO_LIST.md row "Make CI green on master": the tip stayed red on docs gates only because three struck items in this report carried a bare arrow instead of a verdict word, marked as routed on 2026-12-06
 
 ## c) Not started
 
-1. ~~Cut core v0.2.1: CHANGELOG section, notes file, pre-flight through every stage, tag, both remotes, GitHub release~~ -> TODO_LIST.md row "Cut core v0.2.1"
-2. ~~Merge templ-components `search-pair` into master~~ -> ROADMAP.md "Library usage widening" (not needed by the hub)
+1. ~~Cut core v0.2.1: CHANGELOG section, notes file, pre-flight through every stage, tag, both remotes, GitHub release~~ → routed to TODO_LIST.md row "Cut core v0.2.1"
+2. ~~Merge templ-components `search-pair` into master~~ → routed to ROADMAP.md "Library usage widening" (not needed by the hub) and to the 2026-12-06 TODO_LIST.md row "(repo: templ-components)" that decides the branch
 
 ## d) What went wrong (totally fucked up, or close)
 

@@ -17,18 +17,24 @@
 #     basename; the citation passes if ANY match still covers the range
 #     (prose usually names just the basename).
 #   - a `*.go` citation with NO in-repo match is a library-side cite and
-#     is verified against a sibling checkout when one exists: the library
-#     names come from the report's own filename and from the
-#     `github.com/larsartmann/<name>` module paths in go.mod / hub/go.mod;
-#     the checkout is /home/lars/projects/<name>, and only files that are
-#     git-tracked there count (bare `file.go` by basename; `<pkg>/file.go`
-#     only against a path equal to it / ending in it, after dropping a
-#     leading `<name>/` or `vX.Y.Z/`; the report's own library decides when
-#     it has the file). Found with >= LINE lines
-#     => EXTERNAL-VERIFIED (listed under its own heading). Checkout exists
-#     but the file is absent or the line is out of range => STALE.
-#   - with no sibling checkout (or for non-Go files) the citation is
-#     reported as presumed LIBRARY-side cite; info only, never a failure.
+#     is verified in the ONE library it names: a citation prefixed with
+#     `<lib>/` against that lib; a bare `file.go` (or one with a `vX.Y.Z/`
+#     prefix) against the report's own library from its filename, so a
+#     report never borrows a same-basename file from another required
+#     library. docs/status and docs/guides have no own library and cannot
+#     attribute a bare basename. The checkout is /home/lars/projects/<name>,
+#     counted as a sibling only when a git-tracked go.mod there declares a
+#     module path containing `/larsartmann/<name>` (case-insensitive),
+#     and only files that are git-tracked there count (bare `file.go` by
+#     basename; `<pkg>/file.go` only against a path equal to it / ending
+#     in it, after dropping a leading `<name>/` or `vX.Y.Z/`). Found with
+#     >= LINE lines => EXTERNAL-VERIFIED (listed under its own heading).
+#     Checkout exists but the file is absent or the line is out of range
+#     => STALE; the hint also names same-basename files in other
+#     libraries' checkouts, the likely shadow.
+#   - with no library to attribute the citation to, or with no sibling
+#     checkout (or for non-Go files) the citation is reported as presumed
+#     LIBRARY-side cite; info only, never a failure.
 #
 # Usage:  scripts/check-citations.sh [report.md ...]   (default: all reports)
 # Output: TSV lines  <status>\t<doc>\t<citation>\t<detail>
@@ -214,8 +220,8 @@ ext_hint() { # $1=file basename $2=library the cite was checked against
 		ext_load "$name" >/dev/null 2>&1 || true
 	done
 	while IFS=$'\t' read -r name path; do
-		[ -f "$sibling_root/$lib/$path" ] || continue
-		out="$out $lib/$path:$(wc -l <"$sibling_root/$lib/$path")"
+		[ -f "$sibling_root/$name/$path" ] || continue
+		out="$out $name/$path:$(wc -l <"$sibling_root/$name/$path")"
 	done <<<"${EXT_BY_BASENAME[$1]:-}"
 	printf '%s' "${out:- (no basename match in sibling checkouts)}"
 }
