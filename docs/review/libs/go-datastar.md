@@ -17,7 +17,7 @@ inner/append/replace/remove modes drives the whole dashboard diff machinery
 (`hub/internal/dashboard/dashboard.go:149-215`), and `datastartest` is used
 exactly per the repo's testing conventions (CollectN/CollectWithTimeout,
 Require\*, finders — `dashboard_test.go:38-124`, `routes_test.go:49-50`,
-`cli/refresher_internal_test.go:53-74`). But much _around_ the patch types
+`hub/internal/cli/refresher_internal_test.go:54-76`). But much _around_ the patch types
 is hand-rolled: the script handler reimplements `datastar.ScriptHandler` without
 its ETag/304 contract (`dashboard.go:113-118`), the signals patch bypasses
 `NewSignalsPatch` with a hand-marshal (justified — see gap 3 — but the bypass is
@@ -52,8 +52,8 @@ determinism option upstream or documented bypass — MemoryStore already landed
 | 7  | `broadcast/` module: connection lifecycle (ServeHTTP, heartbeat, replay, `NewBroadcasterFromHub`) | Partial     | `go-datastar/broadcast/` (`Broadcaster.ServeHTTP`, `WithReplayCapacity`, `WithHeartbeatInterval/Disabled`) | not required; `dashboard.go:84-109` hand-rolls the serve loop over `events.Hub.SubscribeFeed`                                                                                                                               |
 | 8  | Last-Event-ID replay on the patch stream (STACK.md rationale names it)                            | Partial     | `broadcast/` replay wiring; `datastar.LastEventID`                                                         | realized only on the JSON `/events` stream (`hub/internal/events/events.go:220-224`); patch stream sends no event IDs and replays nothing — reconnect correctness rests entirely on full re-snapshot (`dashboard.go:88-90`) |
 | 9  | Stream error/notification frames (`ErrorResponse`, `NotificationResponse`)                        | Partial     | `go-datastar/errors.go`                                                                                    | no call site; a failing render or empty hub degrades to silent EOF → client `RetryAlways` reconnect (`view.templ:50-53`) with no operator-visible signal                                                                    |
-| 10 | `datastartest` Collect family                                                                     | Fully       | `datastartest/collect.go`                                                                                  | `dashboard_test.go:38-39,96`, `routes_test.go:49-50`, `cli/refresher_internal_test.go:53-54`                                                                                                                                |
-| 11 | `datastartest` assertions/finders                                                                 | Fully       | `datastartest/` (`RequireElementsContains`, `FindSignals`, `FindAllElements`, …)                           | `dashboard_test.go:41-124`, `cli/refresher_internal_test.go:69-74`                                                                                                                                                          |
+| 10 | `datastartest` Collect family                                                                     | Fully       | `datastartest/collect.go`                                                                                  | `dashboard_test.go:38-39,96`, `routes_test.go:49-50`, `hub/internal/cli/refresher_internal_test.go:54-55`                                                                                                                                |
+| 11 | `datastartest` assertions/finders                                                                 | Fully       | `datastartest/` (`RequireElementsContains`, `FindSignals`, `FindAllElements`, …)                           | `dashboard_test.go:41-124`, `hub/internal/cli/refresher_internal_test.go:70-76`                                                                                                                                                          |
 | 12 | Self-hosted client bundle (`static/` module)                                                      | Fully       | `go-datastar/static/static.go` (`Bytes()`, `Version`)                                                      | `dashboard.go:14,117` — self-hosted, no CDN dependency (good offline/CSP posture)                                                                                                                                           |
 | 13 | Inbound signal reading (`ReadSignals`)                                                            | N/A         | `go-datastar/inbound.go`                                                                                   | server never reads signals; filtering is client-side via `data-show` (`rows.templ:25`)                                                                                                                                      |
 | 14 | Client-side SSE URL attributes (`GetSSE`/`PatchSSE`/…)                                            | N/A         | `go-datastar/sugar.go`, `adapters.go`                                                                      | templ-components `datastar.LiveRegion` owns the SSE region markup (`view.templ:45-56`) — correct layer                                                                                                                      |
@@ -339,6 +339,15 @@ the hub never passes one), and the hand-rolled store's only semantic wrinkle
 sequence 0) never fired, the Hub minting all IDs as `strconv.FormatUint`
 (`events.go:270-273`). The deleted internal store tests are superseded by the
 hub-level replay spec (`hub/internal/events/events_test.go:139`).
+
+## Citation drift addendum (2026-12-06)
+
+The refresher-internal-test cites now carry the `hub/internal/cli/`
+prefix and reflowed with the test file: the Collect call (53-54 at
+review time) sits at `hub/internal/cli/refresher_internal_test.go:54-55`
+and the RequireElementsContains assertions (69-74) at
+`hub/internal/cli/refresher_internal_test.go:70-76` (verified by
+`scripts/check-citations.sh`).
 
 **Verdict: row 6 Missed → Fully; derived score 58 → 67 (Σ 8.0 of 12), still
 UNDERUSED-moderate** — the flip trigger's opportunity list loses MemoryStore,
