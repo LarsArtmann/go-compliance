@@ -190,11 +190,11 @@ font stack. The consumer never restyles library components in Go.
   second site. A third site exists: templ-gen's devShell `buildGoModule` in
   `flake.nix`, whose `vendorHash` tracks the upstream templ repository's
   module set and can go stale with NO local change (2026-11-18).
-- CI hub and flake jobs need the `FLAKE_PAT` secret (private go-daemon). A
-  missing secret SKIPS those jobs: step-level `if: env.FLAKE_PAT != ''`,
-  because a job-level env-if is invalid per actionlint. A skipped
-  `nix flake check` job still reports `success`, so CI green does not prove
-  the flake; run `nix flake check` locally.
+- CI hub and flake jobs run on every host: go-daemon went public on
+  2026-11-27, so the `FLAKE_PAT` gating (step-level
+  `if: env.FLAKE_PAT != ''` because a job-level env-if is invalid per
+  actionlint) is gone. `nix flake check` is enforced by CI, so green
+  does prove the flake.
 - The `docs-gates` CI job checks out the full history (`fetch-depth: 0`):
   its annotate gate resolves every `done at <sha>` verdict against the
   object store, which a depth-1 clone cannot do.

@@ -76,7 +76,7 @@ func fleetHeadline(counts map[string]int, total int) templ.Component {
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
 		story := newFleetStory(counts, total)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<p class=\"flex flex-wrap items-baseline gap-x-1.5 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<p class=\"flex flex-wrap items-baseline gap-x-1.5 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl dark:text-foreground-dark\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -210,7 +210,7 @@ func stateBar(counts map[string]int, total int) templ.Component {
 		ctx = templ.ClearChildren(ctx)
 		if total > 0 {
 			segments := stateSegments(counts)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<div class=\"flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700\" role=\"img\" aria-label=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<div class=\"flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-surface-track dark:bg-surface-track-dark\" role=\"img\" aria-label=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

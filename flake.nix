@@ -50,6 +50,23 @@
         description = "Fleet compliance hub: realtime dashboard over BuildFlow evidence";
         goPkgAttr = "go_1_27";
 
+        # Platform matrix: both Linux flavors plus Apple Silicon (aarch64).
+        # Pinned explicitly rather than riding go-standard's default (which
+        # is currently the same list) so the contract is visible and stable
+        # HERE, and mapped onto flake-parts' systems INSIDE the module (the
+        # composite forbids repeating that mapping — it's a concat list and
+        # would duplicate entries). x86_64-darwin stays excluded on purpose:
+        # nixpkgs 26.11 dropped it, so evaluation fails outright there.
+        # Nothing in this flake is linux-locked (Go 1.27, templ, dprint,
+        # actionlint, tailwindcss all have darwin/arm64 in this nixpkgs);
+        # the one linux-only output class, container images, is disabled
+        # (container.enable = false) and isLinux-guarded inside go-standard.
+        systems = [
+          "x86_64-linux"
+          "aarch64-linux"
+          "aarch64-darwin"
+        ];
+
         # The PACKAGE is built manually below: go-standard's FOD glue
         # double-cds into modRoot (hub) when private deps are set — nixpkgs'
         # own phases already cd — which breaks for sub-module binaries
@@ -173,6 +190,104 @@
           checks = {
             hub-build = compliance-hub;
             inherit core-build;
+
+            # Platform-matrix gate, EVALUATION ONLY (no builds): `nix flake
+            # check` builds the CURRENT system's checks, so on Linux — this
+            # host and the ubuntu CI runners — the aarch64-darwin and
+            # aarch64-linux outputs were never even evaluated. Computing the
+            # `evaluated` string below forces instantiation of every output
+            # (packages, apps, checks, devShells, formatter) for EVERY system
+            # the flake exposes — darwin included — while
+            # unsafeDiscardStringContext keeps those paths out of the build
+            # closure, so realising this check itself builds nothing:
+            # evaluation is the whole point, and a system that cannot
+            # evaluate (a package without darwin/arm64 support, a
+            # linux-locked input) fails this check on Linux too, with the
+            # offending output named in the audit file.
+            #
+            # Why not run `nix flake show --all-systems` inside the check:
+            # sandboxed builds have no network, and the inner evaluation has
+            # to fetch go-nix-helpers' transitive flake inputs (its own
+            # treefmt-nix, nix2container, flake-parts) — --override-input
+            # can only replace TOP-level inputs, so the inner run dies
+            # offline (verified 2026-12-06). Forcing instantiation here is
+            # the same guarantee without the network.
+            #
+            # (A darwin-hosted check cannot exist in this repo's CI — there
+            # is no macOS runner — so per-run evaluation on Linux runners is
+            # the honest ceiling for darwin coverage.)
+            all-systems =
+              let
+                flakeOut = self.outputs;
+                discard = s: builtins.unsafeDiscardStringContext s;
+                systemsFound = builtins.attrNames flakeOut.packages;
+                requiredSystems = [
+                  "x86_64-linux"
+                  "aarch64-linux"
+                  "aarch64-darwin"
+                ];
+                evaluated =
+                  lib.concatStringsSep "\n" (
+                    lib.flatten (
+                      lib.mapAttrsToList
+                        (tree: perSys:
+                          if !(builtins.isAttrs perSys) then
+                            [ ]
+                          else
+                            lib.concatMap
+                              (sys:
+                                let
+                                  v = perSys.${sys} or null;
+                                in
+                                if v == null || !(builtins.isAttrs v) then
+                                  [ ]
+                                else if v.type or "" == "derivation" then
+                                  # leaf hanging directly off the system
+                                  # (formatter-style tree): instantiate it
+                                  [ "${tree}.${sys} = ${discard (toString v.outPath)}" ]
+                                else
+                                  # named tree (packages/apps/checks/devShells):
+                                  # instantiate every leaf
+                                  lib.mapAttrsToList
+                                    (name: leaf:
+                                      # skip this check itself: referencing its
+                                      # own path would recurse forever
+                                      if tree == "checks" && name == "all-systems" then
+                                        [ ]
+                                      else if leaf ? outPath then
+                                        [ "${tree}.${sys}.${name} = ${discard (toString leaf.outPath)}" ]
+                                      else if leaf ? program then
+                                        [ "${tree}.${sys}.${name}: app (${leaf.type or "?"}) program = ${discard leaf.program}" ]
+                                      else
+                                        [ "${tree}.${sys}.${name}: ${builtins.typeOf leaf}" ]
+                                    )
+                                    v
+                              )
+                              systemsFound
+                        )
+                        flakeOut
+                    )
+                  );
+              in
+              lib.throwIf
+                (!(lib.all (s: lib.elem s systemsFound) requiredSystems))
+                "checks.all-systems: platform matrix shrank — go-standard.systems must keep both Linux flavors AND aarch64-darwin (the darwin/arm64 gap this check closes); found: ${lib.concatStringsSep ", " systemsFound}"
+                pkgs.runCommand "go-compliance-all-systems-eval"
+                  {
+                    inherit evaluated;
+                    preferLocalBuild = true;
+                    allowSubstitutes = false;
+                  }
+                  ''
+                    printf '%s\n' "$evaluated" >"$out"
+                  '';
+          };
+
+          # One-command local battery (scripts/battery.sh): exit-code probes,
+          # BD003 gate, stack drift, shell syntax + shellcheck, dprint.
+          apps.battery = {
+            type = "app";
+            program = "${./scripts/battery.sh}";
           };
         };
     };

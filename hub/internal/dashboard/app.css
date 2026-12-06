@@ -93,6 +93,34 @@
   --color-green-800: oklch(41.5% 0.082 151);
   --color-green-900: oklch(36.5% 0.066 152);
   --color-green-950: oklch(25% 0.045 153);
+
+  --color-foreground: oklch(21% 0.034 264.665);
+  --color-foreground-dark: oklch(96.7% 0.003 264.542);
+  --color-strong-foreground: oklch(37.3% 0.034 259.733);
+  --color-strong-foreground-dark: oklch(87.2% 0.01 258.338);
+  --color-muted-foreground: oklch(55.1% 0.027 264.364);
+  --color-muted-foreground-dark: oklch(70.7% 0.022 261.325);
+
+  --color-severity-error: oklch(46.5% 0.155 25);
+  --color-severity-error-dark: oklch(68% 0.125 20);
+  --color-severity-warning: oklch(42.5% 0.095 47);
+  --color-severity-warning-dark: oklch(87% 0.12 88);
+  --color-severity-muted: oklch(44.6% 0.03 256.802);
+  --color-severity-muted-dark: oklch(87.2% 0.01 258.338);
+
+  --color-surface: #fff;
+  --color-surface-dark: oklch(13% 0.028 261.692);
+  --color-surface-track: oklch(92.8% 0.006 264.531);
+  --color-surface-track-dark: oklch(44.6% 0.03 256.802);
+
+  --color-state-failing: oklch(60% 0.165 22);
+  --color-state-failing-dark: oklch(68% 0.125 20);
+  --color-state-stale: oklch(76% 0.135 70);
+  --color-state-stale-dark: oklch(81.5% 0.135 82);
+  --color-state-never-covered: oklch(70.7% 0.022 261.325);
+  --color-state-never-covered-dark: oklch(55.1% 0.027 264.364);
+  --color-state-compliant: oklch(71.5% 0.15 149);
+  --color-state-compliant-dark: oklch(81.5% 0.138 150);
 }
 
 /* Tailwind's preflight leaves buttons at the default cursor. */

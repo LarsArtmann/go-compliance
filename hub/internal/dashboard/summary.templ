@@ -18,7 +18,7 @@ templ FleetSummary(counts map[string]int, total int, selected string) {
 // the only colored word.
 templ fleetHeadline(counts map[string]int, total int) {
 	{{ story := newFleetStory(counts, total) }}
-	<p class="flex flex-wrap items-baseline gap-x-1.5 text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
+	<p class="flex flex-wrap items-baseline gap-x-1.5 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl dark:text-foreground-dark">
 		if story.Figure == "" {
 			{ story.Lead }
 		} else {
@@ -37,7 +37,7 @@ templ stateBar(counts map[string]int, total int) {
 	if total > 0 {
 		{{ segments := stateSegments(counts) }}
 		<div
-			class="flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+			class="flex h-1.5 w-full gap-px overflow-hidden rounded-full bg-surface-track dark:bg-surface-track-dark"
 			role="img"
 			aria-label={ stateBarLabel(segments, total) }
 		>

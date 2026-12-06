@@ -33,11 +33,11 @@ func severityLabel(severity string) string {
 func severityTone(severity string) string {
 	switch severity {
 	case "error", "critical":
-		return "text-red-700 dark:text-red-400"
+		return "text-severity-error dark:text-severity-error-dark"
 	case "warning":
-		return "text-amber-800 dark:text-amber-300"
+		return "text-severity-warning dark:text-severity-warning-dark"
 	default:
-		return "text-gray-600 dark:text-gray-300"
+		return "text-severity-muted dark:text-severity-muted-dark"
 	}
 }
 

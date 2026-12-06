@@ -25,7 +25,8 @@ var _ = Describe("fleet summary", func() {
 			html := renderSummary(map[string]int{"failing": 157, "compliant": 47}, 204, "all")
 
 			Expect(html).To(MatchRegexp(
-				`text-red-700 dark:text-red-400">157</span>\s*<span>of 204 repos are failing</span>`))
+				`text-severity-error dark:text-severity-error-dark">157</span>\s*<span>of 204 repos are failing</span>`,
+			))
 		})
 
 		It("agrees with a single failing repo in the singular", func() {

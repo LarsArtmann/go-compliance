@@ -12,6 +12,10 @@
 #   4. The release needs a CHANGELOG section and a release-notes file.
 #   5. Verify the released artifact afterwards: the module proxy must
 #      serve the tag and the GitHub release must exist.
+#   6. Smoke-test the ACTUAL artifact before tagging: `nix build
+#      .#compliance-hub` must produce a binary that runs (`serve --help`
+#      answers; `report --db /nonexistent/x.db` exits 75) — nix flake
+#      check proves derivations evaluate, not that the hub boots.
 #
 # Usage:
 #   scripts/pre-release-check.sh <version>          # pre-flight (before tagging)
@@ -160,6 +164,25 @@ if ! docs-gates run .; then
 	die "docs-gates failed - write the release status report / harvest open items first"
 fi
 echo "    docs gates green"
+
+step "Smoke-testing the hub artifact: nix build .#compliance-hub (real exit code, no pipe)"
+if ! hub_out="$(nix build .#compliance-hub --no-link --print-out-paths)"; then
+	die "nix build .#compliance-hub failed - run it manually, fix the build (vendorHash goes stale after go.mod changes), then re-run this check"
+fi
+echo "    built $hub_out"
+hub_bin="$hub_out/bin/compliance-hub"
+if [ ! -x "$hub_bin" ]; then
+	die "the built hub has no bin/compliance-hub ($hub_bin is missing) - check flake.nix subPackages/mainProgram"
+fi
+if ! serve_help="$("$hub_bin" serve --help 2>&1)" || [ -z "$serve_help" ]; then
+	die "$hub_bin serve --help exited non-zero or printed nothing - the built binary cannot start; fix the hub before tagging"
+fi
+report_rc=0
+"$hub_bin" report --db /nonexistent/x.db >/dev/null 2>&1 || report_rc=$?
+if [ "$report_rc" -ne 75 ]; then
+	die "the hub exit-code probe exited $report_rc, not 75 (report --db /nonexistent/x.db must exit 75) - a hub that cannot report is not releasable"
+fi
+echo "    serve --help answers; report probe exits 75"
 
 cat <<RUNBOOK
 

@@ -49,7 +49,7 @@ func newFleetStory(counts map[string]int, total int) fleetStory {
 // clean fleet reads as plain text.
 func (s fleetStory) figureClass() string {
 	if s.Alert {
-		return "text-red-700 dark:text-red-400"
+		return "text-severity-error dark:text-severity-error-dark"
 	}
 
 	return "text-inherit"
@@ -71,10 +71,10 @@ var stateBarOrder = []struct {
 	label string
 	class string
 }{
-	{compliance.StateFailing, "failing", "bg-red-500 dark:bg-red-400"},
-	{compliance.StateStale, "stale", "bg-amber-500 dark:bg-amber-400"},
-	{compliance.StateNeverCovered, "never covered", "bg-gray-400 dark:bg-gray-500"},
-	{compliance.StateCompliant, "compliant", "bg-green-500 dark:bg-green-400"},
+	{compliance.StateFailing, "failing", "bg-state-failing dark:bg-state-failing-dark"},
+	{compliance.StateStale, "stale", "bg-state-stale dark:bg-state-stale-dark"},
+	{compliance.StateNeverCovered, "never covered", "bg-state-never-covered dark:bg-state-never-covered-dark"},
+	{compliance.StateCompliant, "compliant", "bg-state-compliant dark:bg-state-compliant-dark"},
 }
 
 // stateSegments lists the states that hold at least one repo, worst first.

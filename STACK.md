@@ -129,8 +129,7 @@ decision.
   the hub.** `hub/internal/cli/bind.go` imports `github.com/LarsArtmann/go-daemon`
   (private): unix-socket + sd_notify building blocks. Consequence: the CORE
   module stays proxy-fetchable by anyone; building the HUB requires a PAT
-  with read on go-daemon (CI gates those jobs on `FLAKE_PAT`; local dev
-  resolves it via nix.conf/git insteadOf). The discovery daemon is still
+  with read on go-daemon. The discovery daemon is still
   spoken to over plain HTTP as decided.
   Escape hatch if the hub must become publicly buildable: publish go-daemon,
   or extract the sd_notify surface behind a tiny public shim.

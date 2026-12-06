@@ -45,7 +45,7 @@ templ FleetRow(row events.RepoRow) {
 			})
 			if len(row.WorstSteps) > 0 {
 				<details class="mt-1 text-xs">
-					<summary class="cursor-pointer select-none text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+					<summary class="cursor-pointer select-none text-muted-foreground hover:text-strong-foreground dark:text-muted-foreground-dark dark:hover:text-strong-foreground-dark">
 						{ fmt.Sprintf("%d %s", len(row.WorstSteps), english.PluralWord(len(row.WorstSteps), "worst step", "worst steps")) }
 					</summary>
 					<ul class="mt-1 list-inside list-disc space-y-0.5 text-left">
@@ -102,9 +102,9 @@ templ findingsCell(row events.RepoRow) {
 	if len(row.Severities) > 0 {
 		@severityCells(row.Severities)
 	} else if row.Findings > 0 {
-		<span class="text-gray-600 dark:text-gray-300">{ findingsLabel(row.Findings) }</span>
+		<span class="text-severity-muted dark:text-severity-muted-dark">{ findingsLabel(row.Findings) }</span>
 	} else {
-		<span class="text-gray-500 dark:text-gray-400">—</span>
+		<span class="text-muted-foreground dark:text-muted-foreground-dark">—</span>
 	}
 }
 

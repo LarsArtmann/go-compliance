@@ -148,7 +148,7 @@ var _ = Describe("fleet page render", func() {
 			Render(context.Background(), &rendered)).To(Succeed())
 
 		Expect(rendered.String()).To(ContainSubstring(
-			`<body class="bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100"`,
+			`<body class="bg-surface text-foreground antialiased dark:bg-surface-dark dark:text-foreground-dark"`,
 		))
 	})
 
@@ -169,7 +169,7 @@ var _ = Describe("fleet page render", func() {
 			Render(context.Background(), &rendered)).To(Succeed())
 
 		Expect(rendered.String()).To(MatchRegexp(
-			`<span id="rendered-status" class="[^"]*text-gray-500 dark:text-gray-400"`,
+			`<span id="rendered-status" class="[^"]*text-muted-foreground dark:text-muted-foreground-dark"`,
 		))
 	})
 

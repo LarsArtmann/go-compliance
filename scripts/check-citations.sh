@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # check-citations.sh — mechanical verification of file:line citations in the
-# library-utilization reports (docs/review/libs/*.md).
+# library-utilization reports (docs/review/libs/*.md) and, by default, the
+# top-level status and guide documents (docs/status/*.md, docs/guides/*.md;
+# docs/status/archived/ is frozen history and stays out of scope).
 #
 # What it does: extracts every `file.ext:LINE` / `file.ext:LINE-LINE`
 # citation and checks it against the repository tree. A citation whose file
@@ -14,9 +16,19 @@
 #   - bare `file.go:12` resolves against every in-repo file with that
 #     basename; the citation passes if ANY match still covers the range
 #     (prose usually names just the basename).
-#   - a bare basename with NO in-repo match is reported as presumed
-#     LIBRARY-side cite (the reports quote the audited lib's own sources
-#     too); info only, never a failure.
+#   - a `*.go` citation with NO in-repo match is a library-side cite and
+#     is verified against a sibling checkout when one exists: the library
+#     names come from the report's own filename and from the
+#     `github.com/larsartmann/<name>` module paths in go.mod / hub/go.mod;
+#     the checkout is /home/lars/projects/<name>, and only files that are
+#     git-tracked there count (bare `file.go` by basename; `<pkg>/file.go`
+#     only against a path equal to it / ending in it, after dropping a
+#     leading `<name>/` or `vX.Y.Z/`; the report's own library decides when
+#     it has the file). Found with >= LINE lines
+#     => EXTERNAL-VERIFIED (listed under its own heading). Checkout exists
+#     but the file is absent or the line is out of range => STALE.
+#   - with no sibling checkout (or for non-Go files) the citation is
+#     reported as presumed LIBRARY-side cite; info only, never a failure.
 #
 # Usage:  scripts/check-citations.sh [report.md ...]   (default: all reports)
 # Output: TSV lines  <status>\t<doc>\t<citation>\t<detail>
@@ -45,8 +57,35 @@ fi
 if [ $# -gt 0 ]; then
 	targets=("$@")
 else
-	targets=(docs/review/libs/*.md)
+	targets=()
+	for g in docs/review/libs/*.md docs/status/*.md docs/guides/*.md; do
+		if [ -f "$g" ]; then
+			targets+=("$g")
+		fi
+	done
+	if [ ${#targets[@]} -eq 0 ]; then
+		echo "no reports found under docs/review/libs, docs/status or docs/guides" >&2
+		exit 2
+	fi
 fi
+
+# Library names this repo requires (github.com/larsartmann/<name> in go.mod
+# and hub/go.mod): the sibling checkouts used for external verification.
+sibling_root="/home/lars/projects"
+MODULE_LIBS=""
+extract_all() { # $1=regex $2..=files -> matches on stdout
+	local re="$1"
+	shift
+	if command -v rg >/dev/null 2>&1; then
+		rg -o -N --no-filename "$re" "$@" || true
+	else
+		grep -ohE "$re" "$@" || true
+	fi
+}
+# (case-insensitive: some go.mod lines spell the owner `LarsArtmann`)
+for m in $(extract_all 'github\.com/[Ll]ars[Aa]rtmann/[A-Za-z0-9_.-]+' go.mod hub/go.mod | sort -u); do
+	MODULE_LIBS="$MODULE_LIBS${MODULE_LIBS:+ }$(printf '%s' "${m#*/*/}" | tr '[:upper:]' '[:lower:]')"
+done
 
 CITE_RE='[A-Za-z0-9_][A-Za-z0-9_./-]*\.(go|templ|md|yml|yaml|json|nix|sh|sql|css|ts|js):[0-9]+(-[0-9]+)?'
 
@@ -61,15 +100,92 @@ extract_cites() { # $1=regex $2=file -> matches on stdout
 	fi
 }
 
+# Sibling checkouts: EXT_PRESENT[name]=1 when /home/lars/projects/<name> is
+# a git checkout; EXT_BY_BASENAME[basename] holds "<name>\t<path>" rows of
+# its git-tracked Go files. Loaded lazily, once per library.
+declare -A EXT_PRESENT EXT_LOADED EXT_BY_BASENAME
+ext_load() { # $1=library name -> 0 if the sibling checkout exists
+	local name="$1" dir="$sibling_root/$1" p b
+	if [ -z "${EXT_LOADED[$name]:-}" ]; then
+		EXT_LOADED[$name]=1
+		if [ -d "$dir" ] && [ -e "$dir/.git" ]; then
+			EXT_PRESENT[$name]=1
+			while IFS= read -r p; do
+				b="${p##*/}"
+				EXT_BY_BASENAME[$b]="${EXT_BY_BASENAME[$b]:-}$name"$'\t'"$p"$'\n'
+			done < <(git -C "$dir" ls-files -- '*.go' 2>/dev/null || true)
+		fi
+	fi
+	[ -n "${EXT_PRESENT[$name]:-}" ]
+}
+
 declare -A BY_BASENAME
 while IFS= read -r f; do
 	b="${f##*/}"
 	BY_BASENAME[$b]="${BY_BASENAME[$b]:-}$f"$'\n'
 done < <(git ls-files)
 
+# External lookup in one sibling checkout: "<name>/<path> (N lines)" when a
+# git-tracked Go file covers the cited range; exit 1 = no such file there,
+# exit 2 = file there but out of range. A slashed citation
+# prefers paths ending in that suffix; otherwise every basename match counts.
+ext_find() { # $1=library $2=file $3=start $4=end
+	local name="$1" file="$2" start="$3" end="$4"
+	local lib path lines h stem="$file"
+	local -a sfx=() bas=()
+	# `<pkg>/file.go` paths are written three ways in the reports: as the
+	# checkout-relative path, prefixed with the library (`go-output/x.go`) or
+	# with a version (`v0.12.0/x.go`); strip those prefixes for matching.
+	if [[ "$stem" == "$name/"* || "$stem" == v[0-9]*/* ]]; then
+		stem="${stem#*/}"
+	fi
+	while IFS=$'\t' read -r lib path; do
+		[ "$lib" = "$name" ] || continue
+		[ -f "$sibling_root/$name/$path" ] || continue
+		lines=$(wc -l <"$sibling_root/$name/$path")
+		if [[ "$file" == */* && ( "$path" == "$stem" || "$path" == *"/$stem" ) ]]; then
+			sfx+=("$name/$path:$lines")
+		else
+			bas+=("$name/$path:$lines")
+		fi
+	done <<<"${EXT_BY_BASENAME[${file##*/}]:-}"
+	local -a hit=()
+	if [ ${#sfx[@]} -gt 0 ]; then
+		hit=("${sfx[@]}")
+	elif [[ "$file" == */* ]]; then
+		return 1 # `<pkg>/file.go` names a path; a bare basename elsewhere is another file
+	else
+		hit=("${bas[@]}")
+	fi
+	for h in "${hit[@]}"; do
+		lines="${h##*:}"
+		if [ "$start" -le "$lines" ] && [ "$end" -le "$lines" ]; then
+			printf '%s (%s lines)' "${h%:*}" "$lines"
+			return 0
+		fi
+	done
+	if [ ${#sfx[@]} -gt 0 ] || [ ${#bas[@]} -gt 0 ]; then
+		return 2 # file exists in this checkout but is shorter than cited
+	fi
+	return 1
+}
+
+# Diagnostic for a stale external: "<name>/<path>:<lines>" for every basename
+# match in the loaded sibling checkouts (empty when the file is absent there).
+ext_hint() { # $1=file basename
+	local lib path out=""
+	while IFS=$'\t' read -r lib path; do
+		[ -f "$sibling_root/$lib/$path" ] || continue
+		out="$out $lib/$path:$(wc -l <"$sibling_root/$lib/$path")"
+	done <<<"${EXT_BY_BASENAME[$1]:-}"
+	printf '%s' "${out:- (no basename match in sibling checkouts)}"
+}
+
 stale=0
 checked=0
 external=0
+ext_verified=0
+ext_verified_lines=""
 ok=0
 accepted=0
 
@@ -90,6 +206,42 @@ check_one() { # $1=doc $2=citation
 	fi
 
 	if [ ${#candidates[@]} -eq 0 ]; then
+		local found="" present=0
+		if [[ "$file" == *.go ]]; then
+			local base="${doc##*/}" name
+			# shellcheck disable=SC2206  # MODULE_LIBS is a deliberate word list
+			local own=1 rc
+			for name in "${base%.md}" ${MODULE_LIBS}; do
+				if ext_load "$name"; then
+					present=1
+					rc=0
+					found="$(ext_find "$name" "$file" "$start" "$end")" || rc=$?
+					if [ "$rc" -eq 0 ]; then
+						break
+					fi
+					found=""
+					# The report's own library is authoritative: its file exists
+					# but is shorter than cited => stale, no fallback to a
+					# same-basename file of an unrelated sibling.
+					if [ "$own" -eq 1 ] && [ "$rc" -eq 2 ]; then
+						break
+					fi
+				fi
+				own=0
+			done
+		fi
+		if [ -n "$found" ]; then
+			ext_verified_lines+="$(printf 'EXTERNAL-VERIFIED\t%s\t%s\t%s' "$doc" "$cite" "$found")"$'\n'
+			ext_verified=$((ext_verified + 1))
+			return
+		fi
+		if [ "$present" -eq 1 ]; then
+			printf 'STALE\t%s\t%s\tno in-repo file; library-side cite absent or out of range in sibling checkout: %s\n' \
+				"$doc" "$cite" "$(ext_hint "$file")"
+			stale=$((stale + 1))
+			checked=$((checked + 1))
+			return
+		fi
 		printf 'EXTERNAL\t%s\t%s\tno in-repo file; presumed library-side cite\n' "$doc" "$cite"
 		external=$((external + 1))
 		return
@@ -129,6 +281,11 @@ for doc in "${targets[@]}"; do
 	done < <(extract_cites "$CITE_RE" "$doc" | sort -u)
 done
 
+if [ "$ext_verified" -gt 0 ]; then
+	echo "# verified-external: library-side citations confirmed in sibling checkouts ($ext_verified)"
+	printf '%s' "$ext_verified_lines"
+fi
+
 echo "--"
-echo "checked=$checked ok=$ok stale=$stale accepted=$accepted external(presumed lib-side)=$external"
+echo "checked=$checked ok=$ok stale=$stale accepted=$accepted external-verified=$ext_verified external(presumed lib-side)=$external"
 [ "$stale" -eq 0 ]

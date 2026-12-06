@@ -64,7 +64,7 @@ const (
 	// default canvas, which differs per browser. The dashboard names its own:
 	// white, and in dark mode the darkest gray, one step below the table's
 	// raised surfaces.
-	pageBodyClass = "bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100"
+	pageBodyClass = "bg-surface text-foreground antialiased dark:bg-surface-dark dark:text-foreground-dark"
 
 	// pageThemeColor and pageDarkThemeColor tint the browser's own UI (the
 	// address bar on a phone) through the theme-color meta tags, one per color

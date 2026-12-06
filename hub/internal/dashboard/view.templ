@@ -68,7 +68,7 @@ templ pageStatus(renderedAt time.Time) {
 	<div class="flex items-center gap-3">
 		<span
 			id={ renderedStatusID }
-			class="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400"
+			class="flex items-center gap-1 text-xs text-muted-foreground dark:text-muted-foreground-dark"
 		>
 			<span>rendered</span>
 			@display.RelativeTime(display.RelativeTimeProps{

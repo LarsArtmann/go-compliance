@@ -38,9 +38,31 @@ silent for 14 days is an incident. Naively mapping states
 
 ### A. Passive scrape (today, zero work)
 
-The compliance hub already builds a go-health self-probe (`/health`,
-serve.go). A fleet health-hub ingests the hub as one remote: operators see
-"compliance-hub is up" next to their services. No fleet states cross over.
+The compliance hub already builds a go-health self-probe (serve.go): the
+probe answers `/healthz` `/readyz` `/startupz` `/version`. A fleet
+health-hub ingests the hub as one remote: operators see "compliance-hub
+is up" next to their services. No fleet states cross over — the probe
+speaks process health only, never per-repo compliance states.
+
+`/readyz` carries five named checks (contract-tested and stable for
+exactly this kind of consumer; the full table lives in
+`docs/guides/integrate.md`, "Health checks (serve)"):
+
+- `evidence` — the one CRITICAL check: 503 until the hub has folded
+  evidence and published its first snapshot.
+- `refresh-freshness`, `discovery` — warn-only after 10 minutes without
+  progress (stalled re-derive loop, silent discovery daemon): the served
+  view degrades to stale truth but the process still serves.
+- `sse-backpressure` — warn-only dropped dashboard patches, counted as a
+  delta since the last evaluation so a past burst self-clears.
+- `cache-disk` — free-space floor for the SQLite cache; reports off
+  without `--db` and never gates readiness.
+
+The warn-only rule is option B's stale-must-not-page instinct, already
+built into the probe: stale evidence keeps `/readyz` at
+200-with-warnings, never 503. (A conditional sixth check,
+`evidence-watch`, joins when the configured source watches evidence
+files; it is warn-only like the rest of the non-critical set.)
 
 - Cost: zero. Coupling: go-health probe only. **This is the default.**
 
@@ -55,6 +77,10 @@ route and maps each repo row to a check. Tradeoffs:
   degraded check ONLY if the last run is fresh; `stale`/`never-covered`
   must map to informational, never unhealthy — otherwise old evidence
   pages on-call.
+- Hub readiness is a different question from repo compliance: a `/readyz`
+  503 means the critical `evidence` check failed (hub not ready, see A),
+  not that repos fail — the warn-only checks must stay informational
+  here, never map to unhealthy.
 - Version skew risk: the compliance JSON surface is v1-frozen, so the
   adapter pins cleanly; v2 (docs/decisions/v2-wire-design.md) is additive.
 

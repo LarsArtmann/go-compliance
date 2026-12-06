@@ -168,3 +168,79 @@ two highest-ranked opportunities:
   move from Missed Opportunity to USED; verdict moves toward ADOPTED
   (38 → ~55 counterfactual). `NewHTTPClientNoTimeout` remains unused (rank-3
   opportunity) — flip trigger unchanged.
+
+---
+
+## Addendum 2026-12-05 (tag watch): pin at v0.5.0 — UNDERUSED, unchanged; two new client-side candidates
+
+The hub pin moved to the `v0.5.0` release tag (header, 2026-11-28); this
+addendum diffs that tag against the revision the audit body describes.
+
+- **Range reviewed:** `git -C /home/lars/projects/go-daemon log --oneline v0.4.0..v0.5.0`
+  → 48 commits, of which 9 are substantive (3 features, 1 fix, tests, CI,
+  docs) and the rest auto-commit/flake chores. `git diff --stat v0.4.0..v0.5.0 -- '*.go' go.mod`:
+  16 files, +2213/−50 — new `transport_error.go` (+158), `wait.go` (+112),
+  `jsonv2.go` (+70); `negotiation.go` +102/−22, `write.go` +39/−…, `notify.go`
+  +32/−…, `socket.go` +9/−1, plus tests. The library checkout's HEAD
+  (`57c1b2d`) is 32 commits past the tag; those were NOT reviewed here.
+- **What v0.5.0 adds** (`CHANGELOG.md:18-51` at the tag): `JSONv2Codec`
+  (json/v2 adapter with caller-chosen marshal options); injectable
+  `WithJSONCodec`/`WithCBORCodec` negotiation; `ClassifyTransportError` /
+  `TransportErrorKind`; `WaitForSocket` / `ProbeUntilAlive`; and
+  `WriteJSONWithCodec` / `WriteErrorfWithCodec`. Changed: the Go floor is
+  `go 1.27.2` (`go.mod:3` at the tag; dependency bumps go-codec v0.3.3,
+  go-flightrecorder v0.2.1, sseparse v0.2.1, prometheus v1.25.0), and the
+  library's default JSON codec wire flavour now follows the toolchain's
+  `jsonv2` experiment (`CHANGELOG.md:63-70`). Fixed: nothing listed.
+
+### Effect on the symbols the hub uses
+
+- **`NotifyReady`, `NotifyStopping`, `Watchdog`, `WatchdogInterval`**
+  (`hub/internal/cli/bind.go:132-143`): signatures unchanged. The only
+  code change in `notify.go` is nil-logger defaulting consolidated into
+  `loggerOrDefault` (`notify.go:145` at the tag) and a new doc paragraph on
+  no-systemd behaviour (`notify.go:18-25`): with `NOTIFY_SOCKET` unset
+  nothing is logged and no counter moves. No behaviour change for the hub.
+- **`IsSocketAlive`** (`bind.go:81`): unchanged at the tag
+  (`socket.go:425-427`, same `ctx, socketPath, healthPath → bool` shape).
+  The `socket.go` diff only adds a `chmodSocket` test seam to `Server`
+  (`socket.go:73-78`), which the hub does not use.
+- **`ParseSSEData`** (`hub/internal/discovery/client.go:207`): `sse.go` is
+  not in the diff at all — byte-identical to the audited revision
+  (`sse.go:42` at the tag).
+
+So: **zero of the v0.5.0 Go changes touch the six symbols this repo calls.**
+Upgrade risk is nil from the hub's side. One thing to watch, not a problem
+today: the toolchain-following JSON default affects only the library's own
+`WriteJSON`/`WriteEncoded`/negotiation path, which the hub never calls —
+the hub's wire contract is its own `encoding/json/v2` usage.
+
+### New capabilities at v0.5.0 — adopt?
+
+- **`ClassifyTransportError(ctx, err)` + `TransportErrorKind.Unavailable()`**
+  (`transport_error.go:118` and `:92` at the tag) — **YES, recommend.**
+  Today every failed `Discover` becomes one undifferentiated
+  `NewIOError(err, "discover via %s (is the daemon running?)", …)`
+  (`client.go:121-124`) and `refreshDiscovered` returns it verbatim
+  (`hub/internal/cli/refresher.go:322-325`). The classifier separates "the
+  daemon is not answering" (refused / socket missing / reset / EOF /
+  timeout) from "the caller cancelled" and "an application error" — exactly
+  the split a health line or a retry policy would need. Small, additive,
+  and go-daemon is already the hub's direct dep.
+- **`WaitForSocket` / `ProbeUntilAlive`** (both in the library's
+  `wait.go`, new at the tag; cited without a line because this repo's own
+  `hub/internal/testsupport/wait.go` shadows the bare basename in the
+  citation checker) — **NO for now.** The hub has no restart loop and no test that
+  polls a socket path; its specs already use gomega `Eventually`
+  (`hub/internal/cli/app_test.go:258`). Revisit if a `serve`-then-probe
+  smoke test or an orchestration script is added.
+- **`JSONv2Codec`, `WithJSONCodec`/`WithCBORCodec`, `WriteJSONWithCodec`,
+  `WriteErrorfWithCodec`** — **NO**, same verdict as the N-A row above: the
+  hub owns a frozen v1 JSON wire contract and has no CBOR demand.
+- **`NewHTTPClientNoTimeout`** (pre-v0.5.0, still unused): stays the
+  rank-3 opportunity; v0.5.0 neither helps nor hurts it.
+
+**Verdict: UNDERUSED — unchanged** (the six-call surface is unaffected by
+v0.5.0; adding `ClassifyTransportError` to the discovery error path is the
+one cheap widening this tag makes available, and it does not fire the
+`Server.Start` flip trigger).

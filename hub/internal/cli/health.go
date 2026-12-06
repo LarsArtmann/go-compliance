@@ -83,6 +83,14 @@ func buildHealthProbe(
 	watcher *filewatcher.Watcher,
 	cacheDir string,
 ) (*health.Probe, error) {
+	discoveryAge := ageCheck(ageCheckConfig{
+		lastSeen:  refresher.LastDiscoverySuccess,
+		neverSeen: ErrDiscoveryNeverContacted,
+		stale:     ErrDiscoverySilent,
+		seenLabel: "last contact",
+		warnAfter: discoveryStaleWarn,
+	})
+
 	checksByName := map[string]health.CheckFunc{
 		evidenceCheckName: func(_ context.Context) error {
 			if hub.Rows() == nil {
@@ -91,35 +99,19 @@ func buildHealthProbe(
 
 			return nil
 		},
-		refreshFreshnessCheckName: func(_ context.Context) error {
-			last := refresher.LastRefreshSuccess()
-			if last.IsZero() {
-				return ErrRefreshNeverSucceeded
-			}
-
-			if time.Since(last) > refreshFreshnessWarn {
-				return fmt.Errorf("%w: last success %s (warn threshold %s)",
-					ErrRefreshStale, humanize.Time(last), refreshFreshnessWarn)
-			}
-
-			return nil
-		},
-		discoveryCheckName: func(_ context.Context) error {
+		refreshFreshnessCheckName: ageCheck(ageCheckConfig{
+			lastSeen:  refresher.LastRefreshSuccess,
+			neverSeen: ErrRefreshNeverSucceeded,
+			stale:     ErrRefreshStale,
+			seenLabel: "last success",
+			warnAfter: refreshFreshnessWarn,
+		}),
+		discoveryCheckName: func(ctx context.Context) error {
 			if refresher.DiscoveryLive() {
 				return nil
 			}
 
-			last := refresher.LastDiscoverySuccess()
-			if last.IsZero() {
-				return ErrDiscoveryNeverContacted
-			}
-
-			if time.Since(last) > discoveryStaleWarn {
-				return fmt.Errorf("%w: last contact %s (warn threshold %s)",
-					ErrDiscoverySilent, humanize.Time(last), discoveryStaleWarn)
-			}
-
-			return nil
+			return discoveryAge(ctx)
 		},
 	}
 
@@ -170,6 +162,30 @@ func buildHealthProbe(
 	}
 
 	return probe, nil
+}
+
+type ageCheckConfig struct {
+	lastSeen  func() time.Time
+	neverSeen error
+	stale     error
+	seenLabel string
+	warnAfter time.Duration
+}
+
+func ageCheck(config ageCheckConfig) health.CheckFunc {
+	return func(_ context.Context) error {
+		last := config.lastSeen()
+		if last.IsZero() {
+			return config.neverSeen
+		}
+
+		if time.Since(last) > config.warnAfter {
+			return fmt.Errorf("%w: %s %s (warn threshold %s)",
+				config.stale, config.seenLabel, humanize.Time(last), config.warnAfter)
+		}
+
+		return nil
+	}
 }
 
 // checkTransitions returns a WithEvaluationHook callback that slogs every

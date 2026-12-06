@@ -17,25 +17,27 @@ inner/append/replace/remove modes drives the whole dashboard diff machinery
 (`hub/internal/dashboard/dashboard.go:149-215`), and `datastartest` is used
 exactly per the repo's testing conventions (CollectN/CollectWithTimeout,
 Require\*, finders — `dashboard_test.go:38-124`, `routes_test.go:49-50`,
-`cli/refresher_internal_test.go:53-74`). But everything _around_ the patch types
+`cli/refresher_internal_test.go:53-74`). But much _around_ the patch types
 is hand-rolled: the script handler reimplements `datastar.ScriptHandler` without
-its ETag/304 contract (`dashboard.go:113-118`), the replay ring reimplements
-`datastar.MemoryStore` line-for-line (`hub/internal/events/store.go:14-51` vs
-`go-datastar/store.go:20-77`), the signals patch bypasses `NewSignalsPatch` with
-a hand-marshal (justified — see gap 3 — but the bypass is an upstream gap too),
-and the `broadcast/` connection-lifecycle module is not even required. This is
-the exact shape the fleet constraint warns about: the library solved the
-plumbing, the consumer re-derived 80% of it.
+its ETag/304 contract (`dashboard.go:113-118`), the signals patch bypasses
+`NewSignalsPatch` with a hand-marshal (justified — see gap 3 — but the bypass is
+an upstream gap too), and the `broadcast/` connection-lifecycle module is not
+even required. This is the exact shape the fleet constraint warns about: the
+library solved the plumbing, the consumer re-derived 80% of it at review time
+(less now — the replay ring that filled this list became the library's
+`datastar.MemoryStore` on 2026-11-19; see Addendum 2026-12-05).
 
-**Flip trigger:** land opportunities 1-3 below (script handler, MemoryStore,
-signals determinism option upstream or documented bypass) and this moves to
-ADOPTED at high band; if `broadcast/` is adopted too, very high.
+**Flip trigger:** land opportunities 1-3 below (script handler, signals
+determinism option upstream or documented bypass — MemoryStore already landed
+2026-11-19, see Addendum 2026-12-05) and this moves to ADOPTED at high band; if
+`broadcast/` is adopted too, very high.
 
-## Derived score: 58 (moderate) — 7 of 12
+## Derived score: 67 (moderate) — 8 of 12
 
 - Inventory rows N = 19; applicable A = 12 (7 N/A rows excluded).
-- Fully = 5 × 1.0; Partial = 4 × 0.5; Missed/Misused = 3 × 0.
-- Σ = 7.0; score = round(100 × 7 / 12) = **58**, band **moderate** (50-69).
+- Fully = 6 × 1.0; Partial = 4 × 0.5; Missed/Misused = 2 × 0 (row 6 flipped
+  Missed → Fully on the 2026-11-19 MemoryStore adoption; see addendum).
+- Σ = 8.0; score = round(100 × 8 / 12) = **67**, band **moderate** (50-69).
 
 ## Capability inventory
 
@@ -46,7 +48,7 @@ ADOPTED at high band; if `broadcast/` is adopted too, very high.
 | 3  | Signals patches (`NewSignalsPatch`/`MarshalSignals`)                                              | Partial     | `go-datastar/signals.go:62,82-84` (plain `json.Marshal`, no determinism option)                            | `dashboard.go:228-233` hand-marshals with `json.Deterministic(true)`, then `SignalsPatch{Signals: encoded}`                                                                                                                 |
 | 4  | Script serving with ETag/304 (`ScriptHandler`/`ScriptHandlerWith`)                                | **Misused** | `go-datastar/script_handler.go:47-62` (ETag + `If-None-Match` 304 + max-age=86400)                         | `dashboard.go:111-118` hand-rolls the handler: max-age=86400, **no ETag, no 304**                                                                                                                                           |
 | 5  | Cache-busting versioned script tag (`ScriptTagVersioned`, v0.7.0)                                 | Missed      | `go-datastar/script.go` (`ScriptTagVersioned`); CHANGELOG [0.7.0]                                          | `hub/internal/dashboard/view.templ:67-73` emits plain `/datastar.js` via templ-components `SDKScript`                                                                                                                       |
-| 6  | In-memory replay store (`MemoryStore` implements `sse.EventStore`)                                | Missed      | `go-datastar/store.go:20-77` (capacity ring, numeric `EventsAfter`)                                        | `hub/internal/events/store.go:14-51` (`ringStore`) — same design, same semantics, hand-written                                                                                                                              |
+| 6  | In-memory replay store (`MemoryStore` implements `sse.EventStore`)                                | Fully       | `go-datastar/store.go:20-77` (capacity ring, numeric `EventsAfter`)                                        | `hub/internal/events/events.go:73,91,118` — `datastar.NewMemoryStore` (adopted 2026-11-19; `ringStore` deleted)                                                                                                             |
 | 7  | `broadcast/` module: connection lifecycle (ServeHTTP, heartbeat, replay, `NewBroadcasterFromHub`) | Partial     | `go-datastar/broadcast/` (`Broadcaster.ServeHTTP`, `WithReplayCapacity`, `WithHeartbeatInterval/Disabled`) | not required; `dashboard.go:84-109` hand-rolls the serve loop over `events.Hub.SubscribeFeed`                                                                                                                               |
 | 8  | Last-Event-ID replay on the patch stream (STACK.md rationale names it)                            | Partial     | `broadcast/` replay wiring; `datastar.LastEventID`                                                         | realized only on the JSON `/events` stream (`hub/internal/events/events.go:220-224`); patch stream sends no event IDs and replays nothing — reconnect correctness rests entirely on full re-snapshot (`dashboard.go:88-90`) |
 | 9  | Stream error/notification frames (`ErrorResponse`, `NotificationResponse`)                        | Partial     | `go-datastar/errors.go`                                                                                    | no call site; a failing render or empty hub degrades to silent EOF → client `RetryAlways` reconnect (`view.templ:50-53`) with no operator-visible signal                                                                    |
@@ -125,46 +127,34 @@ the hub can self-serve:
 
 `dstarstatic.Version` exists at the pinned static v0.6.1 (`static/static.go:21`).
 
-### Row 6 — `ringStore` duplicates `datastar.MemoryStore` (Missed)
+### Row 6 — `ringStore` replaced by `datastar.MemoryStore` (Missed → Fully, adopted 2026-11-19)
 
 **Library offers:** `datastar.MemoryStore` — an in-memory ring implementing
 `sse.EventStore`: capacity-bounded append with oldest-eviction, numeric-ID
 `EventsAfter` strictly-after semantics, non-numeric IDs treated as zero
-(`go-datastar/store.go:20-77`). That is byte-for-byte the contract
-`hub/internal/events/store.go:14-51` re-implements (same re-slice eviction at
-`store.go:48-50`, same `strconv.ParseUint` cutoff at `store.go:53-64`).
+(`go-datastar/store.go:20-77`).
 
-**Consumer does:** keeps its own 65-line `ringStore` + `parseSeq`. The only
-semantic difference: `ringStore.EventsAfter` _excludes_ stored events with
-unparseable IDs (`store.go:35`) while `MemoryStore` treats them as sequence 0 —
-irrelevant here, since the Hub mints all IDs as `strconv.FormatUint`
-(`events.go:270-273`).
+**Consumer does:** exactly that since commit f230e1e (2026-11-19): the 64-line
+`ringStore` + `parseSeq` and their internal test file are deleted; the Hub field
+is a `*datastar.MemoryStore` (`hub/internal/events/events.go:73`), both
+construction sites call `datastar.NewMemoryStore` (`events.go:91` in
+`WithReplayCapacity`, `events.go:118` in `NewHub`), and publish goes through the
+library's exported `Append` (`events.go:279`). Replay capacity survived the swap
+— same option, same `defaultReplayCapacity = 256` (`events.go:29`). The
+review-time semantic wrinkle (the hand-rolled store _excluded_ stored events
+with unparseable IDs where `MemoryStore` scores them as sequence 0) never fired:
+the Hub mints all IDs as `strconv.FormatUint` (`events.go:270-273`). The deleted
+internal store tests are superseded by the hub-level replay spec
+(`hub/internal/events/events_test.go:139`).
 
-**Impact:** moderate fleet cost, tiny local cost. This is the canonical
-"every project re-implements plumbing" specimen: the store exists, is tested in
-the library, and the consumer rewrote it because it lives in `go-datastar` rather
-than `go-sse`. Note the dependency-direction wrinkle: `hub/internal/events` is the
-machine-facing JSON stream package; importing `go-datastar` there couples it to
-the WebUI library. The honest options:
-
-```go
-// Option A (preferred): swap ringStore for MemoryStore, accept the go-datastar import.
-type Hub struct {
-	broadcaster *sse.Broadcaster[Published]
-	store       *datastar.MemoryStore // implements sse.EventStore; capacity via NewMemoryStore(256)
-	...
-}
-// events.go:118 → store: datastar.NewMemoryStore(defaultReplayCapacity)
-// store.go deleted; its internal tests move to assertions against MemoryStore behavior.
-```
-
-```go
-// Option B (if the coupling is rejected): raise an upstream issue to move the
-// generic ring EventStore into go-sse itself; then both libraries and all
-// fleet consumers share one implementation.
-```
-
-Option B is the fleet-correct end state; Option A is the pragmatic now.
+**Impact:** resolved. The canonical "every project re-implements plumbing"
+specimen is retired — the store exists, is tested in the library, and the
+consumer no longer rewrites it. The dependency-direction wrinkle flagged at
+review time (`hub/internal/events` is the machine-facing JSON stream package;
+importing `go-datastar` there couples it to the WebUI library) was weighed and
+accepted: the hub took the pragmatic swap over the fleet-correct "move the
+generic ring `EventStore` into go-sse" upstream ask, which remains open for the
+fleet rather than as a hub need.
 
 ### Row 3 — signals patch bypasses `NewSignalsPatch` (Partial, half-upstream)
 
@@ -262,16 +252,17 @@ would be a nice-to-have, not a gap worth a PR now.
 ## Fleet leverage
 
 **Expand.** 26 consumers per STACK.md; this repo proves the core patch model but
-leaves the lifecycle layer (script serving, replay store, broadcast) as local
-plumbing — the precise anti-pattern the fleet constraint names. Three of the
+leaves much of the lifecycle layer (script serving, broadcast) as local
+plumbing — the precise anti-pattern the fleet constraint names (the replay
+store left that list on 2026-11-19; see the addendum). Three of the
 gaps have _upstream_ components that would pay fleet-wide dividends: a
 `WithDeterministic` signals option, a versioned self-host `SDKScript` in
 templ-components (or `ScriptTagVersioned` adoption pattern), and ideally moving
 the generic ring `EventStore` into go-sse where it belongs. Conversely, the
 `broadcast/` non-adoption is a _justified_ leave — the per-subscriber projection
 over a typed Hub is better architecture for snapshot-first dashboards, and
-writing that decision down prevents future litigating. **Adopt** rows 4-6,
-**leave** row 7, **upstream** rows 3 and 5.
+writing that decision down prevents future litigating. **Adopt** rows 4-5 (row 6
+landed 2026-11-19), **leave** row 7, **upstream** rows 3 and 5.
 
 ## Ranked opportunities (impact × ease)
 
@@ -281,10 +272,10 @@ writing that decision down prevents future litigating. **Adopt** rows 4-6,
 2. **Version the script URL** (`?v=` + `dstarstatic.Version`, row 5) — high
    impact when combined with #1, trivial ease; file the templ-components
    `SDKScript` upstream issue in the same motion.
-3. **Replace `ringStore` with `datastar.MemoryStore`** (row 6) — moderate impact
-   (deletes a hand-rolled duplicate; fleet pattern), easy (constructor swap +
-   delete store.go + move its tests); opens the "should the ring live in
-   go-sse?" upstream question.
+3. **Replace `ringStore` with `datastar.MemoryStore`** (row 6) — **done
+   2026-11-19** (see addendum): constructor swap, `store.go` deleted, its
+   internal tests superseded by the hub-level replay spec; the "should the ring
+   live in go-sse?" upstream question stays open for the fleet.
 4. **Bump pins to the v0.7.0 lockstep set** — low direct impact, trivial ease;
    prerequisite-clean for #1's new signature.
 5. **Upstream `WithDeterministic` signals option** (row 3) — small local win,
@@ -330,3 +321,27 @@ The ID-minting citation (events.go 324-327) now sits at
 `events.go:270-273` and the row-selector helper citation at
 `dashboard.go:234-236` after the ringStore deletion + Handler
 extraction (verified by `scripts/check-citations.sh`).
+
+## Addendum 2026-12-05 (adoption): row 6 landed — `ringStore` deleted for `datastar.MemoryStore`
+
+Commit f230e1e (2026-11-19, the day of this review) executed the row-6
+opportunity: `hub/internal/events/store.go` (the 64-line `ringStore` +
+`parseSeq`) and its 77-line internal test file were deleted; the Hub now holds a
+`*datastar.MemoryStore` (`hub/internal/events/events.go:73`), built by
+`datastar.NewMemoryStore` at both construction sites (`events.go:91` in
+`WithReplayCapacity`, `events.go:118` in `NewHub`) and appended via the
+library's exported `Append` (`events.go:279`). Nothing the hub relied on was
+dropped: replay capacity still flows from `WithReplayCapacity` and
+`defaultReplayCapacity = 256` (`events.go:29`) into the library constructor
+(which would fall back to its own 128-event default on a non-positive capacity —
+the hub never passes one), and the hand-rolled store's only semantic wrinkle
+(excluding stored events with unparseable IDs where `MemoryStore` scores them as
+sequence 0) never fired, the Hub minting all IDs as `strconv.FormatUint`
+(`events.go:270-273`). The deleted internal store tests are superseded by the
+hub-level replay spec (`hub/internal/events/events_test.go:139`).
+
+**Verdict: row 6 Missed → Fully; derived score 58 → 67 (Σ 8.0 of 12), still
+UNDERUSED-moderate** — the flip trigger's opportunity list loses MemoryStore,
+one of its three conditions now on the main branch. The row, gap section, fleet
+leverage, and opportunity #3 above are corrected in place; this addendum is the
+history of record for the pre-adoption text.

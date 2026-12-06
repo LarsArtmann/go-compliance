@@ -43,6 +43,13 @@ step, distilled from the v0.2.0 run (2026-11-20) and the v0.1.0 tag-only gap.
      utilization reports cite `file:line` positions, and a refactor or a
      slimmed `AGENTS.md` silently rots them (CI went red for a day on one
      stale cite on 2026-11-26).
+     **Benchmark gate (manual — not encoded in the check script):** when the
+     release touches `fold.go`, `state.go`, or `v1.go`, run `scripts/bench.sh`
+     before tagging and adjudicate any >15% median regression against
+     `benchmarks/baseline.txt` (fix it; re-recording is owner-gated — the
+     full ritual is `benchmarks/README.md`). This closes the drift class that
+     left the M27-era baseline stale: FEATURES.md claimed ≈150µs for the
+     341-repo fold while the real figure was ≈107µs.
 5. **Tag and push BOTH remotes WITH the tag**:
    `git tag -a vX.Y.Z -m "go-compliance vX.Y.Z"` then
    `git push origin master vX.Y.Z && git push github master vX.Y.Z`.

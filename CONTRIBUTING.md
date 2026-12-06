@@ -39,6 +39,30 @@ difference. Anything visual also goes through the real-browser gate,
 `scripts/screenshot.sh` (themes, a narrow and a just-wide layout, contrast,
 keyboard, filters), before it ships.
 
+## Fork and Pull Requests
+
+Beyond the workflow above, two conventions apply to every pull request.
+
+Hub CLI commands declare their flags as per-command structs in
+`hub/internal/cli/flags.go`: typed `flag:`, `default:`, `help:` tags,
+`values:` for enumerations, and shared groups composed by embedding
+(`ServeFlags` and `TableFlags` embed `QueryFlags`). Commands register the
+zero value of their struct with a dependency-injected handler closure —
+`v5.NewCommand("serve", ServeFlags{}, runServe(out, errW))` in
+`hub/internal/cli/app.go` — which receives the parsed flags typed
+(`func(context.Context, *Config, ServeFlags) error`), so there are no
+package-level flag vars and no manual string parsing:
+
+    type ServeFlags struct {
+        QueryFlags
+        Addr string `default:"127.0.0.1:8477" flag:"addr" help:"Listen address (localhost-only default by policy)"`
+    }
+
+A pull request that adds, bumps, or removes a dependency also writes a
+dated entry in the `Decision log` section of `STACK.md`, updating or
+deleting the matching `Chosen foundation` row when its reason changes or
+the dependency goes.
+
 ## Reporting Issues
 
 Please use GitHub Issues to report bugs or request features.
