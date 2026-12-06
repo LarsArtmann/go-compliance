@@ -70,7 +70,9 @@ else
 fi
 
 # Library names this repo requires (github.com/larsartmann/<name> in go.mod
-# and hub/go.mod): the sibling checkouts used for external verification.
+# and hub/go.mod): the candidate sibling checkouts. A citation is only
+# ever verified in the one library it names (see check_one); the full
+# list also feeds the stale hints that name same-basename shadows.
 sibling_root="/home/lars/projects"
 MODULE_LIBS=""
 extract_all() { # $1=regex $2..=files -> matches on stdout
@@ -87,6 +89,19 @@ for m in $(extract_all 'github\.com/[Ll]ars[Aa]rtmann/[A-Za-z0-9_.-]+' go.mod hu
 	MODULE_LIBS="$MODULE_LIBS${MODULE_LIBS:+ }$(printf '%s' "${m#*/*/}" | tr '[:upper:]' '[:lower:]')"
 done
 
+# Membership in the required libraries, either as the module itself or as
+# the checkout a nested module (cmdguard/v5, go-output/d2) belongs to.
+is_module_lib() { # $1=library name -> 0 when <name> is a required library
+	local m
+	# shellcheck disable=SC2048  # MODULE_LIBS is a deliberate word list
+	for m in ${MODULE_LIBS}; do
+		if [ "$1" = "$m" ] || [ "$1" = "${m%%/*}" ]; then
+			return 0
+		fi
+	done
+	return 1
+}
+
 CITE_RE='[A-Za-z0-9_][A-Za-z0-9_./-]*\.(go|templ|md|yml|yaml|json|nix|sh|sql|css|ts|js):[0-9]+(-[0-9]+)?'
 
 # Citation extractor: ripgrep preferred, grep -ERE fallback — the gate
@@ -101,14 +116,30 @@ extract_cites() { # $1=regex $2=file -> matches on stdout
 }
 
 # Sibling checkouts: EXT_PRESENT[name]=1 when /home/lars/projects/<name> is
-# a git checkout; EXT_BY_BASENAME[basename] holds "<name>\t<path>" rows of
-# its git-tracked Go files. Loaded lazily, once per library.
+# a guarded checkout of that library; EXT_BY_BASENAME[basename] holds
+# "<name>\t<path>" rows of its git-tracked Go files. Loaded lazily, once
+# per library.
 declare -A EXT_PRESENT EXT_LOADED EXT_BY_BASENAME
-ext_load() { # $1=library name -> 0 if the sibling checkout exists
+# The directory name alone is not proof of the library: an unrelated
+# project may sit at /home/lars/projects/<name>, and verifying citations
+# against it would launder foreign files into the library's report. One
+# git-tracked go.mod there must declare a module path containing
+# /larsartmann/<name> (case-insensitive; multi-module repos have several
+# go.mod files, any one qualifies).
+ext_module_ok() { # $1=library name -> 0 when the checkout declares its module
+	local name="$1" m
+	while IFS= read -r m; do
+		if grep -iqE "^[[:space:]]*module[[:space:]]+[^[:space:]]*/larsartmann/$name" "$sibling_root/$name/$m" 2>/dev/null; then
+			return 0
+		fi
+	done < <(git -C "$sibling_root/$name" ls-files -- go.mod '*go.mod' 2>/dev/null || true)
+	return 1
+}
+ext_load() { # $1=library name -> 0 if the guarded sibling checkout exists
 	local name="$1" dir="$sibling_root/$1" p b
 	if [ -z "${EXT_LOADED[$name]:-}" ]; then
 		EXT_LOADED[$name]=1
-		if [ -d "$dir" ] && [ -e "$dir/.git" ]; then
+		if [ -d "$dir" ] && [ -e "$dir/.git" ] && ext_module_ok "$name"; then
 			EXT_PRESENT[$name]=1
 			while IFS= read -r p; do
 				b="${p##*/}"
@@ -171,10 +202,18 @@ ext_find() { # $1=library $2=file $3=start $4=end
 }
 
 # Diagnostic for a stale external: "<name>/<path>:<lines>" for every basename
-# match in the loaded sibling checkouts (empty when the file is absent there).
-ext_hint() { # $1=file basename
-	local lib path out=""
-	while IFS=$'\t' read -r lib path; do
+# match across the sibling checkouts, so a same-basename shadow in another
+# library is visible to the reader (empty when the file is absent there).
+ext_hint() { # $1=file basename $2=library the cite was checked against
+	local name path out=""
+	# A cite is only verified in its own library, but the reader still
+	# needs to see where else the basename lives; load every known
+	# sibling so other libraries' rows show up.
+	# shellcheck disable=SC2048  # MODULE_LIBS is a deliberate word list
+	for name in $2 ${MODULE_LIBS}; do
+		ext_load "$name" >/dev/null 2>&1 || true
+	done
+	while IFS=$'\t' read -r name path; do
 		[ -f "$sibling_root/$lib/$path" ] || continue
 		out="$out $lib/$path:$(wc -l <"$sibling_root/$lib/$path")"
 	done <<<"${EXT_BY_BASENAME[$1]:-}"
@@ -206,29 +245,35 @@ check_one() { # $1=doc $2=citation
 	fi
 
 	if [ ${#candidates[@]} -eq 0 ]; then
-		local found="" present=0
+		local found="" present=0 target="" own_lib="" prefix="" rc=0
 		if [[ "$file" == *.go ]]; then
-			local base="${doc##*/}" name
-			# shellcheck disable=SC2206  # MODULE_LIBS is a deliberate word list
-			local own=1 rc
-			for name in "${base%.md}" ${MODULE_LIBS}; do
-				if ext_load "$name"; then
-					present=1
-					rc=0
-					found="$(ext_find "$name" "$file" "$start" "$end")" || rc=$?
-					if [ "$rc" -eq 0 ]; then
-						break
-					fi
-					found=""
-					# The report's own library is authoritative: its file exists
-					# but is shorter than cited => stale, no fallback to a
-					# same-basename file of an unrelated sibling.
-					if [ "$own" -eq 1 ] && [ "$rc" -eq 2 ]; then
-						break
-					fi
-				fi
-				own=0
-			done
+			# A library-utilization report owns its library; status and
+			# guide docs have none, so a bare basename there cannot be
+			# attributed to any checkout at all.
+			case "$doc" in
+			docs/review/libs/*.md)
+				own_lib="${doc##*/}"
+				own_lib="${own_lib%.md}"
+				;;
+			esac
+			if [[ "$file" == */* ]]; then
+				prefix="${file%%/*}"
+			fi
+			# A cite may only be verified in the library it names: a path
+			# prefix naming a required library (or this report's own) pins
+			# that checkout; a bare basename is checked against the report's
+			# own library only, never against every required library that
+			# happens to have a file with the same name.
+			if [ -n "$prefix" ] && { [ "$prefix" = "$own_lib" ] || is_module_lib "$prefix"; }; then
+				target="$prefix"
+			elif [ -n "$own_lib" ]; then
+				target="$own_lib"
+			fi
+			if [ -n "$target" ] && ext_load "$target"; then
+				present=1
+				found="$(ext_find "$target" "$file" "$start" "$end")" || rc=$?
+				[ "$rc" -eq 0 ] || found=""
+			fi
 		fi
 		if [ -n "$found" ]; then
 			ext_verified_lines+="$(printf 'EXTERNAL-VERIFIED\t%s\t%s\t%s' "$doc" "$cite" "$found")"$'\n'
@@ -237,7 +282,7 @@ check_one() { # $1=doc $2=citation
 		fi
 		if [ "$present" -eq 1 ]; then
 			printf 'STALE\t%s\t%s\tno in-repo file; library-side cite absent or out of range in sibling checkout: %s\n' \
-				"$doc" "$cite" "$(ext_hint "$file")"
+				"$doc" "$cite" "$(ext_hint "$file" "$target")"
 			stale=$((stale + 1))
 			checked=$((checked + 1))
 			return
