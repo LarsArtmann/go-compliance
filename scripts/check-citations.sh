@@ -143,7 +143,7 @@ ext_find() { # $1=library $2=file $3=start $4=end
 		[ "$lib" = "$name" ] || continue
 		[ -f "$sibling_root/$name/$path" ] || continue
 		lines=$(wc -l <"$sibling_root/$name/$path")
-		if [[ "$file" == */* && ( "$path" == "$stem" || "$path" == *"/$stem" ) ]]; then
+		if [[ "$file" == */* && ("$path" == "$stem" || "$path" == *"/$stem") ]]; then
 			sfx+=("$name/$path:$lines")
 		else
 			bas+=("$name/$path:$lines")

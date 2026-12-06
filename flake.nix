@@ -226,61 +226,57 @@
                   "aarch64-linux"
                   "aarch64-darwin"
                 ];
-                evaluated =
-                  lib.concatStringsSep "\n" (
-                    lib.flatten (
-                      lib.mapAttrsToList
-                        (tree: perSys:
-                          if !(builtins.isAttrs perSys) then
+                evaluated = lib.concatStringsSep "\n" (
+                  lib.flatten (
+                    lib.mapAttrsToList (
+                      tree: perSys:
+                      if !(builtins.isAttrs perSys) then
+                        [ ]
+                      else
+                        lib.concatMap (
+                          sys:
+                          let
+                            v = perSys.${sys} or null;
+                          in
+                          if v == null || !(builtins.isAttrs v) then
                             [ ]
+                          else if v.type or "" == "derivation" then
+                            # leaf hanging directly off the system
+                            # (formatter-style tree): instantiate it
+                            [ "${tree}.${sys} = ${discard (toString v.outPath)}" ]
                           else
-                            lib.concatMap
-                              (sys:
-                                let
-                                  v = perSys.${sys} or null;
-                                in
-                                if v == null || !(builtins.isAttrs v) then
-                                  [ ]
-                                else if v.type or "" == "derivation" then
-                                  # leaf hanging directly off the system
-                                  # (formatter-style tree): instantiate it
-                                  [ "${tree}.${sys} = ${discard (toString v.outPath)}" ]
-                                else
-                                  # named tree (packages/apps/checks/devShells):
-                                  # instantiate every leaf
-                                  lib.mapAttrsToList
-                                    (name: leaf:
-                                      # skip this check itself: referencing its
-                                      # own path would recurse forever
-                                      if tree == "checks" && name == "all-systems" then
-                                        [ ]
-                                      else if leaf ? outPath then
-                                        [ "${tree}.${sys}.${name} = ${discard (toString leaf.outPath)}" ]
-                                      else if leaf ? program then
-                                        [ "${tree}.${sys}.${name}: app (${leaf.type or "?"}) program = ${discard leaf.program}" ]
-                                      else
-                                        [ "${tree}.${sys}.${name}: ${builtins.typeOf leaf}" ]
-                                    )
-                                    v
-                              )
-                              systemsFound
-                        )
-                        flakeOut
-                    )
-                  );
+                            # named tree (packages/apps/checks/devShells):
+                            # instantiate every leaf
+                            lib.mapAttrsToList (
+                              name: leaf:
+                              # skip this check itself: referencing its
+                              # own path would recurse forever
+                              if tree == "checks" && name == "all-systems" then
+                                [ ]
+                              else if leaf ? outPath then
+                                [ "${tree}.${sys}.${name} = ${discard (toString leaf.outPath)}" ]
+                              else if leaf ? program then
+                                [ "${tree}.${sys}.${name}: app (${leaf.type or "?"}) program = ${discard leaf.program}" ]
+                              else
+                                [ "${tree}.${sys}.${name}: ${builtins.typeOf leaf}" ]
+                            ) v
+                        ) systemsFound
+                    ) flakeOut
+                  )
+                );
               in
-              lib.throwIf
-                (!(lib.all (s: lib.elem s systemsFound) requiredSystems))
+              lib.throwIf (!(lib.all (s: lib.elem s systemsFound) requiredSystems))
                 "checks.all-systems: platform matrix shrank — go-standard.systems must keep both Linux flavors AND aarch64-darwin (the darwin/arm64 gap this check closes); found: ${lib.concatStringsSep ", " systemsFound}"
-                pkgs.runCommand "go-compliance-all-systems-eval"
-                  {
-                    inherit evaluated;
-                    preferLocalBuild = true;
-                    allowSubstitutes = false;
-                  }
-                  ''
-                    printf '%s\n' "$evaluated" >"$out"
-                  '';
+                pkgs.runCommand
+                "go-compliance-all-systems-eval"
+                {
+                  inherit evaluated;
+                  preferLocalBuild = true;
+                  allowSubstitutes = false;
+                }
+                ''
+                  printf '%s\n' "$evaluated" >"$out"
+                '';
           };
 
           # One-command local battery (scripts/battery.sh): exit-code probes,

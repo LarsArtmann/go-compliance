@@ -9,9 +9,18 @@ passed=0
 failed=0
 skipped=0
 
-pass() { printf 'PASS %s\n' "$1"; passed=$((passed + 1)); }
-fail() { printf 'FAIL %s: %s\n' "$1" "$2"; failed=$((failed + 1)); }
-skip() { printf 'SKIP %s: %s\n' "$1" "$2"; skipped=$((skipped + 1)); }
+pass() {
+	printf 'PASS %s\n' "$1"
+	passed=$((passed + 1))
+}
+fail() {
+	printf 'FAIL %s: %s\n' "$1" "$2"
+	failed=$((failed + 1))
+}
+skip() {
+	printf 'SKIP %s: %s\n' "$1" "$2"
+	skipped=$((skipped + 1))
+}
 
 need() { command -v "$1" >/dev/null 2>&1; }
 
@@ -93,7 +102,10 @@ sh_syntax=0
 for f in scripts/*.sh; do
 	rc=0
 	bash -n "$f" >/dev/null 2>&1 || rc=$?
-	if [ "$rc" -ne 0 ]; then printf 'FAIL shell-syntax: %s (bash -n exit %s)\n' "$f" "$rc"; sh_syntax=$((sh_syntax + 1)); fi
+	if [ "$rc" -ne 0 ]; then
+		printf 'FAIL shell-syntax: %s (bash -n exit %s)\n' "$f" "$rc"
+		sh_syntax=$((sh_syntax + 1))
+	fi
 done
 if [ "$sh_syntax" -eq 0 ]; then pass "bash -n scripts/*.sh"; else fail "bash -n scripts/*.sh" "$sh_syntax file(s)"; fi
 
