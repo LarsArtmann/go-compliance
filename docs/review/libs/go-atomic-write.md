@@ -1,7 +1,7 @@
 # go-atomic-write
 
 - Reviewed: 2026-11-19 (group D library-utilization audit)
-- Consumer modules + pins: hub `github.com/larsartmann/go-atomic-write v0.6.2` (**indirect** — puller chain verified: `cd hub && GOWORK=off go mod why` → `hub/cmd/compliance-hub` → `cmdguard/v5` → `samber-do-auditlog v0.12.3` → `go-atomic-write`, used at `plugin.go:246` `atomicwrite.WriteFunc` for audit-report export). Core: **absent** (zero private _and_ zero extra public deps — root `go.mod` requires only go-branded-id + go-error-family per STACK.md wiring order).
+- Consumer modules + pins: hub `github.com/larsartmann/go-atomic-write v0.6.2` (**indirect** — puller chain verified: `cd hub && GOWORK=off go mod why` → `hub/cmd/compliance-hub` → `cmdguard/v5` → `samber-do-auditlog v0.12.3` → `go-atomic-write`, used at `samber-do-auditlog/plugin.go:246` `atomicwrite.WriteFunc` for audit-report export). Core: **absent** (zero private _and_ zero extra public deps — root `go.mod` requires only go-branded-id + go-error-family per STACK.md wiring order).
 - Library reviewed at: `git -C /home/lars/projects/go-atomic-write describe --tags --abbrev=0` → `v0.6.2`; `git log -1` → `4f10347 2026-11-15 chore: auto-commit 3 changed file(s) (heuristic)`.
 - Newest tags: `v0.6.2`, `v0.6.1`, `v0.6.0`, `v0.5.2`, `v0.5.1`. **Pin is current** (tags fetched fresh). Post-tag history adds a real but small API: `WriteFuncWithPerm` + parent-dir `MkdirAll` in `tempPathFor` + a temp-path-collision test contract (`git diff v0.6.2..HEAD -- atomicwrite.go stage.go` — 2 lib files, additive only). Not needed by any consumer path today.
 
@@ -55,7 +55,7 @@ The lib's `WriteVerified` detects a concurrent modification between read and wri
 
 ### 3. The indirect puller covers writes that never happen (observation, not a gap)
 
-`go mod why` proves the hub binary links go-atomic-write via cmdguard → samber-do-auditlog (`plugin.go:246`), but the hub never invokes the audit-report export (app.go wires only `WithCLIVersion` + `WithEnvPrefix`), so in practice the lib executes zero writes in this deployment. The pin is correct hygiene (cmdguard requires it); nothing to verify beyond `go mod tidy` staying quiet.
+`go mod why` proves the hub binary links go-atomic-write via cmdguard → samber-do-auditlog (`samber-do-auditlog/plugin.go:246`), but the hub never invokes the audit-report export (app.go wires only `WithCLIVersion` + `WithEnvPrefix`), so in practice the lib executes zero writes in this deployment. The pin is correct hygiene (cmdguard requires it); nothing to verify beyond `go mod tidy` staying quiet.
 
 ## Version currency
 
@@ -108,3 +108,12 @@ Old reporter.go -> filestore.go line map, verified line-by-line by
 248 -> 137, 359-360 -> 151, 362 -> 152, 362-386 -> 152-176, 365 -> 155,
 380-383 -> 171-173, 385 -> 175, 395 -> 185, 395-411 -> 185-202,
 398 -> 186, 400 -> 190.
+
+## Citation drift addendum (2026-12-06)
+
+The puller-chain cite is written with its library prefix,
+`samber-do-auditlog/plugin.go:246`: `atomicwrite.WriteFunc` sits on that
+line both in the pinned v0.12.3 (module cache) and in the sibling
+checkout. A bare `plugin.go` named a file of another library, which the
+old citation checker resolved by basename (verified by
+`scripts/check-citations.sh`).

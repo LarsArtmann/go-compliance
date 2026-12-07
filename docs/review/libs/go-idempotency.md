@@ -11,9 +11,9 @@
 ## What write surface does the hub actually expose? (verified, not assumed)
 
 **None over HTTP.** Every registered route is GET (rg over all `mux.Handle*`
-calls in the hub: only `hub/internal/dashboard/routes.go:58-60` and
-`hub/internal/cli/serve.go:83`; the discovery client's POST at
-`hub/internal/discovery/client.go:110` is _outbound_, not served). Writes flow
+calls in the hub: only `hub/internal/dashboard/routes.go:74-78` and
+`hub/internal/cli/serve.go:126-130`; the discovery client's POST at
+`hub/internal/discovery/client.go:113-121` is _outbound_, not served). Writes flow
 through two non-HTTP paths:
 
 1. **The EvidenceWriter port** (`reporter.go:48-50` in core): reporters call
@@ -158,9 +158,9 @@ rg -n 'idempotency' /home/lars/projects/go-compliance --type go -g '!vendor/**' 
 
 # The hub is read-only over HTTP (the core claim)
 rg -n 'mux.Handle' /home/lars/projects/go-compliance/hub --type go -g '!*_test.go'
-#   → dashboard/routes.go:58-60 (GET x3) and cli/serve.go:83 (GET /v1/compliance) only
+#   → hub/internal/dashboard/routes.go:74-78 (GET x5) and hub/internal/cli/serve.go:126-130 (catch-all 404, GET /v1/compliance) only
 rg -n 'http.MethodPost|http.MethodPut|http.MethodPatch|http.MethodDelete' /home/lars/projects/go-compliance/hub --type go -g '!*_test.go'
-#   → ONLY discovery/client.go:110 (outbound client call), no served routes
+#   → ONLY hub/internal/discovery/client.go:113 (outbound client call), no served routes
 
 # Write paths and their idempotency-by-design
 rg -n 'at least as new|older results are ignored|cannot regress' /home/lars/projects/go-compliance/reporter.go   # → :59-62 doc contract
@@ -171,11 +171,23 @@ rg -n 'INSERT INTO evidence_runs' /home/lars/projects/go-compliance/hub/internal
 Spot-checks: reporter.go:59-70 and 151-182 read in full (lock + LWW merge);
 cache.go:91-138 and 216-219 read (OnWrite hook, append-only INSERT, newest-
 per-repo query); serve.go:74-102 read (route inventory). The "POST /v1/discover
-is outbound" distinction verified at discovery/client.go:110-118 (client-side
+is outbound" distinction verified at hub/internal/discovery/client.go:113-121 (client-side
 `http.NewRequestWithContext`).
 
 ## Citation drift addendum (2026-11-19 post-audit wave)
 
 The `cache.go` queryLatestRecords comment citation (216-219) moved to
 `queries.go:60-63` in the cache split (verified by
+`scripts/check-citations.sh`).
+
+## Citation drift addendum (2026-12-06)
+
+The route-inventory cites moved: the dashboard registers its five GET
+handlers at `hub/internal/dashboard/routes.go:74-78`, serve.go wires the
+catch-all 404 and `GET /v1/compliance` at `hub/internal/cli/serve.go:126-130`
+(line 83 is the boot refresh today), and the discovery client's outbound
+POST sits at `hub/internal/discovery/client.go:113-121`. The read-only claim
+holds: no served route writes. The old citation checker had matched the
+short forms of these paths against unrelated sibling checkouts; they are
+written with the `hub/internal/` prefix now (verified by
 `scripts/check-citations.sh`).

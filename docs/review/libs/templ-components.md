@@ -53,7 +53,7 @@ wire `errorpage`, and ship compiled CSS → ADOPTED; score then lands high-80s.
 | 3  | `display.PageHeader`                                                                 | Fully         | `display/page_header.templ`                                            | `view.templ:26-29`                                                                                                                                                                                            |
 | 4  | `display.Grid` + `display.StatCard` (tones + icon slots)                             | Fully         | `display/grid.templ`, `stat_card.templ`                                | `statcards.templ:13-38`                                                                                                                                                                                       |
 | 5  | `display.Table` incl. `LazyRows`, `BodyID`, compact `CellPadding`, `Striped`/`Hover` | Fully         | `display/table.templ:26,74-83,155-156`                                 | `view.templ:84-93` (BodyID feeds `DefaultRowsSelector`)                                                                                                                                                       |
-| 6  | Table sorting / clickable rows (`Sortable`+`Href` headers, `Row.Href`)               | Partial       | `display/table.templ:26-28,99-111`                                     | `view.templ:84-93` sets neither; sort order is the fixed worst-first triage invariant (`cli/table.go:56-58` mirrors it)                                                                                       |
+| 6  | Table sorting / clickable rows (`Sortable`+`Href` headers, `Row.Href`)               | Partial       | `display/table.templ:26-28,99-111`                                     | `view.templ:84-93` sets neither; sort order is the fixed worst-first triage invariant (`hub/internal/cli/table.go:89-93` mirrors it)                                                                          |
 | 7  | `display.Badge` (typed `BadgeType` enums)                                            | Fully         | `display/badge.templ`                                                  | `rows.templ:60-75` (`StateBadge`)                                                                                                                                                                             |
 | 8  | `display.RelativeTime` (+ AutoRefresh singleton pattern)                             | Fully         | `display/relative_time.templ`                                          | `view.templ:39-42` (carrier), `rows.templ:30-44` (bare-attribute rows), regression `view_test.go:53-79`                                                                                                       |
 | 9  | `/datastar` components (`LiveRegion`, `SDKScript`)                                   | Fully         | `datastar/live_region.templ`, `sdk_script.templ`                       | `view.templ:45-56`, `view.templ:66-73`                                                                                                                                                                        |
@@ -63,7 +63,7 @@ wire `errorpage`, and ship compiled CSS → ADOPTED; score then lands high-80s.
 | 13 | Empty-state ladder (`EmptyState`/`SimpleEmptyState`/`DataState`)                     | Partial       | `display/empty_state.templ`, `data_state.templ`                        | `view.templ:97-104` hand-rolls a `<td colspan=4>` empty row inside the tbody                                                                                                                                  |
 | 14 | Dark-mode theme system (`ThemeScript` + `ThemeToggle`)                               | Partial       | `layout/theme_toggle.templ`; `base.templ:182-191,271-272`              | script shipped by Base (implicit use); **no `ThemeToggle` rendered** — dark mode follows OS preference only                                                                                                   |
 | 15 | Theming pipeline (compiled CSS, `@theme` vars; "compiled-CSS rule" in SKILL)         | **Misused**   | SKILL.md Part 1 "Consumer essentials" + `references/consumer-guide.md` | `view.templ:74-77` loads `https://cdn.tailwindcss.com` (Play CDN, dev-only per Tailwind) + an inline `tailwind.config` script at runtime                                                                      |
-| 16 | `errorpage` module (`ErrorPage`, `NotFound404`, `ErrorHandler`)                      | Missed        | `errorpage/` (4 components + 6 constructors + `ErrorHandler`)          | no import anywhere in `hub/`; serve mux serves `net/http` default 404/plain `http.Error` (`cli/serve.go` mux wiring, `dashboard/routes.go:53-61`)                                                             |
+| 16 | `errorpage` module (`ErrorPage`, `NotFound404`, `ErrorHandler`)                      | Missed        | `errorpage/` (4 components + 6 constructors + `ErrorHandler`)          | no import anywhere in `hub/`; serve mux serves `net/http` default 404/plain `http.Error` (`cli/serve.go` mux wiring, `dashboard/routes.go` lines 53 to 61, at audit time)                                     |
 | 17 | Stream-error surfacing (`datastar.SSEErrorHandling`, `htmx.GlobalErrorHandling`)     | N/A           | `datastar/sse_error_handling.templ`                                    | deliberate alternative design: the `rendered X ago` carrier going stale IS the dead-stream signal (`view.templ:35-38`, pinned by test)                                                                        |
 | 18 | Navigation suite (`Nav`, `SidebarNav`, `Breadcrumbs`, `Footer`)                      | N/A           | `navigation/`                                                          | single-page dashboard                                                                                                                                                                                         |
 | 19 | Forms suite (26 components: `Form`, `Input`, `Select`, …)                            | N/A           | `forms/`                                                               | no data entry on the dashboard                                                                                                                                                                                |
@@ -171,7 +171,7 @@ pages with the same Base shell as the dashboard.
 
 **Consumer does:** nothing — `rg errorpage hub/` is empty; unknown paths get Go's
 plain-text 404, and the JSON API endpoints use bare `http.Error`
-(`cli/serve.go:86-99`). For a service whose entire surface is one dashboard +
+(`cli/serve.go` lines 86 to 99, at audit time). For a service whose entire surface is one dashboard +
 API + health, a branded 404 and a rendered 500 (instead of a stack-less white
 page) is a 10-line win that keeps the operator UX coherent.
 
@@ -321,3 +321,14 @@ templ-LSP false positive — Go forbids elided embedded-field literals, see
 the citation addendum). Verdict moves UNDERUSED → recovering: the flip
 triggers above are discharged; `forms.FilterChips` and the empty-state
 ladder remain the recorded next adoptions when their rows are next touched.
+
+## Citation drift addendum (2026-12-06)
+
+Row 6's table cite moved: the worst-first invariant and its `--sort-by`
+retiebreak live at `hub/internal/cli/table.go:89-93`. Row 16's mux cites
+(`dashboard/routes.go` lines 53 to 61, `cli/serve.go` lines 86 to 99) stay in
+prose form: they described the default-404 wiring that the executed
+addendum above replaced, the catch-all is `hub/internal/cli/serve.go:126`
+today. The old citation checker had matched these short paths against
+unrelated sibling checkouts; the prefixed forms verify in this repo
+(verified by `scripts/check-citations.sh`).
