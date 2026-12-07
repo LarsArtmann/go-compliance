@@ -280,10 +280,36 @@
           };
 
           # One-command local battery (scripts/battery.sh): exit-code probes,
-          # BD003 gate, stack drift, shell syntax + shellcheck, dprint.
+          # BD003 gate, stack drift, shell syntax + shellcheck, dprint. The app
+          # runs the caller's working tree ($PWD at `nix run`), never the store
+          # copy, so uncommitted edits are judged too; buildflow stays on the
+          # caller's PATH (the first-party gate is not in nixpkgs) and its
+          # check skips when it is absent.
           apps.battery = {
             type = "app";
-            program = "${./scripts/battery.sh}";
+            meta.description = "Run the nine local compliance checks against the working tree";
+            program = lib.getExe (
+              pkgs.writeShellApplication {
+                name = "compliance-battery";
+                runtimeInputs = [
+                  pkgs.bash
+                  pkgs.go_1_27
+                  pkgs.shellcheck
+                  pkgs.dprint
+                  pkgs.ripgrep
+                  pkgs.gawk
+                  pkgs.trash-cli
+                ];
+                text = ''
+                  if [ ! -f "$PWD/scripts/battery.sh" ]; then
+                    echo "nix run .#battery: start it from the repository root (no scripts/battery.sh under $PWD)" >&2
+                    exit 2
+                  fi
+                  export BATTERY_REPO_ROOT="$PWD"
+                  exec bash "$BATTERY_REPO_ROOT/scripts/battery.sh"
+                '';
+              }
+            );
           };
         };
     };

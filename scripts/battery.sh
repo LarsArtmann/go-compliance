@@ -1,8 +1,18 @@
 #!/usr/bin/env bash
 # One-command local battery: runs every check, sums failures, never pipes a gated command.
+# The repository root is this script's parent directory unless BATTERY_REPO_ROOT
+# names it: the flake app (`nix run .#battery`) runs a store copy and passes the
+# caller's working tree, so uncommitted edits are what gets judged.
 set -uo pipefail
 
-repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+repo_root="${BATTERY_REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+if [ ! -f "$repo_root/flake.nix" ]; then
+	echo "battery: $repo_root is not the repository root (no flake.nix there)" >&2
+	if [ -n "${BATTERY_REPO_ROOT:-}" ]; then
+		echo "battery: start nix run .#battery from the repository root" >&2
+	fi
+	exit 2
+fi
 cd "$repo_root" || exit 1
 
 passed=0
@@ -47,7 +57,7 @@ if need go; then
 	else
 		fail "hub build (GOWORK=off go build ./cmd/compliance-hub)" "build failed; run it by hand for the compiler errors"
 	fi
-	rm -rf "$tmpdir"
+	trash "$tmpdir" 2>/dev/null || true
 else
 	skip "hub exit-code probes" "go not found"
 fi
