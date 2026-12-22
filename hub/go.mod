@@ -3,9 +3,9 @@ module github.com/larsartmann/go-compliance/hub
 go 1.27.2
 
 require (
-	charm.land/lipgloss/v2 v2.0.6
+	charm.land/lipgloss/v2 v2.1.1
 	github.com/LarsArtmann/go-daemon v0.5.0
-	github.com/a-h/templ v0.3.1100
+	github.com/a-h/templ v0.3.1118
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/dustin/go-humanize v1.1.0
 	github.com/larsartmann/cmdguard/v5 v5.1.0
@@ -16,21 +16,21 @@ require (
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-filewatcher/v2 v2.5.0
 	github.com/larsartmann/go-health v0.11.0
-	github.com/larsartmann/go-output v0.38.7
-	github.com/larsartmann/go-output/delimited v0.38.7
-	github.com/larsartmann/go-output/markdown v0.38.7
-	github.com/larsartmann/go-output/markup v0.38.7
-	github.com/larsartmann/go-output/serialization v0.38.7
-	github.com/larsartmann/go-output/table v0.38.7
+	github.com/larsartmann/go-output v0.39.1
+	github.com/larsartmann/go-output/delimited v0.39.1
+	github.com/larsartmann/go-output/markdown v0.39.1
+	github.com/larsartmann/go-output/markup v0.39.1
+	github.com/larsartmann/go-output/serialization v0.39.1
+	github.com/larsartmann/go-output/table v0.39.1
 	github.com/larsartmann/go-sqlitestore v0.1.2
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/go-sse/ssetest v0.5.0
-	github.com/larsartmann/templ-components v1.28.0
-	github.com/larsartmann/templ-components/datastar v1.28.0
-	github.com/larsartmann/templ-components/errorpage v1.28.0
-	github.com/larsartmann/templ-components/utils v1.28.0
-	github.com/onsi/ginkgo/v2 v2.34.0
-	github.com/onsi/gomega v1.44.0
+	github.com/larsartmann/templ-components v1.29.0
+	github.com/larsartmann/templ-components/datastar v1.29.0
+	github.com/larsartmann/templ-components/errorpage v1.29.0
+	github.com/larsartmann/templ-components/utils v1.29.0
+	github.com/onsi/ginkgo/v2 v2.39.0
+	github.com/onsi/gomega v1.45.0
 )
 
 require (
@@ -38,8 +38,8 @@ require (
 	github.com/LarsArtmann/gogenfilter/v3 v3.6.1 // indirect
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
 	github.com/Oudwins/tailwind-merge-go v0.2.3 // indirect
-	github.com/a-h/parse v0.0.0-20250122154542-74294addb73e // indirect
-	github.com/andybalholm/brotli v1.2.7 // indirect
+	github.com/a-h/parse v0.0.42 // indirect
+	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.4 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
@@ -65,7 +65,7 @@ require (
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
 	github.com/gofrs/flock v0.13.1 // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
-	github.com/google/pprof v0.0.0-20261105003125-4bf881d7fb0b // indirect
+	github.com/google/pprof v0.0.0-20261211224611-a146631e369a // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/knadh/koanf/maps v0.1.3 // indirect
@@ -80,16 +80,16 @@ require (
 	github.com/larsartmann/go-ndjson v0.0.1 // indirect
 	github.com/larsartmann/go-output/d2 v0.38.7 // indirect
 	github.com/larsartmann/go-output/daghtml v0.38.7 // indirect
-	github.com/larsartmann/go-output/escape v0.38.7 // indirect
+	github.com/larsartmann/go-output/escape v0.39.1 // indirect
 	github.com/larsartmann/go-output/graph v0.38.7 // indirect
 	github.com/larsartmann/go-output/plantuml v0.38.7 // indirect
 	github.com/larsartmann/go-output/tree v0.38.7 // indirect
 	github.com/larsartmann/go-sse/sseparse v0.2.1 // indirect
 	github.com/larsartmann/samber-do-auditlog v0.12.3 // indirect
-	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
+	github.com/larsartmann/templ-components/htmx v1.29.0 // indirect
+	github.com/larsartmann/templ-components/icons v1.29.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
-	github.com/mattn/go-colorable v0.1.15 // indirect
+	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
@@ -121,14 +121,14 @@ require (
 	github.com/xo/terminfo v1.3.1 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/mod v0.42.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/term v0.47.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/term v0.49.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	golang.org/x/tools v0.52.0 // indirect
+	golang.org/x/tools v0.54.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
