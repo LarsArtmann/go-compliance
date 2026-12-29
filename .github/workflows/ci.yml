@@ -24,9 +24,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -41,9 +43,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: hub/go.mod
@@ -58,9 +62,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -74,9 +80,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: hub/go.mod
@@ -92,9 +100,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -109,9 +119,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - name: Install dprint 0.64.3 (devShell parity)
         run: |
           curl -fsSL https://dprint.dev/install.sh | sh -s 0.64.3
@@ -127,9 +139,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: hub/go.mod
@@ -147,9 +161,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - name: Fetch the stack-selection drift checker
         run: git clone --depth 1 https://github.com/LarsArtmann/SKILLS /tmp/skills
       - run: bash /tmp/skills/stack-selection/scripts/stack-drift-check.sh "$PWD"
@@ -159,9 +175,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - run: scripts/check-citations.sh
 
   cmdguard-lint:
@@ -169,9 +187,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: hub/go.mod
@@ -193,9 +213,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
@@ -210,9 +232,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: hub/go.mod
@@ -242,9 +266,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # main
       - run: nix run github:Artmann-Technologies/docs-gates -- run .
 
@@ -253,9 +279,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      # No actions/checkout: the forge host runner pre-clones the workspace,
+      # and the checkout action cannot authenticate its own fetch in host
+      # mode (no credentials for the internal server URL; GitHub Actions is
+      # billing-blocked anyway). Re-add only if this workflow runs on an
+      # executor that needs an explicit checkout again.
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # main
       - run: nix flake check
 
